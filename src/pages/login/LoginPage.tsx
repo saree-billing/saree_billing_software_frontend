@@ -129,6 +129,8 @@ export function LoginPage() {
               <form className="form-stack" onSubmit={handleSubmit} noValidate>
                 <TextField
                   label="Username"
+                  id="admin-username"
+                  name="username"
                   value={username}
                   onChange={(event) => {
                     setUsername(event.target.value)
@@ -141,13 +143,16 @@ export function LoginPage() {
                   autoCorrect="off"
                   spellCheck={false}
                   autoFocus
-                  aria-required="true"
+                  enterKeyHint="next"
+                  required
                   error={fieldErrors.username}
                   disabled={submitting}
                 />
 
                 <TextField
                   label="Password"
+                  id="admin-password"
+                  name="password"
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(event) => {
@@ -158,7 +163,8 @@ export function LoginPage() {
                   }}
                   autoComplete="current-password"
                   spellCheck={false}
-                  aria-required="true"
+                  enterKeyHint="done"
+                  required
                   error={fieldErrors.password}
                   disabled={submitting}
                   endAdornment={
