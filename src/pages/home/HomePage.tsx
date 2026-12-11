@@ -1,8 +1,21 @@
 import { Link } from 'react-router-dom'
 import { PageHeader } from '../../components/PageHeader'
-import { ArrowRightIcon, BoxIcon, ReceiptIcon, UsersIcon } from '../../components/icons'
+import {
+  ArrowRightIcon,
+  BoxIcon,
+  DatabaseIcon,
+  ReceiptIcon,
+  UsersIcon,
+} from '../../components/icons'
 
 const DESTINATIONS = [
+  {
+    to: '/admin/customers',
+    title: 'Masters',
+    description:
+      'Maintain customer, supplier, weaver and financial-year records in one place.',
+    icon: DatabaseIcon,
+  },
   {
     to: '/admin/weavers',
     title: 'Weaver Details',
@@ -24,6 +37,13 @@ const DESTINATIONS = [
       'Prepare a bill once, save it to an account ledger and print the matching invoice.',
     icon: ReceiptIcon,
   },
+  {
+    to: '/admin/weavers-sarees',
+    title: 'Sarees Entry',
+    description:
+      'Record saree entries from weavers with codes, quantities and local image previews.',
+    icon: BoxIcon,
+  },
 ] as const
 
 export function HomePage() {
@@ -35,6 +55,22 @@ export function HomePage() {
         description="Choose where to work. Weaver and inventory records feed the billing workspace."
       />
 
+      <section className="home-overview" aria-label="Workspace overview">
+        <div>
+          <span className="home-overview__label">Current business</span>
+          <strong className="home-overview__value">S P ARULBAALAAJI SILK</strong>
+        </div>
+        <div>
+          <span className="home-overview__label">Financial year</span>
+          <strong className="home-overview__value">2026–2027</strong>
+        </div>
+        <div>
+          <span className="home-overview__label">Billing ledgers</span>
+          <strong className="home-overview__value">2 accounts</strong>
+        </div>
+      </section>
+
+      <p className="home-section-label">Open a workspace</p>
       <div className="home-grid">
         {DESTINATIONS.map((destination) => {
           const Icon = destination.icon
