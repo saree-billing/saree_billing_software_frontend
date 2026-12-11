@@ -124,6 +124,12 @@
   min-height: 40px;
 }
 
+.sarees-table .input--readonly {
+  background: var(--color-chrome);
+  color: var(--color-ink-meta);
+  cursor: default;
+}
+
 .sarees-col--sno {
   width: 1%;
   white-space: nowrap;

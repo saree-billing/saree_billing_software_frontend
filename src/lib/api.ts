@@ -327,6 +327,7 @@ export const mastersApi = {
 export const sareeEntriesApi = {
   list(signal?: AbortSignal): Promise<SavedEntry[]> { return getData('/saree-entries', { signal }) },
   get(id: string): Promise<SavedEntry & { lines: Array<{ id: string; siCode: string; refCode: string; brandName: string; itemName: string; qty: string; image: { name: string; data: string } | null }> }> { return getData(`/saree-entries/${encodeURIComponent(id)}`) },
+  nextSiCode(signal?: AbortSignal): Promise<{ siCode: string }> { return getData('/saree-entries/next-si-code', { signal }) },
   create(input: unknown): Promise<SavedEntry> { return getData('/saree-entries', { method: 'POST', body: input }) },
   remove(id: string): Promise<void> { return getData(`/saree-entries/${encodeURIComponent(id)}`, { method: 'DELETE' }) },
 }

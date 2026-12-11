@@ -10,7 +10,7 @@ import { ApiError, sareeEntriesApi, weaversApi } from '../../lib/api'
 import type { Weaver } from '../../lib/types'
 import { DateField } from './DateField'
 import { ImageCaptureCell } from './ImageCaptureCell'
-import { ddMmYyyyToIso, emptyLine, isValidDdMmYyyy, type SareeLine, type SavedEntry } from './sarees-types'
+import { ddMmYyyyToIso, emptyLine, formatSiCode, isValidDdMmYyyy, siCodeNumber, todayDdMmYyyy, type SareeLine, type SavedEntry } from './sarees-types'
 import './sarees.css'
 
 async function imageData(url: string): Promise<string> {
@@ -33,8 +33,9 @@ export function WeaversSareesPage() {
 
   const [weaverId, setWeaverId] = useState('')
   const [formOpen, setFormOpen] = useState(false)
-  const [date, setDate] = useState('')
+  const [date, setDate] = useState(todayDdMmYyyy())
   const [lines, setLines] = useState<SareeLine[]>(() => [emptyLine()])
+  const [siCodeStart, setSiCodeStart] = useState<number | null>(null)
   const [errors, setErrors] = useState<{ weaverId?: string; date?: string }>({})
   const [notice, setNotice] = useState<{ tone: 'success' | 'info' | 'error'; text: string } | null>(null)
   const [saving, setSaving] = useState(false)
@@ -86,11 +87,18 @@ export function WeaversSareesPage() {
     setLines((current) => current.map((line) => (line.id === id ? { ...line, ...patch } : line)))
   }
 
+  const withSiCodes = (rows: SareeLine[], start: number | null): SareeLine[] =>
+    rows.map((line, index) => ({
+      ...line,
+      siCode: start == null ? '' : formatSiCode(start + index),
+      refCode: '1',
+    }))
+
   const addLineAfter = (index: number) => {
     setLines((current) => {
       const next = [...current]
       next.splice(index + 1, 0, emptyLine())
-      return next
+      return withSiCodes(next, siCodeStart)
     })
   }
 
@@ -99,7 +107,10 @@ export function WeaversSareesPage() {
       if (current.length <= 1) return current
       const target = current.find((line) => line.id === id)
       if (target?.image) URL.revokeObjectURL(target.image.url)
-      return current.filter((line) => line.id !== id)
+      return withSiCodes(
+        current.filter((line) => line.id !== id),
+        siCodeStart,
+      )
     })
   }
 
@@ -109,9 +120,26 @@ export function WeaversSareesPage() {
     }
     setLines([emptyLine()])
     setWeaverId('')
-    setDate('')
+    setDate(todayDdMmYyyy())
+    setSiCodeStart(null)
     setErrors({})
     setNotice(null)
+  }
+
+  const openForm = async () => {
+    clearForm()
+    setFormOpen(true)
+    try {
+      const { siCode } = await sareeEntriesApi.nextSiCode()
+      const start = siCodeNumber(siCode)
+      setSiCodeStart(start)
+      setLines((current) => withSiCodes(current, start))
+    } catch (error) {
+      setNotice({
+        tone: 'error',
+        text: error instanceof Error ? error.message : 'Unable to generate the next SI code.',
+      })
+    }
   }
 
   const handleSave = async () => {
@@ -170,7 +198,7 @@ export function WeaversSareesPage() {
 
   return (
     <div className="sarees-page master-page records-page">
-      <RecordsHeader title="Weavers Sarees" description="Manage saree entries received from your weavers." action="Add entry" onAdd={() => { clearForm(); setFormOpen(true) }} />
+      <RecordsHeader title="Weavers Sarees" description="Manage saree entries received from your weavers." action="Add entry" onAdd={() => { void openForm() }} />
 
       {notice ? (
         <Alert tone={notice.tone} onDismiss={() => setNotice(null)}>
@@ -258,21 +286,21 @@ export function WeaversSareesPage() {
                   <td>
                     <input
                       type="text"
-                      className="input"
-                      placeholder="2500"
+                      className="input input--readonly"
                       aria-label={`SI Code row ${index + 1}`}
                       value={line.siCode}
-                      onChange={(event) => updateLine(line.id, { siCode: event.target.value })}
+                      readOnly
+                      tabIndex={-1}
                     />
                   </td>
                   <td>
                     <input
                       type="text"
-                      className="input"
-                      placeholder="1"
+                      className="input input--readonly"
                       aria-label={`Ref.Code row ${index + 1}`}
                       value={line.refCode}
-                      onChange={(event) => updateLine(line.id, { refCode: event.target.value })}
+                      readOnly
+                      tabIndex={-1}
                     />
                   </td>
                   <td>

@@ -46,12 +46,28 @@ export function emptyLine(): SareeLine {
   return {
     id: newRowId(),
     siCode: '',
-    refCode: '',
+    refCode: '1',
     brandName: '',
     itemName: '',
     qty: '1',
     image: null,
   }
+}
+
+/** SI codes are always S-0 followed by six digits, starting at S-0002500. */
+export function formatSiCode(value: number): string {
+  return `S-0${String(value).padStart(6, '0')}`
+}
+
+export function siCodeNumber(value: string): number | null {
+  const match = /^S-0(\d{6})$/.exec(value)
+  return match ? Number(match[1]) : null
+}
+
+/** Today's date in the dd-mm-yyyy format used by the entry form. */
+export function todayDdMmYyyy(): string {
+  const now = new Date()
+  return `${String(now.getDate()).padStart(2, '0')}-${String(now.getMonth() + 1).padStart(2, '0')}-${now.getFullYear()}`
 }
 
 /* ─── dd-mm-yyyy date helpers (the client screen shows dd-mm-yyyy) ─────────── */
