@@ -1,0 +1,446 @@
+/* Billing workspace — Accounts & Billing page (New Bill + History). */
+
+.billing-tabs {
+  display: inline-flex;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  margin-bottom: var(--space-20);
+  border: 1px solid var(--color-band);
+  border-radius: var(--radius-md);
+  background: var(--color-chrome);
+}
+
+.billing-tabs__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 38px;
+  padding: var(--space-8) var(--space-16);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-ink-list);
+  font-size: var(--font-size-list);
+  font-weight: var(--weight-medium);
+}
+
+.billing-tabs__tab:hover {
+  color: var(--color-ink-body);
+}
+
+.billing-tabs__tab.is-active {
+  border-color: var(--color-band);
+  background: var(--color-canvas);
+  color: var(--color-primary-deep);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.billing-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: var(--space-20);
+  align-items: start;
+}
+
+.billing-layout__main {
+  display: grid;
+  gap: var(--space-20);
+  min-width: 0;
+}
+
+.billing-layout__aside {
+  position: sticky;
+  top: calc(var(--topbar-height) + var(--space-16));
+}
+
+.billing-card {
+  padding: var(--space-20);
+  border: 1px solid var(--color-band);
+  border-radius: var(--radius-lg);
+  background: var(--color-canvas);
+}
+
+.billing-card__title {
+  margin-bottom: 4px;
+  font-size: var(--font-size-subhead);
+  font-weight: var(--weight-medium);
+}
+
+.billing-card__text {
+  margin-bottom: var(--space-16);
+  color: var(--color-ink-meta);
+  font-size: var(--font-size-caption);
+}
+
+.billing-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-12);
+  margin-bottom: var(--space-16);
+}
+
+.billing-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-16);
+}
+
+.billing-form-grid--full {
+  grid-column: 1 / -1;
+}
+
+.billing-invoice-note {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: var(--space-10) var(--space-12);
+  border: 1px dashed var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-chrome);
+  color: var(--color-ink-meta);
+  font-size: var(--font-size-list);
+}
+
+/* ─── Line items ─────────────────────────────────────────────────────────── */
+
+.billing-lines-wrap {
+  overflow-x: auto;
+}
+
+.billing-lines {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+}
+
+.billing-lines th {
+  padding: var(--space-8) var(--space-8);
+  border-bottom: 1px solid var(--color-band);
+  color: var(--color-ink-meta);
+  font-size: var(--font-size-caption);
+  font-weight: var(--weight-medium);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.billing-lines th.billing-lines__num,
+.billing-lines td.billing-lines__num {
+  text-align: right;
+}
+
+.billing-lines td {
+  padding: var(--space-8) var(--space-8) var(--space-8) 0;
+  border-bottom: 1px solid var(--color-band);
+  vertical-align: top;
+}
+
+.billing-lines tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.billing-lines .input {
+  min-height: 40px;
+  padding: var(--space-8) var(--space-10);
+  font-size: var(--font-size-list);
+}
+
+.billing-lines__sno {
+  width: 40px;
+  padding-left: 4px;
+  color: var(--color-ink-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.billing-lines__amount {
+  padding-right: 4px;
+  color: var(--color-ink-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.billing-lines__remove {
+  width: 44px;
+  text-align: right;
+}
+
+.billing-lines__col-desc { min-width: 220px; }
+.billing-lines__col-hsn { width: 120px; }
+.billing-lines__col-qty { width: 76px; }
+.billing-lines__col-rate { width: 110px; }
+.billing-lines__col-amount { width: 120px; }
+
+.billing-lines-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin-top: var(--space-16);
+}
+
+.billing-line-error {
+  display: block;
+  margin-top: var(--space-3);
+  color: var(--color-danger);
+  font-size: var(--font-size-xs);
+}
+
+/* ─── Totals preview aside ───────────────────────────────────────────────── */
+
+.billing-totals {
+  padding: var(--space-20);
+  border: 1px solid var(--color-band);
+  border-radius: var(--radius-lg);
+  background: var(--color-canvas);
+}
+
+.billing-totals__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  margin-bottom: var(--space-16);
+  font-size: var(--font-size-subhead);
+  font-weight: var(--weight-medium);
+}
+
+.billing-totals__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: 6px 0;
+  color: var(--color-ink-list);
+  font-size: var(--font-size-list);
+}
+
+.billing-totals__label {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.billing-totals__value {
+  color: var(--color-ink-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.billing-totals__row--strong {
+  padding-top: var(--space-12);
+  margin-top: var(--space-8);
+  border-top: 1px solid var(--color-band);
+  color: var(--color-ink);
+  font-weight: var(--weight-medium);
+}
+
+.billing-totals__row--strong .billing-totals__value {
+  color: var(--color-ink);
+  font-weight: var(--weight-medium);
+}
+
+.billing-totals__discount-input {
+  width: 84px;
+}
+
+.billing-totals__rate-input {
+  width: 64px;
+}
+
+.billing-totals__rate-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.billing-totals__words {
+  margin-top: var(--space-16);
+  padding: var(--space-12);
+  border: 1px solid var(--color-band);
+  border-radius: var(--radius-sm);
+  background: var(--color-chrome);
+}
+
+.billing-totals__words-label {
+  display: block;
+  margin-bottom: var(--space-3);
+  color: var(--color-ink-meta);
+  font-size: var(--font-size-xs);
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.billing-totals__words-text {
+  color: var(--color-ink-body);
+  font-size: var(--font-size-caption);
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.tax-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  margin: var(--space-8) 0 var(--space-12);
+}
+
+.tax-modes__option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-ink-body);
+  font-size: var(--font-size-caption);
+}
+
+.billing-section-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--color-ink-meta);
+  font-size: var(--font-size-xs);
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* ─── Profile / bank preview ─────────────────────────────────────────────── */
+
+.billing-profile__row {
+  display: flex;
+  gap: var(--space-12);
+  padding: 4px 0;
+  font-size: var(--font-size-list);
+  color: var(--color-ink-list);
+}
+
+.billing-profile__label {
+  flex: 0 0 104px;
+  color: var(--color-ink-meta);
+  font-size: var(--font-size-caption);
+}
+
+.billing-profile__value {
+  min-width: 0;
+  color: var(--color-ink-body);
+  word-break: break-word;
+}
+
+/* ─── Actions ────────────────────────────────────────────────────────────── */
+
+.billing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+  padding-top: 4px;
+}
+
+.billing-actions__secondary {
+  margin-left: auto;
+}
+
+@media (max-width: 1180px) {
+  .billing-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .billing-layout__aside {
+    position: static;
+  }
+}
+
+@media (max-width: 720px) {
+  .billing-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .billing-actions,
+  .billing-lines-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .billing-actions__secondary {
+    margin-left: 0;
+  }
+}
+
+/* ─── Inventory picker rows ──────────────────────────────────────────────── */
+
+.pick-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  width: 100%;
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--color-band);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+  text-align: left;
+}
+
+.pick-row:hover {
+  border-color: var(--color-primary);
+  background: var(--color-band-blue);
+}
+
+.pick-row__id {
+  flex: 0 0 auto;
+  color: var(--color-ink-body);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.pick-row__main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.pick-row__name {
+  color: var(--color-ink);
+  font-size: var(--font-size-list);
+}
+
+.pick-row__meta {
+  color: var(--color-ink-meta);
+  font-size: var(--font-size-caption);
+}
+
+.pick-row__amount {
+  flex: 0 0 auto;
+  color: var(--color-ink-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ─── History ────────────────────────────────────────────────────────────── */
+
+.billing-history__accounts {
+  display: inline-flex;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  margin-bottom: var(--space-16);
+  border: 1px solid var(--color-band);
+  border-radius: var(--radius-md);
+  background: var(--color-chrome);
+}
+
+.billing-history__account {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px var(--space-12);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-ink-list);
+  font-size: var(--font-size-caption);
+  font-weight: var(--weight-medium);
+}
+
+.billing-history__account.is-active {
+  border-color: var(--color-band);
+  background: var(--color-canvas);
+  color: var(--color-primary-deep);
+}

@@ -1,0 +1,87 @@
+/*
+ * Print route chrome for /print/bills/:id (outside the admin shell).
+ * The invoice sheet itself is styled by account1-invoice.css; everything here
+ * is screen-only and is removed from the printed page.
+ */
+
+.print-route {
+  min-height: 100vh;
+  background: #eceff1;
+}
+
+.print-route__toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  padding: var(--space-12) var(--space-20);
+  border-bottom: 1px solid var(--color-band);
+  background: var(--color-canvas);
+}
+
+.print-route__meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.print-route__title {
+  color: var(--color-ink);
+  font-size: var(--font-size-body-sm);
+  font-weight: var(--weight-medium);
+}
+
+.print-route__sub {
+  color: var(--color-ink-meta);
+  font-size: var(--font-size-xs);
+}
+
+.print-route__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  flex-shrink: 0;
+}
+
+.print-route__body {
+  padding-bottom: var(--space-48);
+}
+
+.print-route__state {
+  max-width: 560px;
+  margin: var(--space-56) auto;
+  padding: 0 var(--space-16);
+}
+
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body,
+  #root {
+    min-height: auto;
+    background: #ffffff;
+  }
+
+  .print-route {
+    min-height: auto;
+    background: #ffffff;
+  }
+
+  .no-print,
+  .print-route__toolbar {
+    display: none !important;
+  }
+
+  .print-route__body {
+    padding: 0;
+  }
+}

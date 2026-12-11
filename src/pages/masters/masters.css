@@ -1,0 +1,310 @@
+/*
+ * Master screens (Customer / Supplier / Weaver / Third-Party / Financial Year).
+ * Owner decision (docs/MASTERS_SPEC.md §8): keep the app's SAP tokens, but the
+ * client asked for the same field layout and a teal-ish grid header, so a small
+ * screen-scoped palette reproduces the old app's Save/Clear/Close accents.
+ * Values live here once; components reference the variables only.
+ */
+
+.master-page {
+  --masters-grid-header: #0f8fa1;
+  --masters-grid-header-deep: #0b6f7e;
+  --masters-save: #2f9e44;
+  --masters-save-deep: #24813a;
+  --masters-clear: #159cb8;
+  --masters-clear-deep: #0f7f97;
+  --masters-close: #d64550;
+  --masters-close-deep: #b2343d;
+  --masters-action: #cf3346;
+  --masters-action-deep: #a8232f;
+
+  display: grid;
+  gap: var(--space-16);
+}
+
+.master-title {
+  color: var(--color-ink);
+  font-size: var(--font-size-section);
+  font-weight: var(--weight-bold);
+}
+
+/* ─── Form card ───────────────────────────────────────────────────────────── */
+
+.master-form {
+  padding: var(--space-24);
+  border: 1px solid var(--color-band);
+  border-radius: var(--radius-lg);
+  background: var(--color-canvas);
+  display: grid;
+  gap: var(--space-24);
+}
+
+.master-form__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: var(--space-40);
+  row-gap: var(--space-16);
+}
+
+.master-form__col {
+  display: grid;
+  gap: var(--space-16);
+  align-content: start;
+}
+
+.master-field {
+  display: grid;
+  grid-template-columns: minmax(112px, 40%) minmax(0, 1fr);
+  gap: var(--space-8) var(--space-12);
+  align-items: start;
+}
+
+.master-field > .field__label {
+  padding-top: 11px;
+}
+
+.field__label--red {
+  color: var(--color-danger);
+}
+
+.master-field__control {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.master-textarea {
+  min-height: 96px;
+  resize: vertical;
+  line-height: 1.4;
+}
+
+.master-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 44px;
+  color: var(--color-ink-body);
+  font-size: var(--font-size-list);
+}
+
+.master-checkbox input {
+  width: 18px;
+  height: 18px;
+}
+
+/* ─── Advance Amount sub-section ──────────────────────────────────────────── */
+
+.advances {
+  display: grid;
+  gap: var(--space-8);
+  padding-top: var(--space-16);
+  border-top: 1px dashed var(--color-band);
+}
+
+.advances__title {
+  color: var(--color-ink-body);
+  font-size: var(--font-size-body-sm);
+  font-weight: var(--weight-bold);
+}
+
+.advances__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 2fr) 44px;
+  gap: var(--space-12);
+  align-items: center;
+}
+
+.advances__row--head {
+  color: var(--color-ink-meta);
+  font-size: var(--font-size-caption);
+  font-weight: var(--weight-medium);
+}
+
+.advances__add,
+.advances__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--color-on-primary);
+}
+
+.advances__add {
+  margin-top: var(--space-8);
+  background: var(--masters-save);
+}
+
+.advances__add:hover:not(:disabled) {
+  background: var(--masters-save-deep);
+}
+
+.advances__remove {
+  background: var(--masters-close);
+}
+
+.advances__remove:hover:not(:disabled) {
+  background: var(--masters-close-deep);
+}
+
+/* ─── Action row ──────────────────────────────────────────────────────────── */
+
+.master-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-16);
+}
+
+.master-btn--save {
+  background: var(--masters-save);
+  border-color: var(--masters-save);
+  color: var(--color-on-primary);
+}
+
+.master-btn--save:hover:not(:disabled) {
+  background: var(--masters-save-deep);
+  border-color: var(--masters-save-deep);
+  color: var(--color-on-primary);
+}
+
+.master-btn--clear {
+  background: var(--masters-clear);
+  border-color: var(--masters-clear);
+  color: var(--color-on-primary);
+}
+
+.master-btn--clear:hover:not(:disabled) {
+  background: var(--masters-clear-deep);
+  border-color: var(--masters-clear-deep);
+  color: var(--color-on-primary);
+}
+
+.master-btn--close {
+  background: var(--masters-close);
+  border-color: var(--masters-close);
+  color: var(--color-on-primary);
+}
+
+.master-btn--close:hover:not(:disabled) {
+  background: var(--masters-close-deep);
+  border-color: var(--masters-close-deep);
+  color: var(--color-on-primary);
+}
+
+/* ─── Grid ────────────────────────────────────────────────────────────────── */
+
+.master-grid-section {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.master-grid-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+
+.master-grid-title {
+  font-size: var(--font-size-subhead);
+  font-weight: var(--weight-medium);
+}
+
+.master-grid-count {
+  color: var(--color-ink-meta);
+  font-size: var(--font-size-caption);
+}
+
+.master-grid-empty {
+  padding: var(--space-24);
+  border: 1px solid var(--color-band);
+  border-radius: var(--radius-lg);
+  background: var(--color-chrome);
+  color: var(--color-ink-list);
+  font-size: var(--font-size-list);
+}
+
+.master-table-wrap {
+  border: 1px solid var(--color-band);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.master-table {
+  min-width: 560px;
+}
+
+.master-table thead th {
+  background: var(--masters-grid-header);
+  color: var(--color-on-primary);
+  border-bottom: 0;
+}
+
+.master-table__sno {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.master-table__action {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.master-table__muted-line {
+  display: block;
+  font-size: var(--font-size-xs);
+}
+
+.master-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  justify-content: flex-end;
+}
+
+.master-action {
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--masters-action);
+  font-size: var(--font-size-caption);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.master-action:hover:not(:disabled) {
+  color: var(--masters-action-deep);
+}
+
+.master-action__sep {
+  color: var(--color-ink-meta);
+}
+
+@media (max-width: 899px) {
+  .master-form__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .master-field {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .master-field > .field__label {
+    padding-top: 0;
+  }
+
+  .advances__row,
+  .advances__row--head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .advances__row--head {
+    display: none;
+  }
+}
