@@ -193,13 +193,6 @@ export function LoginPage() {
                   Sign in
                 </Button>
               </form>
-
-              {import.meta.env.DEV ? (
-                <div className="demo-hint">
-                  <strong>Development only:</strong> demo credentials are{' '}
-                  <code>admin</code> / <code>admin</code>. Authentication happens on the backend.
-                </div>
-              ) : null}
             </div>
           </div>
         </div>

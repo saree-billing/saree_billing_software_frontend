@@ -745,31 +745,6 @@
   margin-top: var(--space-8);
 }
 
-.demo-hint {
-  margin-top: var(--space-24);
-  padding: var(--space-12) var(--space-16);
-  border: 1px solid var(--color-band);
-  border-left: 3px solid var(--color-warning);
-  background: var(--color-chrome);
-  color: var(--color-ink-list);
-  font-size: var(--font-size-caption);
-}
-
-.demo-hint strong {
-  color: var(--color-ink-body);
-  font-weight: var(--weight-medium);
-}
-
-.demo-hint code {
-  padding: 1px 5px;
-  border: 1px solid var(--color-band);
-  border-radius: var(--radius-sm);
-  background: var(--color-canvas);
-  color: var(--color-ink-body);
-  font-family: inherit;
-  font-size: var(--font-size-caption);
-}
-
 @media (max-width: 899px) {
   .login {
     grid-template-columns: 1fr;
