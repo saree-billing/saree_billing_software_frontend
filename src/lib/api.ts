@@ -22,7 +22,8 @@ import type {
 import type { AdvanceRow, MasterRow } from '../pages/masters/master-types'
 import type { SavedEntry } from '../pages/sarees/sarees-types'
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '/api/v1').replace(/\/+$/, '')
+// Production API served through the HexTorq reverse proxy.
+const API_BASE_URL = 'https://api.hextorq.tech/arulbalaaji-sales/api/v1'
 
 export interface ApiErrorInit {
   status: number
