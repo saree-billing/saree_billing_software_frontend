@@ -1,0 +1,58 @@
+.records-page { gap: 24px; }
+.records-list__header { flex-wrap: wrap; }
+.records-list__toolbar { display: flex; align-items: center; justify-content: flex-end; width: min(380px, 100%); margin: 0; gap: 10px; flex-wrap: wrap; }
+.records-list__toolbar .search-field { flex: 0 1 240px; }
+.records-list__toolbar .input { min-height: 42px; border-color: #dce5ef; border-radius: 9px; background-color: #fbfcfe; font-size: 13px; }
+.records-list .table-panel, .records-list .state { border: 0; border-radius: 0; box-shadow: none; }
+.records-list .state { min-height: 260px; }
+.records-list .state__icon { width: 60px; height: 60px; border: 1px solid #dceafa; border-radius: 18px; background: #f0f7ff; color: #4587c7; }
+.records-list .data-table th { background: #f8fafc; color: #718197; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.records-list .data-table tbody tr:hover { background: #f8fbff; }
+.records-billing > .stack { padding: 20px 24px 24px; }
+.records-billing .billing-history__accounts { margin-bottom: 0; }
+.records-billing .table-panel { border: 1px solid #e7edf4; border-radius: 10px; }
+.records-page .sarees-lookup { display: block; }
+.records-page .sarees-lookup-row { align-items: center; padding: 16px 24px; gap: 12px; }
+.records-page .sarees-field--lookup { width: min(300px, 100%); }
+.records-page .records-filter-button { min-height: 40px; }
+.records-page .sarees-lookup .sarees-table-wrap { border: 0; border-radius: 0; }
+.records-page .sarees-table--result { min-width: 600px; }
+.records-page .sarees-table--result thead th { border: 0; border-bottom: 1px solid #e7edf4; background: #f8fafc; color: #718197; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
+.records-page .sarees-table--result tbody tr:hover { background: #f8fbff; }
+.records-page .sarees-table--result .sarees-table__empty { height: 180px; text-align: center; color: #8492a3; }
+.records-page .sarees-table--result .master-action { margin-left: 4px; }
+.records-saree-modal .sarees-card { gap: 16px; padding: 0; border: 0; }
+.records-saree-modal .sarees-head-row { gap: 16px; }
+.records-saree-modal .sarees-field { grid-template-columns: 1fr; gap: 6px; }
+.records-saree-modal .sarees-field > .field__label { padding-top: 0; }
+.records-saree-modal .sarees-table thead th { border: 0; border-bottom: 1px solid #e7edf4; background: #f8fafc; color: #718197; font-size: 11px; text-transform: uppercase; }
+.records-saree-modal .sarees-form-actions { justify-content: flex-end; gap: 10px; }
+.records-saree-modal .sarees-btn--save { background: var(--color-primary); border-color: var(--color-primary); }
+.records-saree-modal .sarees-btn--clear, .records-saree-modal .sarees-btn--close { background: #fff; border-color: #dce5ef; color: #405873; }
+.records-saree-modal .sarees-btn--clear:hover, .records-saree-modal .sarees-btn--close:hover { background: #f4f8fc; color: #203750; }
+@media (max-width: 600px) {
+  .records-list__toolbar { width: 100%; }
+  .records-list__toolbar .search-field { max-width: none; flex: 1 1 180px; }
+  .records-billing > .stack { padding: 16px; }
+  .records-page .sarees-lookup-row { padding: 16px 18px; }
+  .records-page .sarees-lookup .sarees-table-wrap::before { content: 'Swipe sideways to see all columns'; display: block; padding: 8px 12px; background: #f8fafc; color: #718197; font-size: 12px; }
+  .records-saree-modal .sarees-head-row { grid-template-columns: 1fr; }
+  .records-saree-modal .sarees-table-wrap { overflow: visible; border: 0; }
+  .records-saree-modal .sarees-card .sarees-table { display: block; min-width: 0; }
+  .records-saree-modal .sarees-card .sarees-table thead { display: none; }
+  .records-saree-modal .sarees-card .sarees-table tbody { display: grid; gap: 12px; }
+  .records-saree-modal .sarees-card .sarees-table tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px; border: 1px solid #e1e9f2; border-radius: 10px; background: #f8fafc; }
+  .records-saree-modal .sarees-card .sarees-table tbody td { display: block; width: auto; min-width: 0; padding: 0; border: 0; text-align: left; }
+  .records-saree-modal .sarees-card .sarees-table tbody td::before { display: block; margin-bottom: 4px; color: #62748a; font-size: 12px; font-weight: 600; }
+  .records-saree-modal .sarees-card .sarees-table tbody td:nth-child(1) { grid-column: 1 / -1; font-weight: 600; }
+  .records-saree-modal .sarees-card .sarees-table tbody td:nth-child(1)::before { display: inline; content: 'Entry '; }
+  .records-saree-modal .sarees-card .sarees-table tbody td:nth-child(2)::before { content: 'SI code'; }
+  .records-saree-modal .sarees-card .sarees-table tbody td:nth-child(3)::before { content: 'Reference code'; }
+  .records-saree-modal .sarees-card .sarees-table tbody td:nth-child(4)::before { content: 'Brand'; }
+  .records-saree-modal .sarees-card .sarees-table tbody td:nth-child(5)::before { content: 'Item'; }
+  .records-saree-modal .sarees-card .sarees-table tbody td:nth-child(6)::before { content: 'Quantity'; }
+  .records-saree-modal .sarees-card .sarees-table tbody td:nth-child(7) { grid-column: 1 / -1; }
+  .records-saree-modal .sarees-card .sarees-table tbody td:nth-child(7)::before { content: 'Image'; }
+  .records-saree-modal .sarees-card .sarees-table tbody td:nth-child(8) { grid-column: 1 / -1; }
+  .records-saree-modal .sarees-form-actions .btn { flex: 1 1 auto; }
+}

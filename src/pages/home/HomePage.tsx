@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { PageHeader } from '../../components/PageHeader'
+import { useActiveYear } from '../../lib/use-active-year'
 import {
   ArrowRightIcon,
   BoxIcon,
@@ -41,12 +42,13 @@ const DESTINATIONS = [
     to: '/admin/weavers-sarees',
     title: 'Sarees Entry',
     description:
-      'Record saree entries from weavers with codes, quantities and local image previews.',
+      'Record saree entries from weavers with codes, quantities and images.',
     icon: BoxIcon,
   },
 ] as const
 
 export function HomePage() {
+  const financialYear = useActiveYear()
   return (
     <>
       <PageHeader
@@ -62,7 +64,7 @@ export function HomePage() {
         </div>
         <div>
           <span className="home-overview__label">Financial year</span>
-          <strong className="home-overview__value">2026–2027</strong>
+          <strong className="home-overview__value">{financialYear}</strong>
         </div>
         <div>
           <span className="home-overview__label">Billing ledgers</span>

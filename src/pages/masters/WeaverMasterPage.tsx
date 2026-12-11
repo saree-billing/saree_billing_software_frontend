@@ -1,42 +1,42 @@
 import { useEffect, useState } from 'react'
 import { Alert, ErrorState, LoadingState } from '../../components/ui/States'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
+import { Modal } from '../../components/ui/Modal'
 import { ApiError, weaversApi } from '../../lib/api'
 import type { Weaver } from '../../lib/types'
 import {
   WEAVER_CONFIG,
-  WEAVER_PENDING_NOTE,
   createEmptyValues,
   emptyAdvance,
 } from './master-config'
 import type { AdvanceRow, MasterRow } from './master-types'
 import { MasterForm } from './MasterForm'
 import { MasterGrid } from './MasterGrid'
+import { MasterEmpty, MasterListHeader, MasterPageHeader } from './MasterPageChrome'
 import './masters.css'
 
 function toRow(weaver: Weaver): MasterRow {
   return {
     id: weaver.id,
     displayId: weaver.displayId,
-    values: { ...createEmptyValues(WEAVER_CONFIG.fields), name: weaver.name },
+    values: { ...createEmptyValues(WEAVER_CONFIG.fields), ...weaver.details, name: weaver.name },
+    advances: weaver.advances,
   }
 }
 
-/**
- * Weaver Master. The screenshot's Name + Add + Archive stay wired to the live
- * weaver API (W00 ids, soft archive). The extra image fields are preview-only
- * until the owner confirms the weaver schema.
- */
+/** Weaver records use server-generated IDs and support soft archiving. */
 export function WeaverMasterPage() {
   const [rows, setRows] = useState<MasterRow[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
+  const [search, setSearch] = useState('')
 
   const [values, setValues] = useState<Record<string, string>>(() =>
     createEmptyValues(WEAVER_CONFIG.fields),
   )
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [formOpen, setFormOpen] = useState(false)
   const [advances, setAdvances] = useState<AdvanceRow[]>(() => [emptyAdvance()])
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
@@ -96,8 +96,7 @@ export function WeaverMasterPage() {
     const nextErrors: Record<string, string> = {}
     for (const field of WEAVER_CONFIG.fields) {
       if (!field.required) continue
-      // Only the name is persisted for weavers today. The other required fields
-      // are preview-only and load empty on edit, so they must not block a rename.
+      // Existing records may predate the additional fields; allow renaming them.
       if (editingId && field.key !== 'name') continue
       if (!(values[field.key] ?? '').trim()) nextErrors[field.key] = `${field.label} is required.`
     }
@@ -112,34 +111,31 @@ export function WeaverMasterPage() {
     setNotice(null)
     try {
       if (editingId) {
-        const updated = await weaversApi.update(editingId, { name })
+        const updated = await weaversApi.update(editingId, { name, details: values, advances })
         setRows((current) =>
           current.map((row) =>
             row.id === editingId
-              ? { ...row, displayId: updated.displayId, values: { ...values, name: updated.name } }
+              ? toRow(updated)
               : row,
           ),
         )
         setNotice({
           tone: 'success',
-          text: `Weaver ${updated.displayId} saved. Name persisted; Short Code, State, State Code, Mobile, Address, Opening Balance and advances are preview-only.`,
+          text: `Weaver ${updated.displayId} saved.`,
         })
       } else {
-        const created = await weaversApi.create({ name })
+        const created = await weaversApi.create({ name, details: values, advances })
         setRows((current) => [
           ...current,
-          {
-            id: created.id,
-            displayId: created.displayId,
-            values: { ...values, name: created.name },
-          },
+          toRow(created),
         ])
         setNotice({
           tone: 'success',
-          text: `Weaver ${created.displayId} added. Name persisted; the extra fields are preview-only.`,
+          text: `Weaver ${created.displayId} added.`,
         })
       }
       resetForm()
+      setFormOpen(false)
     } catch (error) {
       setNotice({
         tone: 'error',
@@ -156,9 +152,10 @@ export function WeaverMasterPage() {
   const handleEdit = (row: MasterRow) => {
     setValues({ ...createEmptyValues(WEAVER_CONFIG.fields), ...row.values })
     setEditingId(row.id)
-    setAdvances([emptyAdvance()])
+    setAdvances(row.advances?.length ? row.advances : [emptyAdvance()])
     setErrors({})
     setNotice(null)
+    setFormOpen(true)
   }
 
   const handleArchive = async () => {
@@ -188,13 +185,12 @@ export function WeaverMasterPage() {
     }
   }
 
+  const openAdd = () => { resetForm(); setNotice(null); setFormOpen(true) }
+  const visibleRows = rows.filter((row) => [row.displayId ?? '', ...Object.values(row.values)].some((value) => value.toLowerCase().includes(search.trim().toLowerCase())))
+
   return (
     <div className="master-page">
-      <h1 className="master-title">{WEAVER_CONFIG.title}</h1>
-
-      <Alert tone="info" title="Partly live">
-        {WEAVER_PENDING_NOTE}
-      </Alert>
+      <MasterPageHeader title={WEAVER_CONFIG.title} noun="weaver" onAdd={openAdd} />
 
       {notice ? (
         <Alert tone={notice.tone} onDismiss={() => setNotice(null)}>
@@ -202,6 +198,8 @@ export function WeaverMasterPage() {
         </Alert>
       ) : null}
 
+      {formOpen ? <Modal title={editingId ? 'Update weaver' : 'Add weaver'} className="master-modal" size="lg" closeDisabled={saving} onClose={() => { if (!saving) { resetForm(); setFormOpen(false) } }}>
+      {notice?.tone === 'error' ? <Alert tone="error">{notice.text}</Alert> : null}
       <MasterForm
         fields={WEAVER_CONFIG.fields}
         values={values}
@@ -226,31 +224,25 @@ export function WeaverMasterPage() {
         onClear={resetForm}
         onClose={() => {
           resetForm()
-          setNotice({ tone: 'info', text: 'Form closed.' })
+          setFormOpen(false)
         }}
         saveLabel={editingId ? 'Update' : 'Save'}
       />
+      </Modal> : null}
 
       <section className="master-grid-section" aria-label="Weaver Master list">
-        <div className="master-grid-head">
-          <h2 className="master-grid-title">Weaver Master list</h2>
-          <span className="master-grid-count">
-            {rows.length} active {rows.length === 1 ? 'weaver' : 'weavers'}
-          </span>
-        </div>
+        <MasterListHeader title="Weaver Master list" count={rows.length} search={search} onSearch={setSearch} />
 
         {loading ? (
           <LoadingState label="Loading weavers…" />
         ) : loadError ? (
           <ErrorState title="Weavers could not be loaded" message={loadError} onRetry={reload} />
-        ) : rows.length === 0 ? (
-          <p className="master-grid-empty">
-            No weavers yet. Fill the form and choose Save — the name is stored in the database.
-          </p>
+        ) : visibleRows.length === 0 ? (
+          <MasterEmpty noun="weaver" searching={!!search.trim()} onAdd={openAdd} />
         ) : (
           <MasterGrid
             columns={WEAVER_CONFIG.columns}
-            rows={rows}
+            rows={visibleRows}
             onEdit={handleEdit}
             onDelete={setDeleteTarget}
             busy={saving}

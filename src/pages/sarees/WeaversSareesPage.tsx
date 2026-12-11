@@ -1,30 +1,30 @@
 import { useEffect, useState } from 'react'
 import { Alert } from '../../components/ui/States'
+import { Eye, Filter, Trash2 } from 'lucide-react'
+import { RecordsHeader } from '../../components/RecordsHeader'
 import { Button } from '../../components/ui/Button'
+import { Modal } from '../../components/ui/Modal'
 import { SelectField } from '../../components/ui/SelectField'
 import { MinusIcon, PlusIcon } from '../../components/icons'
-import { ApiError, weaversApi } from '../../lib/api'
+import { ApiError, sareeEntriesApi, weaversApi } from '../../lib/api'
 import type { Weaver } from '../../lib/types'
 import { DateField } from './DateField'
 import { ImageCaptureCell } from './ImageCaptureCell'
-import { emptyLine, isValidDdMmYyyy, newRowId, type SareeLine, type SavedEntry } from './sarees-types'
+import { ddMmYyyyToIso, emptyLine, isValidDdMmYyyy, type SareeLine, type SavedEntry } from './sarees-types'
 import './sarees.css'
 
-/** Shared wording with the other UI-only screens (docs/MASTERS_SPEC.md). */
-const PREVIEW_NOTE =
-  'Preview only — not yet saved to the database. Backend wiring pending owner confirmation.'
+async function imageData(url: string): Promise<string> {
+  const blob = await (await fetch(url)).blob()
+  if (blob.size > 500000 || !['image/png', 'image/jpeg', 'image/webp'].includes(blob.type)) throw new Error('Images must be PNG, JPEG or WebP and under 500 KB.')
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(new Error('Unable to read image.'))
+    reader.readAsDataURL(blob)
+  })
+}
 
-const LIST_PENDING_NOTE =
-  'Brand and Item lists are placeholders until the owner confirms the master data.'
-
-/**
- * "Weavers Sarees" entry screen (client screenshot, APP_STRUCTURE.md §2).
- *
- * UI-only: every value lives in this browser tab. The only network call is the
- * existing active-weaver list for the `Weaver Name*` dropdown, which degrades
- * gracefully (the page still renders and the field stays usable when the
- * backend is unreachable). Images are local previews only — never uploaded.
- */
+/** Weaver saree entries, including optional images. */
 export function WeaversSareesPage() {
   const [weavers, setWeavers] = useState<Weaver[]>([])
   const [weaversLoading, setWeaversLoading] = useState(true)
@@ -32,15 +32,26 @@ export function WeaversSareesPage() {
   const [reloadKey, setReloadKey] = useState(0)
 
   const [weaverId, setWeaverId] = useState('')
+  const [formOpen, setFormOpen] = useState(false)
   const [date, setDate] = useState('')
   const [lines, setLines] = useState<SareeLine[]>(() => [emptyLine()])
   const [errors, setErrors] = useState<{ weaverId?: string; date?: string }>({})
-  const [notice, setNotice] = useState<{ tone: 'success' | 'info'; text: string } | null>(null)
+  const [notice, setNotice] = useState<{ tone: 'success' | 'info' | 'error'; text: string } | null>(null)
+  const [saving, setSaving] = useState(false)
 
   const [entries, setEntries] = useState<SavedEntry[]>([])
+  const [viewEntry, setViewEntry] = useState<Awaited<ReturnType<typeof sareeEntriesApi.get>> | null>(null)
   const [lookupDate, setLookupDate] = useState('')
   const [lookupError, setLookupError] = useState<string | null>(null)
   const [lookupRows, setLookupRows] = useState<SavedEntry[] | null>(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    sareeEntriesApi.list(controller.signal).then(setEntries).catch((error: unknown) => {
+      if (!controller.signal.aborted) setNotice({ tone: 'error', text: error instanceof Error ? error.message : 'Unable to load entries.' })
+    })
+    return () => controller.abort()
+  }, [])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -103,7 +114,8 @@ export function WeaversSareesPage() {
     setNotice(null)
   }
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    if (saving) return
     const nextErrors: { weaverId?: string; date?: string } = {}
     if (!weaverId) nextErrors.weaverId = 'Weaver Name is required.'
     if (!date) nextErrors.date = 'Date is required.'
@@ -111,28 +123,25 @@ export function WeaversSareesPage() {
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) return
 
-    const filled = lines.filter((line) => line.siCode.trim() || line.refCode.trim())
-    const entry: SavedEntry = {
-      id: newRowId(),
-      siCodes: filled.map((line) => line.siCode.trim()).filter(Boolean).join(', ') || '—',
-      weaverId,
-      weaverName: weavers.find((weaver) => weaver.id === weaverId)?.name ?? 'Unknown weaver',
-      date,
-      lineCount: filled.length || lines.length,
-      imageCount: lines.filter((line) => line.image !== null).length,
-      createdAt: Date.now(),
-    }
+    setSaving(true)
+    try {
+    const payloadLines = await Promise.all(lines.map(async (line) => ({ ...line, image: line.image ? { name: line.image.name, data: await imageData(line.image.url) } : null })))
+    const entry = await sareeEntriesApi.create({ weaverId, date: ddMmYyyyToIso(date), lines: payloadLines })
     setEntries((current) => [entry, ...current])
     setLookupRows(null)
+    clearForm()
+    setFormOpen(false)
     setNotice({
       tone: 'success',
-      text: 'Entry added to this session\u2019s preview list (not saved to the database).',
+      text: 'Saree entry saved.',
     })
+    } catch (error) { setNotice({ tone: 'error', text: error instanceof Error ? error.message : 'Unable to save entry.' }) }
+    finally { setSaving(false) }
   }
 
   const handleClose = () => {
     clearForm()
-    setNotice({ tone: 'info', text: 'Form closed — nothing was saved to the database.' })
+    setFormOpen(false)
   }
 
   const handleGetAllDate = () => {
@@ -144,20 +153,24 @@ export function WeaversSareesPage() {
     setLookupRows(lookupDate ? entries.filter((entry) => entry.date === lookupDate) : entries)
   }
 
-  const removeEntry = (id: string) => {
+  const removeEntry = async (id: string) => {
+    try {
+    await sareeEntriesApi.remove(id)
     setEntries((current) => current.filter((entry) => entry.id !== id))
     setLookupRows((current) => (current ? current.filter((entry) => entry.id !== id) : current))
+    } catch (error) { setNotice({ tone: 'error', text: error instanceof Error ? error.message : 'Unable to remove entry.' }) }
+  }
+
+  const showEntry = async (id: string) => {
+    try { setViewEntry(await sareeEntriesApi.get(id)) }
+    catch (error) { setNotice({ tone: 'error', text: error instanceof Error ? error.message : 'Unable to load entry.' }) }
   }
 
   const visibleEntries = lookupRows ?? entries
 
   return (
-    <div className="sarees-page">
-      <h1 className="sarees-title">Weavers Sarees</h1>
-
-      <Alert tone="info" title="Preview only">
-        {PREVIEW_NOTE}
-      </Alert>
+    <div className="sarees-page master-page records-page">
+      <RecordsHeader title="Weavers Sarees" description="Manage saree entries received from your weavers." action="Add entry" onAdd={() => { clearForm(); setFormOpen(true) }} />
 
       {notice ? (
         <Alert tone={notice.tone} onDismiss={() => setNotice(null)}>
@@ -165,6 +178,8 @@ export function WeaversSareesPage() {
         </Alert>
       ) : null}
 
+      {formOpen ? <Modal title="Add saree entry" className="records-saree-modal" size="lg" closeDisabled={saving} onClose={handleClose}>
+      {notice?.tone === 'error' ? <Alert tone="error">{notice.text}</Alert> : null}
       <form
         className="sarees-card"
         onSubmit={(event) => {
@@ -217,9 +232,7 @@ export function WeaversSareesPage() {
 
         <div className="sarees-table-wrap">
           <table className="sarees-table">
-            <caption className="sarees-visually-hidden">
-              Saree entry lines. {LIST_PENDING_NOTE}
-            </caption>
+            <caption className="sarees-visually-hidden">Saree entry lines</caption>
             <thead>
               <tr>
                 <th scope="col" className="sarees-col--sno">
@@ -263,26 +276,20 @@ export function WeaversSareesPage() {
                     />
                   </td>
                   <td>
-                    <select
+                    <input
                       className="input"
                       aria-label={`Brand Name row ${index + 1}`}
-                      title={LIST_PENDING_NOTE}
                       value={line.brandName}
                       onChange={(event) => updateLine(line.id, { brandName: event.target.value })}
-                    >
-                      <option value="">Please select</option>
-                    </select>
+                    />
                   </td>
                   <td>
-                    <select
+                    <input
                       className="input"
                       aria-label={`Item Name row ${index + 1}`}
-                      title={LIST_PENDING_NOTE}
                       value={line.itemName}
                       onChange={(event) => updateLine(line.id, { itemName: event.target.value })}
-                    >
-                      <option value="">Please select</option>
-                    </select>
+                    />
                   </td>
                   <td className="sarees-col--qty">
                     <input
@@ -330,7 +337,7 @@ export function WeaversSareesPage() {
         </div>
 
         <div className="sarees-form-actions">
-          <Button type="submit" className="sarees-btn--save">
+          <Button type="submit" className="sarees-btn--save" loading={saving}>
             Save
           </Button>
           <Button type="button" className="sarees-btn--clear" onClick={clearForm}>
@@ -341,8 +348,10 @@ export function WeaversSareesPage() {
           </Button>
         </div>
       </form>
+      </Modal> : null}
 
-      <section className="sarees-lookup" aria-label="Saved saree entries">
+      <section className="sarees-lookup master-grid-section records-list" aria-label="Saved saree entries">
+        <div className="master-list-header"><div><div className="master-list-title-row"><h2 className="master-grid-title">Saree entries</h2><span className="master-count">{visibleEntries.length}</span></div><p className="master-list-description">View and manage saved saree entries</p></div></div>
         <div className="sarees-lookup-row">
           <DateField
             label="Date"
@@ -354,15 +363,10 @@ export function WeaversSareesPage() {
               if (lookupError) setLookupError(null)
             }}
           />
-          <Button type="button" className="sarees-btn--lookup" onClick={handleGetAllDate}>
-            GET ALL DATE
+          <Button type="button" variant="secondary" className="records-filter-button" onClick={handleGetAllDate}>
+            <Filter size={16} aria-hidden="true" /> Filter entries
           </Button>
         </div>
-
-        <p className="sarees-lookup-note">
-          Local preview — this list only shows entries added in this browser tab. With no backend, GET
-          ALL DATE filters those in-memory entries by date.
-        </p>
 
         <div className="sarees-table-wrap">
           <table className="sarees-table sarees-table--result">
@@ -380,7 +384,7 @@ export function WeaversSareesPage() {
               {visibleEntries.length === 0 ? (
                 <tr>
                   <td colSpan={4} className="sarees-table__empty">
-                    No entries yet. Fill the form above and choose Save.
+                    {lookupRows ? 'No entries match this date.' : 'No entries yet. Choose Add entry to get started.'}
                   </td>
                 </tr>
               ) : (
@@ -390,8 +394,9 @@ export function WeaversSareesPage() {
                     <td>{entry.weaverName}</td>
                     <td>{entry.date}</td>
                     <td className="sarees-col--action">
-                      <button type="button" className="sarees-link" onClick={() => removeEntry(entry.id)}>
-                        Remove
+                      <button type="button" className="master-action" aria-label="View entry" title="View entry" onClick={() => showEntry(entry.id)}><Eye size={16} aria-hidden="true" /></button>{' '}
+                      <button type="button" className="master-action master-action--delete" aria-label="Remove entry" title="Remove entry" onClick={() => removeEntry(entry.id)}>
+                        <Trash2 size={16} aria-hidden="true" />
                       </button>
                     </td>
                   </tr>
@@ -401,6 +406,12 @@ export function WeaversSareesPage() {
           </table>
         </div>
       </section>
+      {viewEntry ? <Modal title="Saree entry" size="lg" onClose={() => setViewEntry(null)}>
+        <p>{viewEntry.weaverName} · {viewEntry.date}</p>
+        <div className="sarees-table-wrap"><table className="sarees-table"><thead><tr><th>SI Code</th><th>Ref. Code</th><th>Brand</th><th>Item</th><th>Qty</th><th>Image</th></tr></thead>
+          <tbody>{viewEntry.lines.map((line) => <tr key={line.id}><td>{line.siCode}</td><td>{line.refCode}</td><td>{line.brandName}</td><td>{line.itemName}</td><td>{line.qty}</td><td>{line.image ? <a href={line.image.data} download={line.image.name}><img src={line.image.data} alt={line.image.name} style={{ maxWidth: 80, maxHeight: 80 }} /></a> : 'No image'}</td></tr>)}</tbody>
+        </table></div>
+      </Modal> : null}
     </div>
   )
 }

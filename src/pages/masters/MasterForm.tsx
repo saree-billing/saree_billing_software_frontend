@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import type { FormEvent } from 'react'
-import { AlertCircleIcon, MinusIcon, PlusIcon } from '../../components/icons'
+import { CirclePlus, ReceiptIndianRupee, RotateCcw, Save, Trash2, X } from 'lucide-react'
+import { AlertCircleIcon } from '../../components/icons'
 import { Button } from '../../components/ui/Button'
 import type { AdvanceRow, MasterFieldDef } from './master-types'
 
@@ -29,12 +30,14 @@ function FieldControl({
   error,
   disabled,
   onChange,
+  halfWidthAddress = false,
 }: {
   field: MasterFieldDef
   value: string
   error?: string
   disabled?: boolean
   onChange: (value: string) => void
+  halfWidthAddress?: boolean
 }) {
   const controlId = useId()
   const errorId = error ? `${controlId}-error` : undefined
@@ -54,6 +57,16 @@ function FieldControl({
         />
         <span>Enabled</span>
       </label>
+    )
+  } else if (field.kind === 'select') {
+    control = (
+      <select id={controlId} className={inputClass} value={value} disabled={disabled}
+        aria-invalid={error ? true : undefined} aria-describedby={errorId}
+        onChange={(event) => onChange(event.target.value)}>
+        <option value="">Select state or union territory</option>
+        {value && !field.options?.includes(value) ? <option value={value}>{value}</option> : null}
+        {field.options?.map((option) => <option key={option} value={option}>{option}</option>)}
+      </select>
     )
   } else if (field.kind === 'textarea') {
     control = (
@@ -91,7 +104,7 @@ function FieldControl({
   }
 
   return (
-    <div className="master-field">
+    <div className={`master-field${field.kind === 'textarea' && !halfWidthAddress ? ' master-field--wide' : ''}`}>
       <label className={labelClass} htmlFor={controlId}>
         {field.label}
         {field.required ? (
@@ -131,8 +144,10 @@ export function MasterForm({
   saveLabel,
   disabled = false,
 }: MasterFormProps) {
-  const leftFields = fields.filter((field) => field.col === 1)
-  const rightFields = fields.filter((field) => field.col === 2)
+  const leftFields = fields.filter((field) => field.col === 1 && field.kind !== 'textarea')
+  const rightFields = fields.filter((field) => field.col === 2 && field.kind !== 'textarea')
+  const orderedFields = Array.from({ length: Math.max(leftFields.length, rightFields.length) }, (_, index) => [leftFields[index], rightFields[index]]).flat().filter((field): field is MasterFieldDef => !!field)
+  orderedFields.push(...fields.filter((field) => field.kind === 'textarea'))
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -142,49 +157,35 @@ export function MasterForm({
   return (
     <form className="master-form" onSubmit={handleSubmit} noValidate>
       <div className="master-form__grid">
-        <div className="master-form__col">
-          {leftFields.map((field) => (
+          {orderedFields.map((field) => (
             <FieldControl
               key={field.key}
               field={field}
               value={values[field.key] ?? ''}
               error={errors[field.key]}
               disabled={disabled || saving}
+              halfWidthAddress={field.kind === 'textarea' && fields.filter((item) => item.kind === 'textarea').length > 1}
               onChange={(value) => onValueChange(field.key, value)}
             />
           ))}
-        </div>
-        <div className="master-form__col">
-          {rightFields.map((field) => (
-            <FieldControl
-              key={field.key}
-              field={field}
-              value={values[field.key] ?? ''}
-              error={errors[field.key]}
-              disabled={disabled || saving}
-              onChange={(value) => onValueChange(field.key, value)}
-            />
-          ))}
-        </div>
       </div>
 
       {hasAdvances ? (
         <section className="advances" aria-label="Advance Amount">
-          <h3 className="advances__title">Advance Amount:</h3>
-
-          <div className="advances__row advances__row--head" aria-hidden="true">
-            <span>Date</span>
-            <span>Amount</span>
-            <span>Description</span>
-            <span />
+          <div className="advances__header">
+            <div className="advances__heading">
+              <span className="advances__heading-icon"><ReceiptIndianRupee size={17} aria-hidden="true" /></span>
+              <div><h3 className="advances__title">Advance entries</h3><p>Record any advance payments.</p></div>
+            </div>
+            <button type="button" className="advances__add" disabled={disabled || saving} onClick={onAdvanceAdd}>
+              <CirclePlus size={16} aria-hidden="true" /> Add entry
+            </button>
           </div>
 
           <div className="advances__rows">
-            {advances.map((advance) => (
+            {advances.map((advance, index) => (
               <div className="advances__row" key={advance.id}>
-                <label className="visually-hidden" htmlFor={`${advance.id}-date`}>
-                  Advance date
-                </label>
+                <div className="advances__field"><label htmlFor={`${advance.id}-date`}>Date</label>
                 <input
                   id={`${advance.id}-date`}
                   className="input"
@@ -193,9 +194,8 @@ export function MasterForm({
                   disabled={disabled || saving}
                   onChange={(event) => onAdvanceChange(advance.id, 'date', event.target.value)}
                 />
-                <label className="visually-hidden" htmlFor={`${advance.id}-amount`}>
-                  Advance amount
-                </label>
+                </div>
+                <div className="advances__field"><label htmlFor={`${advance.id}-amount`}>Amount</label>
                 <input
                   id={`${advance.id}-amount`}
                   className="input"
@@ -206,41 +206,33 @@ export function MasterForm({
                   disabled={disabled || saving}
                   onChange={(event) => onAdvanceChange(advance.id, 'amount', event.target.value)}
                 />
-                <label className="visually-hidden" htmlFor={`${advance.id}-description`}>
-                  Advance description
-                </label>
+                </div>
+                <div className="advances__field advances__field--description"><label htmlFor={`${advance.id}-description`}>Description</label>
                 <input
                   id={`${advance.id}-description`}
                   className="input"
                   type="text"
+                  placeholder="Add a note"
                   value={advance.description}
                   disabled={disabled || saving}
                   onChange={(event) =>
                     onAdvanceChange(advance.id, 'description', event.target.value)
                   }
                 />
+                </div>
                 <button
                   type="button"
                   className="advances__remove"
-                  aria-label="Remove advance row"
-                  disabled={disabled || saving}
+                  aria-label={`Remove advance entry ${index + 1}`}
+                  title="Remove entry"
+                  disabled={disabled || saving || advances.length <= 1}
                   onClick={() => onAdvanceRemove(advance.id)}
                 >
-                  <MinusIcon size={16} />
+                  <Trash2 size={16} aria-hidden="true" />
                 </button>
               </div>
             ))}
           </div>
-
-          <button
-            type="button"
-            className="advances__add"
-            aria-label="Add advance row"
-            disabled={disabled || saving}
-            onClick={onAdvanceAdd}
-          >
-            <PlusIcon size={16} />
-          </button>
         </section>
       ) : null}
 
@@ -253,7 +245,7 @@ export function MasterForm({
           loadingLabel="Saving…"
           disabled={disabled}
         >
-          {saveLabel ?? (editing ? 'Update' : 'Save')}
+          <Save size={16} aria-hidden="true" /> {saveLabel ?? (editing ? 'Update' : 'Save')}
         </Button>
         <Button
           type="button"
@@ -262,7 +254,7 @@ export function MasterForm({
           disabled={saving || disabled}
           onClick={onClear}
         >
-          Clear
+          <RotateCcw size={16} aria-hidden="true" /> Clear
         </Button>
         <Button
           type="button"
@@ -271,7 +263,7 @@ export function MasterForm({
           disabled={saving || disabled}
           onClick={onClose}
         >
-          Close
+          <X size={16} aria-hidden="true" /> Close
         </Button>
       </div>
     </form>

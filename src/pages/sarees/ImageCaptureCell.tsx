@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import type { ChangeEvent, DragEvent, KeyboardEvent } from 'react'
+import type { ChangeEvent, DragEvent } from 'react'
 import { Button } from '../../components/ui/Button'
+import { Modal } from '../../components/ui/Modal'
 import { CameraIcon } from './sarees-icons'
 import type { ImageValue } from './sarees-types'
 
@@ -13,7 +14,7 @@ export interface ImageCaptureCellProps {
 }
 
 /**
- * "Capture the image" cell: local preview ONLY — no upload, no API call.
+ * Image capture and local preview before the entry is saved.
  *
  * - Drag & drop or `Select Image` reads a local file into an object URL.
  * - `Capture` opens the camera via getUserMedia when the browser supports it,
@@ -166,10 +167,6 @@ function CameraModal({
     }
   }, [])
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Escape') onClose()
-  }
-
   const shoot = () => {
     const video = videoRef.current
     if (!video || !video.videoWidth) return
@@ -186,27 +183,15 @@ function CameraModal({
   }
 
   return (
-    <div className="modal-overlay" role="presentation" onKeyDown={handleKeyDown}>
-      <div className="modal modal--sm" role="dialog" aria-modal="true" aria-label="Capture image">
-        <div className="modal__header">
-          <h2 className="modal__title">Capture image</h2>
-        </div>
-        <div className="modal__body">
+    <Modal title="Capture image" size="sm" onClose={onClose} footer={<>
+          <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
+          <Button type="button" onClick={shoot} disabled={!ready || error !== null}>Take photo</Button>
+        </>}>
           {error ? (
             <p className="text-danger">{error}</p>
           ) : (
             <video ref={videoRef} className="sarees-camera" autoPlay muted playsInline />
           )}
-        </div>
-        <div className="modal__footer">
-          <Button type="button" variant="secondary" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button type="button" onClick={shoot} disabled={!ready || error !== null}>
-            Take photo
-          </Button>
-        </div>
-      </div>
-    </div>
+    </Modal>
   )
 }

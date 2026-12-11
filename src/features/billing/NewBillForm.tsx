@@ -101,9 +101,10 @@ export interface NewBillFormProps {
   profileLoading: boolean
   profileError: string | null
   onIssued: (billId: string) => void
+  onSubmittingChange?: (submitting: boolean) => void
 }
 
-export function NewBillForm({ profile, profileLoading, profileError, onIssued }: NewBillFormProps) {
+export function NewBillForm({ profile, profileLoading, profileError, onIssued, onSubmittingChange }: NewBillFormProps) {
   const [receiver, setReceiver] = useState<BillReceiverDraft>(emptyReceiver)
   const [invoiceDate, setInvoiceDate] = useState(localTodayIso)
   const [invoiceType, setInvoiceType] = useState('Credit')
@@ -378,6 +379,7 @@ export function NewBillForm({ profile, profileLoading, profileError, onIssued }:
 
     const submittedLines = lines
     setSubmitting(true)
+    onSubmittingChange?.(true)
     try {
       const result = await billsApi.create('ACCOUNT_1', payload)
       idempotencyRef.current = null
@@ -392,6 +394,7 @@ export function NewBillForm({ profile, profileLoading, profileError, onIssued }:
       }
     } finally {
       setSubmitting(false)
+      onSubmittingChange?.(false)
     }
   }
 

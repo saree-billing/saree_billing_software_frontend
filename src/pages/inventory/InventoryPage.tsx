@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { PageHeader } from '../../components/PageHeader'
+import { RecordsHeader } from '../../components/RecordsHeader'
 import { Pagination } from '../../components/Pagination'
 import {
   BoxIcon,
@@ -175,17 +175,12 @@ export function InventoryPage() {
   const noActiveWeavers = !weaversLoading && !weaversError && weavers.length === 0
 
   return (
-    <>
-      <PageHeader
-        eyebrow="Master data"
+    <div className="master-page records-page">
+      <RecordsHeader
         title="Saree Inventory"
-        description="Record sarees with their HSN code, amount and assigned weaver. Inventory IDs are internal; the printed saree number is entered on the bill."
-        actions={
-          <Button onClick={openForm}>
-            <PlusIcon size={17} />
-            Add saree
-          </Button>
-        }
+        description="Manage sarees, HSN codes, prices and assigned weavers."
+        action="Add saree"
+        onAdd={openForm}
       />
 
       <div className="stack stack--lg">
@@ -231,7 +226,10 @@ export function InventoryPage() {
           </Alert>
         ) : null}
 
-        <div className="toolbar">
+        <section className="master-grid-section records-list" aria-label="Saree inventory list">
+        <div className="master-list-header records-list__header">
+          <div><div className="master-list-title-row"><h2 className="master-grid-title">Saree inventory list</h2><span className="master-count">{meta.total}</span></div><p className="master-list-description">View and manage your saree records</p></div>
+        <div className="toolbar records-list__toolbar">
           <div className="search-field">
             <span className="search-field__icon" aria-hidden="true">
               <SearchIcon size={17} />
@@ -250,9 +248,6 @@ export function InventoryPage() {
             />
           </div>
           <div className="inline-actions">
-            <span className="toolbar__meta">
-              {meta.total} active {meta.total === 1 ? 'saree' : 'sarees'}
-            </span>
             <Button
               variant="secondary"
               size="sm"
@@ -264,6 +259,7 @@ export function InventoryPage() {
               Refresh
             </Button>
           </div>
+        </div>
         </div>
 
         {loading ? (
@@ -314,6 +310,7 @@ export function InventoryPage() {
             />
           </div>
         )}
+        </section>
       </div>
 
       {formOpen ? (
@@ -326,6 +323,6 @@ export function InventoryPage() {
           onSaved={handleSaved}
         />
       ) : null}
-    </>
+    </div>
   )
 }

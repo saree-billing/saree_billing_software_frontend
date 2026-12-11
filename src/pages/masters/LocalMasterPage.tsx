@@ -1,15 +1,16 @@
-import { useState } from 'react'
-import { Alert } from '../../components/ui/States'
+import { useEffect, useState } from 'react'
+import { Alert, ErrorState, LoadingState } from '../../components/ui/States'
+import { ApiError, mastersApi } from '../../lib/api'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
+import { Modal } from '../../components/ui/Modal'
 import {
-  MASTERS_PREVIEW_NOTE,
   createEmptyValues,
   emptyAdvance,
-  newId,
 } from './master-config'
 import type { AdvanceRow, MasterPageConfig, MasterRow } from './master-types'
 import { MasterForm } from './MasterForm'
 import { MasterGrid } from './MasterGrid'
+import { MasterEmpty, MasterListHeader, MasterPageHeader } from './MasterPageChrome'
 import './masters.css'
 
 export interface LocalMasterPageProps {
@@ -22,12 +23,29 @@ export interface LocalMasterPageProps {
  * UI-only Master screen: fully interactive form + grid backed by local React
  * state. It makes NO API calls and renders fine when the backend is down.
  */
-export function LocalMasterPage({ config, note }: LocalMasterPageProps) {
+export function LocalMasterPage({ config }: LocalMasterPageProps) {
   const [rows, setRows] = useState<MasterRow[]>([])
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
+  const [search, setSearch] = useState('')
+  const kind = config.noun.replaceAll(' ', '-')
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setLoading(true)
+    setError(null)
+    mastersApi.list(kind, controller.signal).then(setRows).catch((err: unknown) => {
+      if (!controller.signal.aborted) setError(err instanceof Error ? err.message : 'Unable to load records.')
+    }).finally(() => { if (!controller.signal.aborted) setLoading(false) })
+    return () => controller.abort()
+  }, [kind, reloadKey])
   const [values, setValues] = useState<Record<string, string>>(() =>
     createEmptyValues(config.fields),
   )
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [formOpen, setFormOpen] = useState(false)
   const [advances, setAdvances] = useState<AdvanceRow[]>(() => [emptyAdvance()])
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [notice, setNotice] = useState<{ tone: 'success' | 'info'; text: string } | null>(null)
@@ -60,60 +78,78 @@ export function LocalMasterPage({ config, note }: LocalMasterPageProps) {
         nextErrors[field.key] = `${field.label} is required.`
       }
     }
+    if (kind === 'financial-year' && values.startDate && values.endDate && values.startDate > values.endDate) {
+      nextErrors.endDate = 'End date must be on or after the start date.'
+    }
     setErrors(nextErrors)
     return Object.keys(nextErrors).length === 0
   }
 
-  const handleSubmit = () => {
-    if (!validate()) return
+  const handleSubmit = async () => {
+    if (saving || !validate()) return
     const trimmed = { ...values }
-    trimmed.openingBalance = (trimmed.openingBalance ?? '0.00').trim() || '0.00'
+    if ('openingBalance' in trimmed) trimmed.openingBalance = (trimmed.openingBalance ?? '0.00').trim() || '0.00'
 
-    let saved: MasterRow
-    if (editingId) {
-      saved = { id: editingId, values: trimmed }
-      setRows((current) => {
-        const updated = current.map((row) => (row.id === editingId ? saved : row))
-        return enforceSingleActive(config, updated, saved)
-      })
-    } else {
-      saved = { id: newId(), values: trimmed }
-      setRows((current) => enforceSingleActive(config, [...current, saved], saved))
-    }
-
+    setSaving(true)
+    setError(null)
+    try {
+    const saved = await mastersApi.save(kind, editingId, trimmed, config.hasAdvances ? advances : [])
+    if (kind === 'financial-year') window.dispatchEvent(new Event('financial-year-changed'))
+    setRows((current) => enforceSingleActive(config, editingId ? current.map((row) => row.id === editingId ? saved : row) : [...current, saved], saved))
     setNotice({
       tone: 'success',
       text: editingId
-        ? `${config.title} entry updated (preview only).`
-        : `${config.title} entry added (preview only).`,
+        ? `${config.title} entry updated.`
+        : `${config.title} entry added.`,
     })
     resetForm()
+    setFormOpen(false)
+    } catch (err) {
+      if (err instanceof ApiError && err.details?.length) {
+        const fieldErrors: Record<string, string> = {}
+        const otherErrors: string[] = []
+        for (const detail of err.details) {
+          const field = detail.field?.replace(/^body\./, '').replace(/^values\./, '')
+          if (field && config.fields.some((item) => item.key === field)) fieldErrors[field] = detail.message
+          else otherErrors.push(detail.message)
+        }
+        setErrors(fieldErrors)
+        setError(otherErrors.length ? otherErrors.join(' ') : Object.keys(fieldErrors).length ? 'Please check the fields marked below.' : err.message)
+      } else {
+        setError(err instanceof Error ? err.message : 'Unable to save record.')
+      }
+    } finally { setSaving(false) }
   }
 
   const handleEdit = (row: MasterRow) => {
     setValues({ ...createEmptyValues(config.fields), ...row.values })
     setEditingId(row.id)
-    setAdvances([emptyAdvance()])
+    setAdvances(row.advances?.length ? row.advances : [emptyAdvance()])
     setErrors({})
     setNotice(null)
+    setFormOpen(true)
   }
 
-  const handleDelete = () => {
-    if (!deleteTarget) return
+  const handleDelete = async () => {
+    if (!deleteTarget || saving) return
+    setSaving(true)
+    try {
+    await mastersApi.remove(kind, deleteTarget.id)
+    if (kind === 'financial-year') window.dispatchEvent(new Event('financial-year-changed'))
     setRows((current) => current.filter((row) => row.id !== deleteTarget.id))
     if (editingId === deleteTarget.id) resetForm()
-    setNotice({ tone: 'success', text: `${config.title} entry removed (preview only).` })
+    setNotice({ tone: 'success', text: `${config.title} entry removed.` })
     setDeleteTarget(null)
+    } catch (err) { setError(err instanceof Error ? err.message : 'Unable to remove record.'); setDeleteTarget(null) }
+    finally { setSaving(false) }
   }
+
+  const openAdd = () => { resetForm(); setError(null); setFormOpen(true) }
+  const visibleRows = rows.filter((row) => Object.values(row.values).some((value) => value.toLowerCase().includes(search.trim().toLowerCase())))
 
   return (
     <div className="master-page">
-      <h1 className="master-title">{config.title}</h1>
-
-      <Alert tone="info" title="Preview only">
-        {MASTERS_PREVIEW_NOTE}
-        {note ? ` ${note}` : ''}
-      </Alert>
+      <MasterPageHeader title={config.title} noun={config.noun} onAdd={openAdd} />
 
       {notice ? (
         <Alert tone="success" onDismiss={() => setNotice(null)}>
@@ -121,6 +157,8 @@ export function LocalMasterPage({ config, note }: LocalMasterPageProps) {
         </Alert>
       ) : null}
 
+      {formOpen ? <Modal title={`${editingId ? 'Update' : 'Add'} ${config.noun}`} className="master-modal" size="lg" closeDisabled={saving} onClose={() => { resetForm(); setFormOpen(false) }}>
+      {error ? <Alert tone="error">{error}</Alert> : null}
       <MasterForm
         fields={config.fields}
         values={values}
@@ -140,26 +178,24 @@ export function LocalMasterPage({ config, note }: LocalMasterPageProps) {
           )
         }
         editing={editingId !== null}
-        saving={false}
+        saving={saving}
         onSubmit={handleSubmit}
         onClear={resetForm}
         onClose={() => {
           resetForm()
-          setNotice({ tone: 'info', text: 'Form closed.' })
+          setFormOpen(false)
         }}
       />
+      </Modal> : null}
 
       <section className="master-grid-section" aria-label={`${config.title} list`}>
-        <h2 className="master-grid-title">{config.title} list</h2>
-        {rows.length === 0 ? (
-          <p className="master-grid-empty">
-            No {config.noun} entries yet. Fill the form and choose Save — values stay in this
-            browser tab only.
-          </p>
+        <MasterListHeader title={`${config.title} list`} count={rows.length} search={search} onSearch={setSearch} />
+        {loading ? <LoadingState label="Loading records…" /> : error && !formOpen ? <ErrorState message={error} onRetry={() => setReloadKey((key) => key + 1)} /> : visibleRows.length === 0 ? (
+          <MasterEmpty noun={config.noun} searching={!!search.trim()} onAdd={openAdd} />
         ) : (
           <MasterGrid
             columns={config.columns}
-            rows={rows}
+            rows={visibleRows}
             onEdit={handleEdit}
             onDelete={setDeleteTarget}
             ariaLabel={`${config.title} entries`}
@@ -173,13 +209,14 @@ export function LocalMasterPage({ config, note }: LocalMasterPageProps) {
           description={
             <p>
               <strong>{deleteTarget.values.name ?? deleteTarget.values.label ?? 'This entry'}</strong>{' '}
-              will be removed from the preview list. Nothing is deleted from the database.
+              will be removed from the database.
             </p>
           }
           confirmLabel="Remove"
           loadingLabel="Removing…"
+          loading={saving}
           onConfirm={handleDelete}
-          onClose={() => setDeleteTarget(null)}
+          onClose={() => { if (!saving) setDeleteTarget(null) }}
         />
       ) : null}
     </div>

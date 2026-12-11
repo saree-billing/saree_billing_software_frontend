@@ -14,6 +14,8 @@ export interface Weaver {
   id: string
   displayId: string
   name: string
+  details?: Record<string, string>
+  advances?: Array<{ id: string; date: string; amount: string; description: string }>
   status: WeaverStatus
   createdAt: string
   updatedAt: string
@@ -73,10 +75,14 @@ export interface InventoryListParams {
 
 export interface CreateWeaverInput {
   name: string
+  details?: Record<string, string>
+  advances?: Array<{ id: string; date: string; amount: string; description: string }>
 }
 
 export interface UpdateWeaverInput {
   name: string
+  details?: Record<string, string>
+  advances?: Array<{ id: string; date: string; amount: string; description: string }>
 }
 
 export interface CreateInventoryInput {

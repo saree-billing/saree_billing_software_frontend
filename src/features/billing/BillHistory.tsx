@@ -6,6 +6,7 @@ import type { DataTableColumn } from '../../components/ui/DataTable'
 import { Pagination } from '../../components/Pagination'
 import { Alert, EmptyState, ErrorState, LoadingState } from '../../components/ui/States'
 import { Button } from '../../components/ui/Button'
+import { RefreshCw } from 'lucide-react'
 import { ApiError, billsApi } from '../../lib/api'
 import { formatCurrency } from '../../lib/format'
 import { formatInvoiceDate } from '../../lib/invoice-math'
@@ -167,7 +168,7 @@ export function BillHistory({ accounts, accountsLoading, onSwitchToNew }: BillHi
           disabled={loading}
           aria-label="Refresh bill history"
         >
-          Refresh
+          <RefreshCw size={15} aria-hidden="true" /> Refresh
         </Button>
       </div>
 

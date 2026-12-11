@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { AlertCircleIcon, AlertTriangleIcon, BoxIcon, CheckCircleIcon, InfoIcon } from '../icons'
+import { AlertCircleIcon, AlertTriangleIcon, BoxIcon, CheckCircleIcon, CloseIcon, InfoIcon } from '../icons'
 import { Button } from './Button'
 
 export function LoadingState({
@@ -102,7 +102,7 @@ export function Alert({
           aria-label="Dismiss message"
           onClick={onDismiss}
         >
-          ×
+          <CloseIcon size={16} />
         </button>
       ) : null}
     </div>

@@ -1,18 +1,17 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { PlusIcon, ReceiptIcon } from '../../components/icons'
-import { PageHeader } from '../../components/PageHeader'
+import { RecordsHeader } from '../../components/RecordsHeader'
+import { Modal } from '../../components/ui/Modal'
 import { ApiError, billingAccountsApi, businessProfileApi } from '../../lib/api'
 import type { BillingAccount, BusinessProfile } from '../../lib/types'
 import { BillHistory } from '../../features/billing/BillHistory'
 import { NewBillForm } from '../../features/billing/NewBillForm'
 import '../../features/billing/billing.css'
 
-type BillingTab = 'new' | 'history'
-
 export function AccountsPage() {
   const navigate = useNavigate()
-  const [activeTab, setActiveTab] = useState<BillingTab>('new')
+  const [billOpen, setBillOpen] = useState(false)
+  const [billSubmitting, setBillSubmitting] = useState(false)
 
   const [accounts, setAccounts] = useState<BillingAccount[] | null>(null)
   const [accountsLoading, setAccountsLoading] = useState(true)
@@ -64,50 +63,32 @@ export function AccountsPage() {
   }
 
   return (
-    <>
-      <PageHeader
-        eyebrow="Accounts"
+    <div className="master-page records-page">
+      <RecordsHeader
         title="Accounts & Billing"
-        description="Prepare a bill once, then save it to Account 1 and print that account's invoice. Invoice numbers are allocated by the server when you save."
+        description="Create invoices and keep track of your billing history."
+        action="New bill"
+        onAdd={() => setBillOpen(true)}
       />
-
-      <div className="billing-tabs" role="tablist" aria-label="Billing workspace">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'new'}
-          className={`billing-tabs__tab${activeTab === 'new' ? ' is-active' : ''}`}
-          onClick={() => setActiveTab('new')}
-        >
-          <PlusIcon size={16} />
-          New Bill
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'history'}
-          className={`billing-tabs__tab${activeTab === 'history' ? ' is-active' : ''}`}
-          onClick={() => setActiveTab('history')}
-        >
-          <ReceiptIcon size={16} />
-          History
-        </button>
-      </div>
-
-      {activeTab === 'new' ? (
+      <section className="master-grid-section records-list records-billing" aria-label="Billing history">
+      <div className="master-list-header"><div><h2 className="master-grid-title">Billing history</h2><p className="master-list-description">View and reprint saved invoices</p></div></div>
+      <BillHistory
+        accounts={accounts}
+        accountsLoading={accountsLoading}
+        onSwitchToNew={() => setBillOpen(true)}
+      />
+      </section>
+      {billOpen ? (
+        <Modal title="New bill" size="lg" closeDisabled={billSubmitting} onClose={() => { if (!billSubmitting) setBillOpen(false) }}>
         <NewBillForm
           profile={profile}
           profileLoading={profileLoading}
           profileError={profileError}
           onIssued={handleIssued}
+          onSubmittingChange={setBillSubmitting}
         />
-      ) : (
-        <BillHistory
-          accounts={accounts}
-          accountsLoading={accountsLoading}
-          onSwitchToNew={() => setActiveTab('new')}
-        />
-      )}
-    </>
+        </Modal>
+      ) : null}
+    </div>
   )
 }

@@ -1,4 +1,5 @@
 import type { AdvanceRow, MasterFieldDef, MasterPageConfig } from './master-types'
+import { INDIAN_STATES_AND_TERRITORIES } from '../../lib/indian-states'
 
 /** Client "Masters" screens are UI-only for now — see master-types.ts. */
 export const MASTERS_PREVIEW_NOTE =
@@ -30,7 +31,7 @@ export function createEmptyValues(fields: MasterFieldDef[]): Record<string, stri
 
 const CUSTOMER_FIELDS: MasterFieldDef[] = [
   { key: 'name', label: 'Customer Name', required: true, col: 1, autoComplete: 'off' },
-  { key: 'state', label: 'State', required: true, col: 1, autoComplete: 'off' },
+  { key: 'state', label: 'State', required: true, kind: 'select', options: [...INDIAN_STATES_AND_TERRITORIES], col: 1 },
   { key: 'gstin', label: 'GST IN', required: true, col: 1, autoComplete: 'off' },
   { key: 'address', label: 'Address', required: true, kind: 'textarea', col: 1, autoComplete: 'off' },
   { key: 'mobile', label: 'Mobile No', col: 2, autoComplete: 'off' },
@@ -49,7 +50,7 @@ const CUSTOMER_FIELDS: MasterFieldDef[] = [
 
 const SUPPLIER_FIELDS: MasterFieldDef[] = [
   { key: 'name', label: 'Supplier Name', required: true, col: 1, autoComplete: 'off' },
-  { key: 'state', label: 'State', required: true, col: 1, autoComplete: 'off' },
+  { key: 'state', label: 'State', required: true, kind: 'select', options: [...INDIAN_STATES_AND_TERRITORIES], col: 1 },
   { key: 'gstin', label: 'GST IN', required: true, col: 1, autoComplete: 'off' },
   { key: 'address', label: 'Address', required: true, kind: 'textarea', col: 1, autoComplete: 'off' },
   { key: 'mobile', label: 'Mobile No', col: 2, autoComplete: 'off' },
@@ -68,7 +69,7 @@ const SUPPLIER_FIELDS: MasterFieldDef[] = [
 
 const WEAVER_FIELDS: MasterFieldDef[] = [
   { key: 'name', label: 'Name', required: true, col: 1, autoComplete: 'off' },
-  { key: 'state', label: 'State', required: true, col: 1, autoComplete: 'off' },
+  { key: 'state', label: 'State', required: true, kind: 'select', options: [...INDIAN_STATES_AND_TERRITORIES], col: 1 },
   { key: 'mobile', label: 'Mobile No', col: 1, autoComplete: 'off' },
   { key: 'address', label: 'Address', kind: 'textarea', col: 1, autoComplete: 'off' },
   { key: 'shortCode', label: 'Short Code', required: true, col: 2, autoComplete: 'off' },
@@ -88,7 +89,7 @@ const WEAVER_FIELDS: MasterFieldDef[] = [
  * masters (docs/MASTERS_SPEC.md §6). Marked as an assumption to confirm. */
 const THIRD_PARTY_FIELDS: MasterFieldDef[] = [
   { key: 'name', label: 'Name', required: true, col: 1, autoComplete: 'off' },
-  { key: 'state', label: 'State', col: 1, autoComplete: 'off' },
+  { key: 'state', label: 'State', kind: 'select', options: [...INDIAN_STATES_AND_TERRITORIES], col: 1 },
   { key: 'address', label: 'Address', kind: 'textarea', col: 1, autoComplete: 'off' },
   { key: 'mobile', label: 'Mobile No', col: 2, autoComplete: 'off' },
   { key: 'stateCode', label: 'State Code', col: 2, autoComplete: 'off' },
@@ -105,8 +106,8 @@ const THIRD_PARTY_FIELDS: MasterFieldDef[] = [
 
 const FINANCIAL_YEAR_FIELDS: MasterFieldDef[] = [
   { key: 'label', label: 'Financial Year', required: true, placeholder: '2026-2027', col: 1 },
-  { key: 'startDate', label: 'Start Date', required: true, kind: 'date', col: 1 },
-  { key: 'endDate', label: 'End Date', required: true, kind: 'date', col: 2 },
+  { key: 'startDate', label: 'Start Date', required: true, kind: 'date', col: 2 },
+  { key: 'endDate', label: 'End Date', required: true, kind: 'date', col: 1 },
   { key: 'isActive', label: 'Active', kind: 'checkbox', defaultValue: 'false', col: 2 },
 ]
 

@@ -11,14 +11,18 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(',')
 
+const openDialogs: symbol[] = []
+let originalBodyOverflow = ''
+
 export interface ModalProps {
   title: string
   description?: string
   onClose: () => void
   children: ReactNode
   footer?: ReactNode
-  size?: 'md' | 'sm'
+  size?: 'md' | 'sm' | 'lg'
   closeDisabled?: boolean
+  className?: string
 }
 
 export function Modal({
@@ -29,6 +33,7 @@ export function Modal({
   footer,
   size = 'md',
   closeDisabled = false,
+  className,
 }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null)
   const titleId = useId()
@@ -41,7 +46,9 @@ export function Modal({
   useEffect(() => {
     const panel = panelRef.current
     const previouslyFocused = document.activeElement as HTMLElement | null
-    const previousOverflow = document.body.style.overflow
+    const dialogId = Symbol('dialog')
+    if (openDialogs.length === 0) originalBodyOverflow = document.body.style.overflow
+    openDialogs.push(dialogId)
     document.body.style.overflow = 'hidden'
 
     const getFocusable = (): HTMLElement[] => {
@@ -63,6 +70,7 @@ export function Modal({
     const frame = window.requestAnimationFrame(focusTarget)
 
     const handleKeyDown = (event: KeyboardEvent): void => {
+      if (openDialogs[openDialogs.length - 1] !== dialogId) return
       if (event.key === 'Escape') {
         if (!closeDisabledRef.current) {
           event.preventDefault()
@@ -99,7 +107,9 @@ export function Modal({
     return () => {
       window.cancelAnimationFrame(frame)
       document.removeEventListener('keydown', handleKeyDown)
-      document.body.style.overflow = previousOverflow
+      const index = openDialogs.indexOf(dialogId)
+      if (index !== -1) openDialogs.splice(index, 1)
+      if (openDialogs.length === 0) document.body.style.overflow = originalBodyOverflow
       if (previouslyFocused?.isConnected) previouslyFocused.focus()
     }
   }, [])
@@ -113,7 +123,7 @@ export function Modal({
     >
       <div
         ref={panelRef}
-        className={['modal', size === 'sm' ? 'modal--sm' : ''].filter(Boolean).join(' ')}
+        className={['modal', size === 'sm' ? 'modal--sm' : '', size === 'lg' ? 'modal--lg' : '', className].filter(Boolean).join(' ')}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

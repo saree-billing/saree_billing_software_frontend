@@ -58,6 +58,15 @@
   padding: 0 var(--space-16);
 }
 
+@media screen and (max-width: 720px) {
+  .print-route__toolbar { flex-wrap: wrap; gap: 10px; padding: 12px 16px; }
+  .print-route__meta { flex: 1 1 100%; }
+  .print-route__actions { width: 100%; }
+  .print-route__actions .btn { flex: 1 1 auto; }
+  .acct1-invoice__preview { justify-content: flex-start; overflow-x: auto; padding: 12px 12px 32px; }
+  .acct1-invoice__sheet { flex: 0 0 210mm; margin: 0; }
+}
+
 @page {
   size: A4 portrait;
   margin: 0;

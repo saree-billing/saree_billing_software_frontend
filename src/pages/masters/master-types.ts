@@ -29,6 +29,7 @@ export interface MasterRow {
   values: Record<string, string>
   /** Server-allocated id shown muted beneath the name (weaver "W00"). */
   displayId?: string
+  advances?: AdvanceRow[]
 }
 
 export interface MasterGridColumnDef {

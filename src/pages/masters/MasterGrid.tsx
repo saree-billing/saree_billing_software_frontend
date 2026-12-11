@@ -1,4 +1,5 @@
 import type { MasterGridColumnDef, MasterRow } from './master-types'
+import { Pencil, Trash2 } from 'lucide-react'
 
 export interface MasterGridProps {
   columns: MasterGridColumnDef[]
@@ -58,20 +59,21 @@ export function MasterGrid({ columns, rows, onEdit, onDelete, busy = false, aria
                     type="button"
                     className="master-action master-action--edit"
                     disabled={busy}
+                    aria-label="Edit record"
+                    title="Edit record"
                     onClick={() => onEdit(row)}
                   >
-                    edit
+                    <Pencil size={16} aria-hidden="true" />
                   </button>
-                  <span className="master-action__sep" aria-hidden="true">
-                    |
-                  </span>
                   <button
                     type="button"
                     className="master-action master-action--delete"
                     disabled={busy}
+                    aria-label="Remove record"
+                    title="Remove record"
                     onClick={() => onDelete(row)}
                   >
-                    delete
+                    <Trash2 size={16} aria-hidden="true" />
                   </button>
                 </span>
               </td>

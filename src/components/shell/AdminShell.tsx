@@ -1,41 +1,46 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../app/AuthProvider'
-import {
-  BoxIcon,
-  CloseIcon,
-  DatabaseIcon,
-  HomeIcon,
-  LogOutIcon,
-  MenuIcon,
-  ReceiptIcon,
-} from '../icons'
+import { useActiveYear } from '../../lib/use-active-year'
+import { Boxes, CalendarRange, ChevronDown, FolderKanban, Handshake, LayoutDashboard, LibraryBig, LogOut, Menu, PanelLeftClose, PanelLeftOpen, ReceiptText, Shirt, Truck, UsersRound, UserRoundCog, X } from 'lucide-react'
 import { Button } from '../ui/Button'
 
-/** UI-only for now: the active Financial Year label shown in the top bar. */
-const FINANCIAL_YEAR_LABEL = '2026-2027'
-
 const NAV_ITEMS = [
-  { to: '/admin/home', label: 'Dashboard', icon: HomeIcon, group: 'Dashboard' },
-  { to: '/admin/customers', label: 'Customer Master', icon: DatabaseIcon, group: 'Masters' },
-  { to: '/admin/suppliers', label: 'Supplier Master', icon: DatabaseIcon, group: 'Masters' },
-  { to: '/admin/weavers', label: 'Weaver Master', icon: DatabaseIcon, group: 'Masters' },
-  { to: '/admin/third-parties', label: 'Third-Party Master', icon: DatabaseIcon, group: 'Masters' },
-  { to: '/admin/financial-years', label: 'Financial Year', icon: DatabaseIcon, group: 'Masters' },
-  { to: '/admin/weavers-sarees', label: 'Sarees Entry', icon: DatabaseIcon, group: 'Records' },
-  { to: '/admin/inventory', label: 'Inventory', icon: BoxIcon, group: 'Records' },
-  { to: '/admin/accounts', label: 'Accounts & Billing', icon: ReceiptIcon, group: 'Records' },
+  { to: '/admin/home', label: 'Dashboard', icon: LayoutDashboard, group: 'Dashboard' },
+  { to: '/admin/customers', label: 'Customer Master', icon: UsersRound, group: 'Masters' },
+  { to: '/admin/suppliers', label: 'Supplier Master', icon: Truck, group: 'Masters' },
+  { to: '/admin/weavers', label: 'Weaver Master', icon: UserRoundCog, group: 'Masters' },
+  { to: '/admin/third-parties', label: 'Third-Party Master', icon: Handshake, group: 'Masters' },
+  { to: '/admin/financial-years', label: 'Financial Year', icon: CalendarRange, group: 'Masters' },
+  { to: '/admin/weavers-sarees', label: 'Sarees Entry', icon: Shirt, group: 'Records' },
+  { to: '/admin/inventory', label: 'Inventory', icon: Boxes, group: 'Records' },
+  { to: '/admin/accounts', label: 'Accounts & Billing', icon: ReceiptText, group: 'Records' },
 ] as const
 
 export function AdminShell() {
   const { user, logout } = useAuth()
+  const financialYear = useActiveYear()
   const navigate = useNavigate()
   const location = useLocation()
   const [navOpen, setNavOpen] = useState(false)
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 899px)').matches)
+  const [navCollapsed, setNavCollapsed] = useState(false)
+  const [closedGroups, setClosedGroups] = useState<string[]>([])
+  const [flyout, setFlyout] = useState<{ group: string; top: number; left: number } | null>(null)
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [signingOut, setSigningOut] = useState(false)
 
   useEffect(() => {
+    const media = window.matchMedia('(max-width: 899px)')
+    const update = () => setIsMobile(media.matches)
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
+
+  useEffect(() => {
     setNavOpen(false)
+    setFlyout(null)
   }, [location.pathname])
 
   useEffect(() => {
@@ -46,6 +51,32 @@ export function AdminShell() {
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [navOpen])
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setFlyout(null)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      if (closeTimer.current) clearTimeout(closeTimer.current)
+    }
+  }, [])
+
+  const cancelFlyoutClose = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current)
+  }
+
+  const scheduleFlyoutClose = () => {
+    cancelFlyoutClose()
+    closeTimer.current = setTimeout(() => setFlyout(null), 180)
+  }
+
+  const showFlyout = (group: string, element: HTMLElement) => {
+    cancelFlyoutClose()
+    const rect = element.getBoundingClientRect()
+    setFlyout({ group, top: Math.max(8, Math.min(rect.top, window.innerHeight - 300)), left: rect.right })
+  }
 
   const handleSignOut = async () => {
     if (signingOut) return
@@ -70,13 +101,24 @@ export function AdminShell() {
       <header className="topbar">
         <button
           type="button"
+          className="icon-btn topbar__collapse"
+          aria-label={navCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-expanded={!navCollapsed}
+          aria-controls="app-sidebar"
+          title={navCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          onClick={() => { setFlyout(null); setNavCollapsed((collapsed) => !collapsed) }}
+        >
+          {navCollapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
+        </button>
+        <button
+          type="button"
           className="icon-btn topbar__menu"
           aria-label={navOpen ? 'Close navigation' : 'Open navigation'}
           aria-expanded={navOpen}
           aria-controls="app-sidebar"
           onClick={() => setNavOpen((open) => !open)}
         >
-          {navOpen ? <CloseIcon size={20} /> : <MenuIcon size={20} />}
+          {navOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
 
         <Link className="brand" to="/admin/home" aria-label="S P ARULBAALAJI SILK home">
@@ -91,7 +133,7 @@ export function AdminShell() {
 
         <span className="topbar__spacer" />
 
-        <span className="topbar__context topbar__fy">FINANCIAL YEAR : {FINANCIAL_YEAR_LABEL}</span>
+        <span className="topbar__context topbar__fy">FINANCIAL YEAR : {financialYear}</span>
 
         <span className="topbar__spacer" />
 
@@ -105,31 +147,73 @@ export function AdminShell() {
       <div className="app-body">
         <aside
           id="app-sidebar"
-          className={`sidebar${navOpen ? ' is-open' : ''}`}
+          className={`sidebar${navOpen ? ' is-open' : ''}${navCollapsed ? ' is-collapsed' : ''}`}
           aria-label="Admin navigation"
+          inert={isMobile && !navOpen}
         >
-          {groups.map((group) => (
-            <div className="sidebar__group" key={group}>
-              <p className="sidebar__caption">{group}</p>
-              <nav className="sidebar__nav" aria-label={group}>
-                {NAV_ITEMS.filter((item) => item.group === group).map((item) => {
+          {groups.map((group) => {
+            const groupItems = NAV_ITEMS.filter((item) => item.group === group)
+            const isExpandable = groupItems.length > 1
+            const isClosed = closedGroups.includes(group)
+            const GroupIcon = group === 'Masters' ? LibraryBig : FolderKanban
+            const hasActivePage = groupItems.some((item) => item.to === location.pathname)
+            return (
+            <div className={`sidebar__group${isExpandable ? ' sidebar__group--category' : ''}${isClosed ? ' is-closed' : ''}${hasActivePage ? ' has-active' : ''}`} key={group}>
+              {isExpandable ? (
+                <>
+                <button
+                  type="button"
+                  className="sidebar__category-compact"
+                  aria-label={group}
+                  aria-expanded={flyout?.group === group}
+                  aria-controls={`sidebar-flyout-${group.toLowerCase()}`}
+                  title={group}
+                  onMouseEnter={(event) => showFlyout(group, event.currentTarget)}
+                  onMouseLeave={scheduleFlyoutClose}
+                  onFocus={(event) => showFlyout(group, event.currentTarget)}
+                  onBlur={scheduleFlyoutClose}
+                  onClick={(event) => showFlyout(group, event.currentTarget)}
+                >
+                  <GroupIcon size={20} strokeWidth={1.8} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="sidebar__caption sidebar__group-toggle"
+                  aria-expanded={!isClosed}
+                  aria-controls={`sidebar-group-${group.toLowerCase()}`}
+                  onClick={() => setClosedGroups((current) =>
+                    current.includes(group) ? current.filter((name) => name !== group) : [...current, group],
+                  )}
+                >
+                  <span className="sidebar__group-name">
+                    <span className="sidebar__group-icon"><GroupIcon size={18} strokeWidth={1.8} aria-hidden="true" /></span>
+                    <span>{group}</span>
+                  </span>
+                  <ChevronDown size={15} className="sidebar__group-chevron" aria-hidden="true" />
+                </button>
+                </>
+              ) : null}
+              <nav id={`sidebar-group-${group.toLowerCase()}`} className="sidebar__nav" aria-label={group}>
+                {groupItems.map((item) => {
                   const Icon = item.icon
                   return (
                     <NavLink
                       key={item.to}
                       to={item.to}
+                      aria-label={item.label}
+                      title={item.label}
                       className={({ isActive }) =>
                         `sidebar__link${isActive ? ' is-active' : ''}`
                       }
                     >
-                      <Icon size={18} />
-                      <span>{item.label}</span>
+                      <span className="sidebar__icon"><Icon size={19} strokeWidth={1.8} aria-hidden="true" /></span>
+                      <span className="sidebar__label">{item.label}</span>
                     </NavLink>
                   )
                 })}
               </nav>
             </div>
-          ))}
+          )})}
 
           <div className="sidebar__spacer" />
 
@@ -147,15 +231,40 @@ export function AdminShell() {
               variant="secondary"
               size="sm"
               className="sidebar__signout"
+              aria-label="Sign out"
+              title="Sign out"
               onClick={handleSignOut}
               loading={signingOut}
               loadingLabel="Signing out…"
             >
-              <LogOutIcon size={16} />
-              Sign out
+              <LogOut size={17} aria-hidden="true" />
+              <span className="sidebar__signout-label">Sign out</span>
             </Button>
           </div>
         </aside>
+
+        {navCollapsed && flyout ? createPortal(
+          <div
+            id={`sidebar-flyout-${flyout.group.toLowerCase()}`}
+            className="sidebar-flyout"
+            style={{ top: flyout.top, left: flyout.left }}
+            onMouseEnter={cancelFlyoutClose}
+            onMouseLeave={scheduleFlyoutClose}
+            onFocus={cancelFlyoutClose}
+            onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) scheduleFlyoutClose() }}
+          >
+            <div className="sidebar-flyout__title">{flyout.group}</div>
+            <nav aria-label={`${flyout.group} pages`}>
+              {NAV_ITEMS.filter((item) => item.group === flyout.group).map((item) => {
+                const Icon = item.icon
+                return <NavLink key={item.to} to={item.to} className={({ isActive }) => `sidebar__link${isActive ? ' is-active' : ''}`} onClick={() => setFlyout(null)}>
+                  <span className="sidebar__icon"><Icon size={19} strokeWidth={1.8} aria-hidden="true" /></span>
+                  <span>{item.label}</span>
+                </NavLink>
+              })}
+            </nav>
+          </div>, document.body,
+        ) : null}
 
         {navOpen ? (
           <button

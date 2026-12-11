@@ -19,6 +19,8 @@ import type {
   Weaver,
   WeaverListParams,
 } from './types'
+import type { AdvanceRow, MasterRow } from '../pages/masters/master-types'
+import type { SavedEntry } from '../pages/sarees/sarees-types'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '/api/v1').replace(/\/+$/, '')
 
@@ -306,6 +308,26 @@ export const inventoryApi = {
   create(input: CreateInventoryInput): Promise<InventoryItem> {
     return getData<InventoryItem>('/inventory', { method: 'POST', body: input })
   },
+}
+
+export const mastersApi = {
+  list(kind: string, signal?: AbortSignal): Promise<MasterRow[]> {
+    return getData(`/masters/${encodeURIComponent(kind)}`, { signal })
+  },
+  save(kind: string, id: string | null, values: Record<string, string>, advances: AdvanceRow[]): Promise<MasterRow> {
+    const path = `/masters/${encodeURIComponent(kind)}${id ? `/${encodeURIComponent(id)}` : ''}`
+    return getData(path, { method: id ? 'PATCH' : 'POST', body: { values, advances } })
+  },
+  remove(kind: string, id: string): Promise<void> {
+    return getData(`/masters/${encodeURIComponent(kind)}/${encodeURIComponent(id)}`, { method: 'DELETE' })
+  },
+}
+
+export const sareeEntriesApi = {
+  list(signal?: AbortSignal): Promise<SavedEntry[]> { return getData('/saree-entries', { signal }) },
+  get(id: string): Promise<SavedEntry & { lines: Array<{ id: string; siCode: string; refCode: string; brandName: string; itemName: string; qty: string; image: { name: string; data: string } | null }> }> { return getData(`/saree-entries/${encodeURIComponent(id)}`) },
+  create(input: unknown): Promise<SavedEntry> { return getData('/saree-entries', { method: 'POST', body: input }) },
+  remove(id: string): Promise<void> { return getData(`/saree-entries/${encodeURIComponent(id)}`, { method: 'DELETE' }) },
 }
 
 export const billingAccountsApi = {

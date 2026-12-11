@@ -545,6 +545,11 @@ select.input {
   width: min(460px, 100%);
 }
 
+.modal--lg {
+  width: min(1100px, 100%);
+  max-width: 1100px;
+}
+
 .modal__header {
   display: flex;
   align-items: flex-start;
@@ -798,5 +803,20 @@ select.input {
 
   .pagination {
     justify-content: center;
+  }
+}
+
+@media (max-width: 600px) {
+  .modal { max-height: calc(100dvh - 16px); }
+  .modal input, .modal select, .modal textarea,
+  .master-modal .master-field .input, .master-modal .advances .input,
+  .billing-lines .input { font-size: 16px; }
+  .table-wrap::before {
+    content: 'Swipe sideways to see all columns';
+    display: block;
+    padding: 8px 12px;
+    background: #f8fafc;
+    color: #718197;
+    font-size: 12px;
   }
 }
