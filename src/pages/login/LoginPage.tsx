@@ -66,15 +66,17 @@ export function LoginPage() {
   return (
     <div className="login">
       <section className="login__brand" aria-label="About this workspace">
-        <div className="login__brand-top">
-          <span className="login__brand-mark" aria-hidden="true">
-            S
-          </span>
-          <span className="login__brand-text">
-            <span className="login__brand-name">Saree BMS</span>
-            <span className="login__brand-sub">Internal business management</span>
-          </span>
-        </div>
+          <div className="login__brand-top">
+            <img
+              className="login__brand-logo"
+              src="/assets/logo-ganesha.jpeg"
+              alt="S P ARULBAALAAJI SILK"
+            />
+            <span className="login__brand-text">
+              <span className="login__brand-name">S P ARULBAALAAJI SILK</span>
+              <span className="login__brand-sub">Business management workspace</span>
+            </span>
+          </div>
 
         <div className="login__pitch">
           <p className="login__eyebrow">Admin workspace</p>
@@ -104,7 +106,7 @@ export function LoginPage() {
 
       <section className="login__panel" aria-labelledby="login-title">
         <div className="login__form">
-          <p className="login__form-eyebrow">Admin console</p>
+          <p className="login__form-eyebrow">STAFF ACCESS · ADMIN CONSOLE</p>
           <h2 className="login__form-title" id="login-title">
             Sign in
           </h2>
