@@ -96,6 +96,9 @@ export function WeaverMasterPage() {
     const nextErrors: Record<string, string> = {}
     for (const field of WEAVER_CONFIG.fields) {
       if (!field.required) continue
+      // Only the name is persisted for weavers today. The other required fields
+      // are preview-only and load empty on edit, so they must not block a rename.
+      if (editingId && field.key !== 'name') continue
       if (!(values[field.key] ?? '').trim()) nextErrors[field.key] = `${field.label} is required.`
     }
     setErrors(nextErrors)
