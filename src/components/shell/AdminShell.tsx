@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../app/AuthProvider'
 import { useActiveYear } from '../../lib/use-active-year'
-import { Boxes, CalendarRange, ChevronDown, FolderKanban, Handshake, LayoutDashboard, LibraryBig, LogOut, Menu, PanelLeftClose, PanelLeftOpen, ReceiptText, Shirt, Truck, UsersRound, UserRoundCog, X } from 'lucide-react'
+import { Barcode, Boxes, CalendarRange, ChevronDown, FileBarChart, FolderKanban, Handshake, LayoutDashboard, LibraryBig, LogOut, Menu, PanelLeftClose, PanelLeftOpen, ReceiptText, RotateCcw, Shirt, ShoppingCart, Truck, UsersRound, UserRoundCog, X } from 'lucide-react'
 import { Button } from '../ui/Button'
 
 const NAV_ITEMS = [
@@ -16,6 +16,24 @@ const NAV_ITEMS = [
   { to: '/admin/weavers-sarees', label: 'Sarees Entry', icon: Shirt, group: 'Records' },
   { to: '/admin/inventory', label: 'Inventory', icon: Boxes, group: 'Records' },
   { to: '/admin/accounts', label: 'Accounts & Billing', icon: ReceiptText, group: 'Records' },
+  { to: '/admin/sp-arul-baalaji-silks/raw-material-purchase', label: 'Raw Material Purchase', icon: ShoppingCart, group: 'S P Arul Baalaji Silks' },
+  { to: '/admin/sp-arul-baalaji-silks/third-party-purchase', label: 'Third-Party Purchase', icon: ShoppingCart, group: 'S P Arul Baalaji Silks' },
+  { to: '/admin/sp-arul-baalaji-silks/weaver-sarees', label: 'Weavers Sarees', icon: Shirt, group: 'S P Arul Baalaji Silks' },
+  { to: '/admin/sp-arul-baalaji-silks/sales-entry', label: 'Sales Entry', icon: ReceiptText, group: 'S P Arul Baalaji Silks' },
+  { to: '/admin/sp-arul-baalaji-silks/return-credit-debit-note', label: 'Return Credit/Debit-note', icon: RotateCcw, group: 'S P Arul Baalaji Silks' },
+  { to: '/admin/sp-arul-baalaji-silks/raw-material-reports', label: 'Raw Material Reports', icon: FileBarChart, group: 'S P Arul Baalaji Silks' },
+  { to: '/admin/sp-arul-baalaji-silks/third-party-reports', label: 'Third-Party Reports', icon: FileBarChart, group: 'S P Arul Baalaji Silks' },
+  { to: '/admin/sp-arul-baalaji-silks/sales-reports', label: 'Sales Reports', icon: FileBarChart, group: 'S P Arul Baalaji Silks' },
+  { to: '/admin/sp-arul-baalaji-silks/stock-barcode', label: 'Stock & Barcode', icon: Barcode, group: 'S P Arul Baalaji Silks' },
+  { to: '/admin/sri-laxmi-traders/raw-material-purchase', label: 'Raw Material Purchase', icon: ShoppingCart, group: 'Sri Laxmi Traders' },
+  { to: '/admin/sri-laxmi-traders/third-party-purchase', label: 'Third-Party Purchase', icon: ShoppingCart, group: 'Sri Laxmi Traders' },
+  { to: '/admin/sri-laxmi-traders/weaver-sarees', label: 'Weavers Sarees', icon: Shirt, group: 'Sri Laxmi Traders' },
+  { to: '/admin/sri-laxmi-traders/sales-entry', label: 'Sales Entry', icon: ReceiptText, group: 'Sri Laxmi Traders' },
+  { to: '/admin/sri-laxmi-traders/return-credit-debit-note', label: 'Return Credit/Debit-note', icon: RotateCcw, group: 'Sri Laxmi Traders' },
+  { to: '/admin/sri-laxmi-traders/raw-material-reports', label: 'Raw Material Reports', icon: FileBarChart, group: 'Sri Laxmi Traders' },
+  { to: '/admin/sri-laxmi-traders/third-party-reports', label: 'Third-Party Reports', icon: FileBarChart, group: 'Sri Laxmi Traders' },
+  { to: '/admin/sri-laxmi-traders/sales-reports', label: 'Sales Reports', icon: FileBarChart, group: 'Sri Laxmi Traders' },
+  { to: '/admin/sri-laxmi-traders/stock-barcode', label: 'Stock & Barcode', icon: Barcode, group: 'Sri Laxmi Traders' },
 ] as const
 
 export function AdminShell() {
@@ -155,7 +173,7 @@ export function AdminShell() {
             const groupItems = NAV_ITEMS.filter((item) => item.group === group)
             const isExpandable = groupItems.length > 1
             const isClosed = closedGroups.includes(group)
-            const GroupIcon = group === 'Masters' ? LibraryBig : FolderKanban
+            const GroupIcon = group === 'Masters' ? LibraryBig : group === 'S P Arul Baalaji Silks' || group === 'Sri Laxmi Traders' ? ShoppingCart : FolderKanban
             const hasActivePage = groupItems.some((item) => item.to === location.pathname)
             return (
             <div className={`sidebar__group${isExpandable ? ' sidebar__group--category' : ''}${isClosed ? ' is-closed' : ''}${hasActivePage ? ' has-active' : ''}`} key={group}>

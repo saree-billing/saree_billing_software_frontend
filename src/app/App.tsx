@@ -12,6 +12,7 @@ import { WeaverMasterPage } from '../pages/masters/WeaverMasterPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { PrintBillPage } from '../print/PrintBillPage'
 import { WeaversSareesPage } from '../pages/sarees/WeaversSareesPage'
+import { BusinessModulePage } from '../pages/business/BusinessModulePage'
 import { AuthProvider } from './AuthProvider'
 import { PublicOnly, RequireAuth } from './RequireAuth'
 
@@ -43,6 +44,8 @@ export default function App() {
               <Route path="/admin/weavers-sarees" element={<WeaversSareesPage />} />
               <Route path="/admin/inventory" element={<InventoryPage />} />
               <Route path="/admin/accounts" element={<AccountsPage />} />
+              <Route path="/admin/sp-arul-baalaji-silks/:module" element={<BusinessModulePage company="sp-arul-baalaji-silks" module={(location.pathname.split('/').pop() ?? '').replace('reports', 'report') as never} />} />
+              <Route path="/admin/sri-laxmi-traders/:module" element={<BusinessModulePage company="sri-laxmi-traders" module={(location.pathname.split('/').pop() ?? '').replace('reports', 'report') as never} />} />
             </Route>
 
             {/* Print view deliberately sits outside the admin chrome. */}

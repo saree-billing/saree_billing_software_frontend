@@ -332,6 +332,24 @@ export const sareeEntriesApi = {
   remove(id: string): Promise<void> { return getData(`/saree-entries/${encodeURIComponent(id)}`, { method: 'DELETE' }) },
 }
 
+export type BusinessCompany = 'sp-arul-baalaji-silks' | 'sri-laxmi-traders'
+export type BusinessRecordKind = 'raw-material-purchase' | 'third-party-purchase' | 'weaver-sarees' | 'sales-entry' | 'return-credit-debit-note' | 'stock-barcode'
+export interface BusinessRecord { id: string; date: string; values: Record<string, string>; createdAt: string }
+export const businessRecordsApi = {
+  list(company: BusinessCompany, kind: BusinessRecordKind, params: { from?: string; to?: string } = {}, signal?: AbortSignal): Promise<BusinessRecord[]> {
+    const query = new URLSearchParams()
+    if (params.from) query.set('from', params.from)
+    if (params.to) query.set('to', params.to)
+    return getData(`/business-records/${company}/${kind}${query.size ? `?${query}` : ''}`, { signal })
+  },
+  create(company: BusinessCompany, kind: BusinessRecordKind, input: { date: string; values: Record<string, string> }): Promise<BusinessRecord> {
+    return getData(`/business-records/${company}/${kind}`, { method: 'POST', body: input })
+  },
+  remove(company: BusinessCompany, kind: BusinessRecordKind, id: string): Promise<void> {
+    return getData(`/business-records/${company}/${kind}/${encodeURIComponent(id)}`, { method: 'DELETE' })
+  },
+}
+
 export const billingAccountsApi = {
   list(signal?: AbortSignal): Promise<BillingAccount[]> {
     return getData<BillingAccount[]>('/billing-accounts', { signal })
