@@ -1,0 +1,42 @@
+.business-report-header {
+  align-items: flex-start;
+}
+
+.business-report-filters {
+  display: grid;
+  grid-template-columns: minmax(190px, 280px) minmax(190px, 280px) auto;
+  align-items: end;
+  gap: 16px;
+  padding: 22px 24px;
+  border-bottom: 1px solid #edf1f6;
+}
+
+.business-report-filters .field {
+  display: grid;
+  gap: 7px;
+}
+
+.business-report-filters .field__label {
+  color: #1c304b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.business-report-filters .input {
+  min-height: 42px;
+}
+
+.business-report-search {
+  min-width: 112px;
+  min-height: 42px;
+}
+
+@media (max-width: 699px) {
+  .business-report-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .business-report-search {
+    width: 100%;
+  }
+}
