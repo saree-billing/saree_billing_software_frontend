@@ -345,6 +345,9 @@ export const businessRecordsApi = {
   create(company: BusinessCompany, kind: BusinessRecordKind, input: { date: string; values: Record<string, string> }): Promise<BusinessRecord> {
     return getData(`/business-records/${company}/${kind}`, { method: 'POST', body: input })
   },
+  update(company: BusinessCompany, kind: BusinessRecordKind, id: string, input: { date: string; values: Record<string, string> }): Promise<BusinessRecord> {
+    return getData(`/business-records/${company}/${kind}/${encodeURIComponent(id)}`, { method: 'PATCH', body: input })
+  },
   remove(company: BusinessCompany, kind: BusinessRecordKind, id: string): Promise<void> {
     return getData(`/business-records/${company}/${kind}/${encodeURIComponent(id)}`, { method: 'DELETE' })
   },
