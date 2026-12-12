@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-dom'
 import { AdminShell } from '../components/shell/AdminShell'
 import { AccountsPage } from '../pages/accounts/AccountsPage'
 import { HomePage } from '../pages/home/HomePage'
@@ -15,6 +15,12 @@ import { WeaversSareesPage } from '../pages/sarees/WeaversSareesPage'
 import { BusinessModulePage } from '../pages/business/BusinessModulePage'
 import { AuthProvider } from './AuthProvider'
 import { PublicOnly, RequireAuth } from './RequireAuth'
+
+function BusinessModuleRoute({ company }: { company: 'sp-arul-baalaji-silks' | 'sri-laxmi-traders' }) {
+  const { module = '' } = useParams()
+  const normalizedModule = module.replace('reports', 'report')
+  return <BusinessModulePage company={company} module={normalizedModule as never} />
+}
 
 export default function App() {
   return (
@@ -44,8 +50,8 @@ export default function App() {
               <Route path="/admin/weavers-sarees" element={<WeaversSareesPage />} />
               <Route path="/admin/inventory" element={<InventoryPage />} />
               <Route path="/admin/accounts" element={<AccountsPage />} />
-              <Route path="/admin/sp-arul-baalaji-silks/:module" element={<BusinessModulePage company="sp-arul-baalaji-silks" module={(location.pathname.split('/').pop() ?? '').replace('reports', 'report') as never} />} />
-              <Route path="/admin/sri-laxmi-traders/:module" element={<BusinessModulePage company="sri-laxmi-traders" module={(location.pathname.split('/').pop() ?? '').replace('reports', 'report') as never} />} />
+              <Route path="/admin/sp-arul-baalaji-silks/:module" element={<BusinessModuleRoute company="sp-arul-baalaji-silks" />} />
+              <Route path="/admin/sri-laxmi-traders/:module" element={<BusinessModuleRoute company="sri-laxmi-traders" />} />
             </Route>
 
             {/* Print view deliberately sits outside the admin chrome. */}
