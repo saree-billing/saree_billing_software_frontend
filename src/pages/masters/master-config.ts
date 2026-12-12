@@ -35,7 +35,7 @@ const CUSTOMER_FIELDS: MasterFieldDef[] = [
   { key: 'gstin', label: 'GST IN', required: true, col: 1, autoComplete: 'off' },
   { key: 'address', label: 'Address', required: true, kind: 'textarea', col: 1, autoComplete: 'off' },
   { key: 'mobile', label: 'Mobile No', col: 2, autoComplete: 'off' },
-  { key: 'stateCode', label: 'State Code', required: true, col: 2, autoComplete: 'off' },
+  { key: 'stateCode', label: 'State Code', required: true, readOnly: true, col: 2, autoComplete: 'off' },
   {
     key: 'openingBalance',
     label: 'Opening Balance',
@@ -54,7 +54,7 @@ const SUPPLIER_FIELDS: MasterFieldDef[] = [
   { key: 'gstin', label: 'GST IN', required: true, col: 1, autoComplete: 'off' },
   { key: 'address', label: 'Address', required: true, kind: 'textarea', col: 1, autoComplete: 'off' },
   { key: 'mobile', label: 'Mobile No', col: 2, autoComplete: 'off' },
-  { key: 'stateCode', label: 'State Code', required: true, col: 2, autoComplete: 'off' },
+  { key: 'stateCode', label: 'State Code', required: true, readOnly: true, col: 2, autoComplete: 'off' },
   {
     key: 'openingBalance',
     label: 'Opening Balance',
@@ -73,7 +73,7 @@ const WEAVER_FIELDS: MasterFieldDef[] = [
   { key: 'mobile', label: 'Mobile No', col: 1, autoComplete: 'off' },
   { key: 'address', label: 'Address', kind: 'textarea', col: 1, autoComplete: 'off' },
   { key: 'shortCode', label: 'Short Code', required: true, col: 2, autoComplete: 'off' },
-  { key: 'stateCode', label: 'State Code', required: true, col: 2, autoComplete: 'off' },
+  { key: 'stateCode', label: 'State Code', required: true, readOnly: true, col: 2, autoComplete: 'off' },
   {
     key: 'openingBalance',
     label: 'Opening Balance',
@@ -92,7 +92,7 @@ const THIRD_PARTY_FIELDS: MasterFieldDef[] = [
   { key: 'state', label: 'State', kind: 'select', options: [...INDIAN_STATES_AND_TERRITORIES], col: 1 },
   { key: 'address', label: 'Address', kind: 'textarea', col: 1, autoComplete: 'off' },
   { key: 'mobile', label: 'Mobile No', col: 2, autoComplete: 'off' },
-  { key: 'stateCode', label: 'State Code', col: 2, autoComplete: 'off' },
+  { key: 'stateCode', label: 'State Code', readOnly: true, col: 2, autoComplete: 'off' },
   {
     key: 'openingBalance',
     label: 'Opening Balance',

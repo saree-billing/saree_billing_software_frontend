@@ -139,9 +139,8 @@
   width: 96px;
 }
 
-.sarees-col--brand,
-.sarees-col--item {
-  min-width: 160px;
+.sarees-col--description {
+  min-width: 240px;
 }
 
 .sarees-col--capture {

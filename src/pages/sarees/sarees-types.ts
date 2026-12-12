@@ -17,8 +17,7 @@ export interface SareeLine {
   id: string
   siCode: string
   refCode: string
-  brandName: string
-  itemName: string
+  description: string
   qty: string
   image: ImageValue | null
 }
@@ -47,8 +46,7 @@ export function emptyLine(): SareeLine {
     id: newRowId(),
     siCode: '',
     refCode: '1',
-    brandName: '',
-    itemName: '',
+    description: '',
     qty: '1',
     image: null,
   }

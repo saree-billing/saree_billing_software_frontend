@@ -19,6 +19,7 @@ export interface MasterFieldDef {
   defaultValue?: string
   placeholder?: string
   autoComplete?: string
+  readOnly?: boolean
   options?: string[]
   /** 1 = left column, 2 = right column (matches the screenshot layout). */
   col: 1 | 2

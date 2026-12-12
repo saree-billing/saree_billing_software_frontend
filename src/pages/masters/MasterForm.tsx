@@ -95,6 +95,7 @@ function FieldControl({
         value={value}
         placeholder={field.placeholder}
         autoComplete={field.autoComplete}
+        readOnly={field.readOnly}
         disabled={disabled}
         aria-invalid={error ? true : undefined}
         aria-describedby={errorId}

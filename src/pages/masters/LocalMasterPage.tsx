@@ -7,6 +7,7 @@ import {
   createEmptyValues,
   emptyAdvance,
 } from './master-config'
+import { INDIAN_STATE_CODES } from '../../lib/indian-states'
 import type { AdvanceRow, MasterPageConfig, MasterRow } from './master-types'
 import { MasterForm } from './MasterForm'
 import { MasterGrid } from './MasterGrid'
@@ -59,7 +60,11 @@ export function LocalMasterPage({ config }: LocalMasterPageProps) {
   }
 
   const setValue = (key: string, value: string) => {
-    setValues((current) => ({ ...current, [key]: value }))
+    setValues((current) => ({
+      ...current,
+      [key]: value,
+      ...(key === 'state' && 'stateCode' in current ? { stateCode: INDIAN_STATE_CODES[value] ?? '' } : {}),
+    }))
     if (errors[key]) {
       setErrors((current) => {
         const next = { ...current }
