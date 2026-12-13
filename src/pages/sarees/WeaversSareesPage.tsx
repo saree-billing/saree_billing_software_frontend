@@ -266,7 +266,7 @@ export function WeaversSareesPage() {
                 <th scope="col" className="sarees-col--sno">
                   #
                 </th>
-                <th scope="col">SI Code</th>
+                <th scope="col">Saree Code</th>
                 <th scope="col">Ref.Code</th>
                 <th scope="col" className="sarees-col--description">Saree Description</th>
                 <th scope="col" className="sarees-col--qty">
@@ -286,7 +286,7 @@ export function WeaversSareesPage() {
                     <input
                       type="text"
                       className="input input--readonly"
-                      aria-label={`SI Code row ${index + 1}`}
+                      aria-label={`Saree Code row ${index + 1}`}
                       value={line.siCode}
                       readOnly
                       tabIndex={-1}
@@ -391,7 +391,7 @@ export function WeaversSareesPage() {
           <table className="sarees-table sarees-table--result">
             <thead>
               <tr>
-                <th scope="col">Si Codes</th>
+                <th scope="col">Saree Codes</th>
                 <th scope="col">Weaver Name</th>
                 <th scope="col">Date</th>
                 <th scope="col" className="sarees-col--action">
@@ -427,7 +427,7 @@ export function WeaversSareesPage() {
       </section>
       {viewEntry ? <Modal title="Saree entry" size="lg" onClose={() => setViewEntry(null)}>
         <p>{viewEntry.weaverName} · {viewEntry.date}</p>
-        <div className="sarees-table-wrap"><table className="sarees-table"><thead><tr><th>SI Code</th><th>Ref. Code</th><th className="sarees-col--description">Saree Description</th><th>Qty</th><th>Image</th></tr></thead>
+        <div className="sarees-table-wrap"><table className="sarees-table"><thead><tr><th>Saree Code</th><th>Ref. Code</th><th className="sarees-col--description">Saree Description</th><th>Qty</th><th>Image</th></tr></thead>
           <tbody>{viewEntry.lines.map((line) => <tr key={line.id}><td>{line.siCode}</td><td>{line.refCode}</td><td>{line.description}</td><td>{line.qty}</td><td>{line.image ? <a href={line.image.data} download={line.image.name}><img src={line.image.data} alt={line.image.name} style={{ maxWidth: 80, maxHeight: 80 }} /></a> : 'No image'}</td></tr>)}</tbody>
         </table></div>
       </Modal> : null}

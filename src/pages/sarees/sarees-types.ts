@@ -52,13 +52,13 @@ export function emptyLine(): SareeLine {
   }
 }
 
-/** SI codes are always S-0 followed by six digits, starting at S-0002500. */
+/** Saree codes are four-digit, zero-padded sequential numbers, starting at 0001. */
 export function formatSiCode(value: number): string {
-  return `S-0${String(value).padStart(6, '0')}`
+  return String(value).padStart(4, '0')
 }
 
 export function siCodeNumber(value: string): number | null {
-  const match = /^S-0(\d{6})$/.exec(value)
+  const match = /^(\d{4})$/.exec(value)
   return match ? Number(match[1]) : null
 }
 
