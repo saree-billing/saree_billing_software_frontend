@@ -13,6 +13,7 @@ import type { AdvanceRow, MasterRow } from './master-types'
 import { MasterForm } from './MasterForm'
 import { MasterGrid } from './MasterGrid'
 import { MasterEmpty, MasterListHeader, MasterPageHeader } from './MasterPageChrome'
+import { INDIAN_STATE_CODES } from '../../lib/indian-states'
 import './masters.css'
 
 function toRow(weaver: Weaver): MasterRow {
@@ -82,11 +83,16 @@ export function WeaverMasterPage() {
   }
 
   const setValue = (key: string, value: string) => {
-    setValues((current) => ({ ...current, [key]: value }))
-    if (errors[key]) {
+    setValues((current) => ({
+      ...current,
+      [key]: value,
+      ...(key === 'state' ? { stateCode: INDIAN_STATE_CODES[value] ?? '' } : {}),
+    }))
+    if (errors[key] || (key === 'state' && errors.stateCode)) {
       setErrors((current) => {
         const next = { ...current }
         delete next[key]
+        if (key === 'state') delete next.stateCode
         return next
       })
     }
