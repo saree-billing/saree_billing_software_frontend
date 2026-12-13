@@ -459,12 +459,14 @@ export function NewBillForm({ profile, profileLoading, profileError, onIssued, o
               containerClassName="billing-form-grid--full"
             />
             <TextField
-              label="Mobile"
+              label="Mobile (+91)"
               value={receiver.mobile}
               onChange={(event) =>
-                setReceiver((current) => ({ ...current, mobile: event.target.value }))
+                setReceiver((current) => ({ ...current, mobile: event.target.value.replace(/\D/g, '').slice(0, 10) }))
               }
               inputMode="tel"
+              maxLength={10}
+              startAdornment={<span className="input-wrap__prefix" aria-hidden="true">+91</span>}
               autoComplete="off"
               disabled={submitting}
             />

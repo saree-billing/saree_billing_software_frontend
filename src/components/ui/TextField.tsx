@@ -8,6 +8,7 @@ export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElemen
   error?: string
   hint?: string
   containerClassName?: string
+  startAdornment?: ReactNode
   endAdornment?: ReactNode
 }
 
@@ -17,6 +18,7 @@ export function TextField({
   error,
   hint,
   containerClassName,
+  startAdornment,
   endAdornment,
   required,
   className,
@@ -38,7 +40,8 @@ export function TextField({
           </span>
         ) : null}
       </label>
-      <div className={endAdornment ? 'input-wrap' : undefined}>
+      <div className={startAdornment || endAdornment ? ['input-wrap', startAdornment ? 'input-wrap--prefix' : ''].filter(Boolean).join(' ') : undefined}>
+        {startAdornment}
         <input
           id={inputId}
           className={['input', error ? 'input--invalid' : '', className ?? '']

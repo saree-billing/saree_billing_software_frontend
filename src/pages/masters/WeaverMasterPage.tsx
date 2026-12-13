@@ -106,6 +106,8 @@ export function WeaverMasterPage() {
       if (editingId && field.key !== 'name') continue
       if (!(values[field.key] ?? '').trim()) nextErrors[field.key] = `${field.label} is required.`
     }
+    const mobile = (values.mobile ?? '').trim()
+    if (mobile && !/^\d{10}$/.test(mobile)) nextErrors.mobile = 'Enter a valid 10-digit Indian mobile number.'
     setErrors(nextErrors)
     return Object.keys(nextErrors).length === 0
   }

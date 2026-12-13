@@ -85,22 +85,28 @@ function FieldControl({
       />
     )
   } else {
+    const isMobile = field.key === 'mobile'
     control = (
-      <input
-        id={controlId}
-        className={inputClass}
-        type={field.kind === 'number' ? 'number' : field.kind === 'date' ? 'date' : 'text'}
-        step={field.kind === 'number' ? '0.01' : undefined}
-        min={field.kind === 'number' ? '0' : undefined}
-        value={value}
-        placeholder={field.placeholder}
-        autoComplete={field.autoComplete}
-        readOnly={field.readOnly}
-        disabled={disabled}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={errorId}
-        onChange={(event) => onChange(event.target.value)}
-      />
+      isMobile ? <div className="master-mobile-input"><span aria-hidden="true">+91</span><input
+          id={controlId} className={inputClass} type="tel" inputMode="numeric" maxLength={10}
+          value={value} placeholder="10-digit mobile number" autoComplete="tel" readOnly={field.readOnly}
+          disabled={disabled} aria-invalid={error ? true : undefined} aria-describedby={errorId}
+          onChange={(event) => onChange(event.target.value.replace(/\D/g, '').slice(0, 10))}
+        /></div> : <input
+          id={controlId}
+          className={inputClass}
+          type={field.kind === 'number' ? 'number' : field.kind === 'date' ? 'date' : 'text'}
+          step={field.kind === 'number' ? '0.01' : undefined}
+          min={field.kind === 'number' ? '0' : undefined}
+          value={value}
+          placeholder={field.placeholder}
+          autoComplete={field.autoComplete}
+          readOnly={field.readOnly}
+          disabled={disabled}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={errorId}
+          onChange={(event) => onChange(event.target.value)}
+        />
     )
   }
 

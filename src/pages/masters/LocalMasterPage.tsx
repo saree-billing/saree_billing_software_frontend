@@ -83,6 +83,8 @@ export function LocalMasterPage({ config }: LocalMasterPageProps) {
         nextErrors[field.key] = `${field.label} is required.`
       }
     }
+    const mobile = (values.mobile ?? '').trim()
+    if (mobile && !/^\d{10}$/.test(mobile)) nextErrors.mobile = 'Enter a valid 10-digit Indian mobile number.'
     if (kind === 'financial-year' && values.startDate && values.endDate && values.startDate > values.endDate) {
       nextErrors.endDate = 'End date must be on or after the start date.'
     }
