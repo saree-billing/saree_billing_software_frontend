@@ -154,8 +154,8 @@ export function WeaversSareesPage() {
     setSaving(true)
     try {
     const payloadLines = await Promise.all(lines.map(async (line) => ({ ...line, image: line.image ? { name: line.image.name, data: await imageData(line.image.url) } : null })))
-    const entry = await sareeEntriesApi.create({ weaverId, date: ddMmYyyyToIso(date), lines: payloadLines })
-    setEntries((current) => [entry, ...current])
+    const newEntries = await sareeEntriesApi.create({ weaverId, date: ddMmYyyyToIso(date), lines: payloadLines })
+    setEntries((current) => [...newEntries, ...current])
     setLookupRows(null)
     clearForm()
     setFormOpen(false)
