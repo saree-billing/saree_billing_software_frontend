@@ -141,6 +141,18 @@
   white-space: nowrap;
 }
 
+.sarees-col--ref-code {
+  width: 76px;
+  white-space: nowrap;
+}
+
+.sarees-col--ref-code .input {
+  width: 56px;
+  padding-right: var(--space-8);
+  padding-left: var(--space-8);
+  text-align: center;
+}
+
 .sarees-col--qty {
   width: 96px;
 }

@@ -267,7 +267,7 @@ export function WeaversSareesPage() {
                   #
                 </th>
                 <th scope="col">Saree Code</th>
-                <th scope="col">Ref.Code</th>
+                <th scope="col" className="sarees-col--ref-code">Ref.Code</th>
                 <th scope="col" className="sarees-col--description">Saree Description</th>
                 <th scope="col" className="sarees-col--qty">
                   Qty
@@ -282,7 +282,7 @@ export function WeaversSareesPage() {
               {lines.map((line, index) => (
                 <tr key={line.id}>
                   <td className="sarees-col--sno">{index + 1}</td>
-                  <td>
+                  <td className="sarees-col--ref-code">
                     <input
                       type="text"
                       className="input input--readonly"
