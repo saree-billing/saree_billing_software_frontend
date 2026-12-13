@@ -332,14 +332,6 @@ export function WeaversSareesPage() {
                     <div className="sarees-row-actions">
                       <button
                         type="button"
-                        className="sarees-row-btn sarees-row-btn--add"
-                        aria-label={`Add a row after row ${index + 1}`}
-                        onClick={() => addLineAfter(index)}
-                      >
-                        <PlusIcon size={16} />
-                      </button>
-                      <button
-                        type="button"
                         className="sarees-row-btn sarees-row-btn--remove"
                         aria-label={`Remove row ${index + 1}`}
                         disabled={lines.length <= 1}
@@ -353,6 +345,11 @@ export function WeaversSareesPage() {
               ))}
             </tbody>
           </table>
+        </div>
+        <div className="sarees-add-line">
+          <Button type="button" variant="secondary" onClick={() => addLineAfter(lines.length - 1)}>
+            <PlusIcon size={16} /> Add saree line
+          </Button>
         </div>
 
         <div className="sarees-form-actions">
