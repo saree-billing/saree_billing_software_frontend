@@ -72,7 +72,6 @@ const WEAVER_FIELDS: MasterFieldDef[] = [
   { key: 'state', label: 'State', required: true, kind: 'select', options: [...INDIAN_STATES_AND_TERRITORIES], col: 1 },
   { key: 'mobile', label: 'Mobile No', col: 1, autoComplete: 'off' },
   { key: 'address', label: 'Address', kind: 'textarea', col: 1, autoComplete: 'off' },
-  { key: 'shortCode', label: 'Short Code', required: true, col: 2, autoComplete: 'off' },
   { key: 'stateCode', label: 'State Code', required: true, readOnly: true, col: 2, autoComplete: 'off' },
   {
     key: 'openingBalance',
@@ -160,7 +159,6 @@ export const WEAVER_CONFIG: MasterPageConfig = {
       value: (row) => row.values.name ?? '',
       muted: (row) => row.displayId,
     },
-    { key: 'shortCode', header: 'Short Code', value: (row) => row.values.shortCode ?? '' },
     { key: 'mobile', header: 'Mobile No', value: (row) => row.values.mobile ?? '' },
     {
       key: 'openingBalance',
