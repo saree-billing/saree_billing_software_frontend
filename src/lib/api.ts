@@ -335,6 +335,8 @@ export const sareeEntriesApi = {
 export type BusinessCompany = 'sp-arul-baalaji-silks' | 'sri-laxmi-traders'
 export type BusinessRecordKind = 'raw-material-purchase' | 'third-party-purchase' | 'weaver-sarees' | 'sales-entry' | 'return-credit-debit-note' | 'stock-barcode'
 export interface BusinessRecord { id: string; date: string; values: Record<string, string>; createdAt: string }
+export interface SareeAvailability { sareeCode: string; available: boolean; reason?: string; description?: string; qty?: string; weaverName?: string }
+export interface PosSaleLine { sareeCode: string; price: string; qty: string; discountPercent: string; taxPercent: string }
 export interface SareeInventoryRow { id: string; sareeCode: string; refCode: string; date: string; weaverName: string; description: string; qty: string; status: 'AVAILABLE' | 'SOLD'; sale: { date: string; company: string; customerName: string; invoiceNo: string; price: string } | null }
 export const sareeInventoryApi = {
   list(params: { search?: string; status?: 'all' | 'available' | 'sold'; company?: 'all' | BusinessCompany; customer?: string; from?: string; to?: string } = {}, signal?: AbortSignal): Promise<SareeInventoryRow[]> {
@@ -342,6 +344,8 @@ export const sareeInventoryApi = {
   },
 }
 export const businessRecordsApi = {
+  checkSaree(company: BusinessCompany, sareeCode: string): Promise<SareeAvailability> { return getData(`/business-records/${company}/sales-entry/check/${encodeURIComponent(sareeCode)}`) },
+  createPosSale(company: BusinessCompany, input: { date: string; customerName: string; invoiceNo: string; creditDays: string; lines: PosSaleLine[] }): Promise<BusinessRecord[]> { return getData(`/business-records/${company}/sales-entry/pos`, { method: 'POST', body: input }) },
   list(company: BusinessCompany, kind: BusinessRecordKind, params: { from?: string; to?: string } = {}, signal?: AbortSignal): Promise<BusinessRecord[]> {
     const query = new URLSearchParams()
     if (params.from) query.set('from', params.from)
