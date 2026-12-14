@@ -337,6 +337,7 @@ export type BusinessRecordKind = 'raw-material-purchase' | 'third-party-purchase
 export interface BusinessRecord { id: string; date: string; values: Record<string, string>; createdAt: string }
 export interface SareeAvailability { sareeCode: string; available: boolean; reason?: string; description?: string; qty?: string; weaverName?: string }
 export interface PosSaleLine { sareeCode: string; price: string; qty: string; discountPercent: string; taxPercent: string }
+export interface ReturnLookupSale { id: string; date: string; company: string; values: Record<string, string> }
 export interface SareeInventoryRow { id: string; sareeCode: string; refCode: string; date: string; weaverName: string; description: string; qty: string; status: 'AVAILABLE' | 'SOLD'; sale: { date: string; company: string; customerName: string; invoiceNo: string; price: string } | null }
 export const sareeInventoryApi = {
   list(params: { search?: string; status?: 'all' | 'available' | 'sold'; company?: 'all' | BusinessCompany; customer?: string; from?: string; to?: string } = {}, signal?: AbortSignal): Promise<SareeInventoryRow[]> {
@@ -344,6 +345,8 @@ export const sareeInventoryApi = {
   },
 }
 export const businessRecordsApi = {
+  lookupReturn(company: BusinessCompany, query: string): Promise<ReturnLookupSale[]> { return getData(`/business-records/${company}/return-credit-debit-note/lookup?query=${encodeURIComponent(query)}`) },
+  returnSales(company: BusinessCompany, saleRecordIds: string[], reason: string): Promise<BusinessRecord[]> { return getData(`/business-records/${company}/return-credit-debit-note/return`, { method: 'POST', body: { saleRecordIds, reason } }) },
   checkSaree(company: BusinessCompany, sareeCode: string): Promise<SareeAvailability> { return getData(`/business-records/${company}/sales-entry/check/${encodeURIComponent(sareeCode)}`) },
   nextPosInvoice(company: BusinessCompany): Promise<{ invoiceNo: string }> { return getData(`/business-records/${company}/sales-entry/next-invoice-number`) },
   createPosSale(company: BusinessCompany, input: { date: string; customerName: string; creditDays: string; lines: PosSaleLine[] }): Promise<BusinessRecord[]> { return getData(`/business-records/${company}/sales-entry/pos`, { method: 'POST', body: input }) },

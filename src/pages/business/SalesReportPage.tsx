@@ -14,7 +14,7 @@ const amount = (value: string | undefined) => Number(value ?? 0) || 0
 function makeRows(records: BusinessRecord[], customer: string, withGst: boolean): ReportRow[] {
   const groups = new Map<string, ReportRow>()
   for (const record of records) {
-    const values = record.values; const customerName = values.customerName ?? ''; if (customer && customerName !== customer) continue
+    const values = record.values; const customerName = values.customerName ?? ''; if (values.returned === 'true' || (customer && customerName !== customer)) continue
     const invoiceNo = values.invoiceNo || '—'; const key = `${invoiceNo}-${record.date}-${customerName}`; const taxable = amount(values.price) * amount(values.qty) * (1 - amount(values.discountPercent) / 100); const gst = withGst ? taxable * amount(values.taxPercent) / 100 : 0
     const group = groups.get(key) ?? { invoiceNo, date: record.date, customerName, sareeCodes: [], qty: 0, total: 0, sgst: 0, cgst: 0, igst: 0, netTotal: 0 }
     group.sareeCodes.push(values.sareeCode || values.siCode || '—'); group.qty += amount(values.qty); group.total += taxable; group.sgst += gst / 2; group.cgst += gst / 2; group.netTotal += taxable + gst; groups.set(key, group)

@@ -16,13 +16,14 @@ import { BusinessModulePage } from '../pages/business/BusinessModulePage'
 import { SalesEntryPage } from '../pages/business/SalesEntryPage'
 import { RawMaterialPurchasePage } from '../pages/business/RawMaterialPurchasePage'
 import { SalesReportPage } from '../pages/business/SalesReportPage'
+import { ReturnCreditDebitNotePage } from '../pages/business/ReturnCreditDebitNotePage'
 import { AuthProvider } from './AuthProvider'
 import { PublicOnly, RequireAuth } from './RequireAuth'
 
 function BusinessModuleRoute({ company }: { company: 'sp-arul-baalaji-silks' | 'sri-laxmi-traders' }) {
   const { module = '' } = useParams()
   const normalizedModule = module.replace('reports', 'report')
-  return normalizedModule === 'sales-entry' ? <SalesEntryPage company={company} /> : normalizedModule === 'raw-material-purchase' ? <RawMaterialPurchasePage company={company} /> : normalizedModule === 'sales-report' ? <SalesReportPage company={company} /> : <BusinessModulePage company={company} module={normalizedModule as never} />
+  return normalizedModule === 'sales-entry' ? <SalesEntryPage company={company} /> : normalizedModule === 'raw-material-purchase' ? <RawMaterialPurchasePage company={company} /> : normalizedModule === 'sales-report' ? <SalesReportPage company={company} /> : normalizedModule === 'return-credit-debit-note' ? <ReturnCreditDebitNotePage company={company} /> : <BusinessModulePage company={company} module={normalizedModule as never} />
 }
 
 export default function App() {
