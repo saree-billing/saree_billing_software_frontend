@@ -1,0 +1,48 @@
+import { useEffect, useMemo, useState } from 'react'
+import { MinusCircle, PlusCircle } from 'lucide-react'
+import { RecordsHeader } from '../../components/RecordsHeader'
+import { Button } from '../../components/ui/Button'
+import { Alert } from '../../components/ui/States'
+import { businessRecordsApi, mastersApi, type BusinessCompany } from '../../lib/api'
+import type { MasterRow } from '../masters/master-types'
+import { formatCurrency } from '../../lib/format'
+import './business-modules.css'
+
+type PurchaseLine = { id: string; brandName: string; itemName: string; price: string; discountPercent: string; qty: string; taxPercent: string }
+const today = () => new Date().toISOString().slice(0, 10)
+const line = (): PurchaseLine => ({ id: crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`, brandName: '', itemName: '', price: '', discountPercent: '0', qty: '1', taxPercent: '0' })
+const companyName = (company: BusinessCompany) => company === 'sp-arul-baalaji-silks' ? 'S P Arul Baalaji Silks' : 'Sri Laxmi Traders'
+const lineAmounts = (row: PurchaseLine) => { const total = Number(row.price || 0) * Number(row.qty || 0) * (1 - Number(row.discountPercent || 0) / 100); const gst = total * Number(row.taxPercent || 0) / 100; return { total, gst, net: total + gst } }
+
+export function RawMaterialPurchasePage({ company }: { company: BusinessCompany }) {
+  const [suppliers, setSuppliers] = useState<MasterRow[]>([]); const [supplierId, setSupplierId] = useState(''); const [date, setDate] = useState(today()); const [supplierBillNo, setSupplierBillNo] = useState(''); const [billNo, setBillNo] = useState(''); const [creditDays, setCreditDays] = useState('0'); const [lines, setLines] = useState<PurchaseLine[]>([line()]); const [saving, setSaving] = useState(false); const [notice, setNotice] = useState<{ tone: 'success' | 'error'; text: string } | null>(null)
+  useEffect(() => { mastersApi.list('supplier').then(setSuppliers).catch(() => setSuppliers([])) }, [])
+  const supplier = suppliers.find((row) => row.id === supplierId); const gstin = supplier?.values.gstin ?? ''; const balance = supplier?.values.openingBalance ?? '0.00'
+  const updateLine = (id: string, patch: Partial<PurchaseLine>) => setLines((current) => current.map((row) => row.id === id ? { ...row, ...patch } : row))
+  const amounts = useMemo(() => lines.map(lineAmounts), [lines]); const summary = useMemo(() => amounts.reduce((acc, value) => ({ total: acc.total + value.total, gst: acc.gst + value.gst, net: acc.net + value.net }), { total: 0, gst: 0, net: 0 }), [amounts])
+  const clear = () => { setSupplierId(''); setDate(today()); setSupplierBillNo(''); setBillNo(''); setCreditDays('0'); setLines([line()]); setNotice(null) }
+  const save = async () => {
+    if (!supplier || !date || !supplierBillNo.trim() || !billNo.trim() || !/^\d+$/.test(creditDays) || lines.some((row) => !row.brandName.trim() || !row.itemName.trim() || !row.price || !row.qty)) { setNotice({ tone: 'error', text: 'Complete supplier, bill details, and every item row before saving.' }); return }
+    setSaving(true); setNotice(null)
+    try { await Promise.all(lines.map((row) => businessRecordsApi.create(company, 'raw-material-purchase', { date, values: { supplierName: supplier.values.name, supplierGstin: gstin, supplierBillNo, billNo, creditDays, balance, brandName: row.brandName, materialName: row.itemName, qty: row.qty, rate: row.price, discountPercent: row.discountPercent, taxPercent: row.taxPercent } }))); setSupplierId(''); setDate(today()); setSupplierBillNo(''); setBillNo(''); setCreditDays('0'); setLines([line()]); setNotice({ tone: 'success', text: `Raw material purchase ${billNo} saved with ${lines.length} item${lines.length === 1 ? '' : 's'}.` }) }
+    catch (error) { setNotice({ tone: 'error', text: error instanceof Error ? error.message : 'Unable to save the raw material purchase.' }) } finally { setSaving(false) }
+  }
+  return <div className="master-page records-page purchase-page">
+    <RecordsHeader title="Raw Material Purchase" description={`Purchase entry workspace for ${companyName(company)}.`} action="Clear entry" onAdd={clear} />
+    {notice ? <Alert tone={notice.tone} onDismiss={() => setNotice(null)}>{notice.text}</Alert> : null}
+    <form className="purchase-card" onSubmit={(event) => { event.preventDefault(); void save() }}>
+      <div className="purchase-card__head"><h2>Raw Material Purchase</h2><span>{companyName(company)}</span></div>
+      <div className="purchase-header-grid">
+        <label className="field"><span className="field__label">Supplier Name <span className="field__required">*</span></span><select className="input" value={supplierId} onChange={(event) => setSupplierId(event.target.value)}><option value="">Select Supplier Name</option>{suppliers.map((row) => <option key={row.id} value={row.id}>{row.values.name}</option>)}</select></label>
+        <label className="field"><span className="field__label">Date <span className="field__required">*</span></span><input className="input" type="date" value={date} onChange={(event) => setDate(event.target.value)} /></label>
+        <label className="field"><span className="field__label">Supplier Bill No <span className="field__required">*</span></span><input className="input" value={supplierBillNo} onChange={(event) => setSupplierBillNo(event.target.value)} /></label>
+        <label className="field"><span className="field__label">Bill No <span className="field__required">*</span></span><input className="input" value={billNo} onChange={(event) => setBillNo(event.target.value)} /></label>
+        <label className="field"><span className="field__label">GST IN</span><input className="input input--readonly" value={gstin} readOnly tabIndex={-1} /></label>
+        <label className="field"><span className="field__label">Balance</span><input className="input input--readonly" value={balance} readOnly tabIndex={-1} /></label>
+        <label className="field"><span className="field__label">Credit Days <span className="field__required">*</span></span><input className="input" inputMode="numeric" value={creditDays} onChange={(event) => setCreditDays(event.target.value.replace(/\D/g, '').slice(0, 4))} /></label>
+      </div>
+      <div className="purchase-table-wrap"><table className="purchase-table"><thead><tr><th>#</th><th>Brand Name</th><th>Item Name</th><th>Price</th><th>Discount %</th><th>Qty</th><th>Total</th><th>Total GST %</th><th>Net Total</th><th>Action</th></tr></thead><tbody>{lines.map((row, index) => { const value = amounts[index] ?? { total: 0, gst: 0, net: 0 }; return <tr key={row.id}><td>{index + 1}</td><td><input className="input" value={row.brandName} placeholder="Brand name" onChange={(event) => updateLine(row.id, { brandName: event.target.value })} /></td><td><input className="input" value={row.itemName} placeholder="Item name" onChange={(event) => updateLine(row.id, { itemName: event.target.value })} /></td><td><input className="input" type="number" min="0" step="0.01" value={row.price} onChange={(event) => updateLine(row.id, { price: event.target.value })} /></td><td><input className="input" type="number" min="0" max="100" step="0.01" value={row.discountPercent} onChange={(event) => updateLine(row.id, { discountPercent: event.target.value })} /></td><td><input className="input" type="number" min="1" value={row.qty} onChange={(event) => updateLine(row.id, { qty: event.target.value })} /></td><td>{formatCurrency(String(value.total))}</td><td><input className="input" type="number" min="0" max="100" step="0.01" value={row.taxPercent} onChange={(event) => updateLine(row.id, { taxPercent: event.target.value })} /></td><td className="purchase-table__net">{formatCurrency(String(value.net))}</td><td><span className="purchase-row-actions"><button type="button" aria-label="Add item row" className="purchase-action purchase-action--add" disabled={saving} onClick={() => setLines((current) => [...current, line()])}><PlusCircle size={20} /></button><button type="button" aria-label="Remove item row" className="purchase-action purchase-action--remove" disabled={saving || lines.length <= 1} onClick={() => setLines((current) => current.filter((item) => item.id !== row.id))}><MinusCircle size={20} /></button></span></td></tr> })}</tbody><tfoot><tr><td colSpan={6}>Total</td><td>{formatCurrency(String(summary.total))}</td><td>{formatCurrency(String(summary.gst))}</td><td>{formatCurrency(String(summary.net))}</td><td /></tr></tfoot></table></div>
+      <div className="purchase-actions"><Button type="submit" loading={saving}>Save</Button><Button type="button" variant="secondary" onClick={clear} disabled={saving}>Clear</Button><Button type="button" variant="danger" onClick={() => window.history.back()} disabled={saving}>Close</Button></div>
+    </form>
+  </div>
+}
