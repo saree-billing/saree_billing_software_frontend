@@ -5,6 +5,7 @@ import { Button } from '../../components/ui/Button'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { Alert } from '../../components/ui/States'
 import { TextField } from '../../components/ui/TextField'
+import { CountryMobileInput } from '../../components/ui/CountryMobileInput'
 import { ApiError, billsApi } from '../../lib/api'
 import { formatCurrency, normalizeAmountInput } from '../../lib/format'
 import { computePreviewTotals } from '../../lib/invoice-math'
@@ -458,18 +459,7 @@ export function NewBillForm({ profile, profileLoading, profileError, onIssued, o
               disabled={submitting}
               containerClassName="billing-form-grid--full"
             />
-            <TextField
-              label="Mobile (+91)"
-              value={receiver.mobile}
-              onChange={(event) =>
-                setReceiver((current) => ({ ...current, mobile: event.target.value.replace(/\D/g, '').slice(0, 10) }))
-              }
-              inputMode="tel"
-              maxLength={10}
-              startAdornment={<span className="input-wrap__prefix" aria-hidden="true">+91</span>}
-              autoComplete="off"
-              disabled={submitting}
-            />
+            <div className="field"><label className="field__label" htmlFor="bill-receiver-mobile">Mobile</label><CountryMobileInput id="bill-receiver-mobile" value={receiver.mobile} disabled={submitting} onChange={(mobile) => setReceiver((current) => ({ ...current, mobile }))} /></div>
             <TextField
               label="GST No"
               value={receiver.gstin}

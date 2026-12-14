@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { CirclePlus, ReceiptIndianRupee, RotateCcw, Save, Trash2, X } from 'lucide-react'
 import { AlertCircleIcon } from '../../components/icons'
 import { Button } from '../../components/ui/Button'
+import { CountryMobileInput } from '../../components/ui/CountryMobileInput'
 import type { AdvanceRow, MasterFieldDef } from './master-types'
 
 export interface MasterFormProps {
@@ -87,12 +88,7 @@ function FieldControl({
   } else {
     const isMobile = field.key === 'mobile'
     control = (
-      isMobile ? <div className="master-mobile-input"><span aria-hidden="true">+91</span><input
-          id={controlId} className={inputClass} type="tel" inputMode="numeric" maxLength={10}
-          value={value} placeholder="10-digit mobile number" autoComplete="tel" readOnly={field.readOnly}
-          disabled={disabled} aria-invalid={error ? true : undefined} aria-describedby={errorId}
-          onChange={(event) => onChange(event.target.value.replace(/\D/g, '').slice(0, 10))}
-        /></div> : <input
+      isMobile ? <CountryMobileInput id={controlId} value={value} error={error} disabled={disabled} onChange={onChange} /> : <input
           id={controlId}
           className={inputClass}
           type={field.kind === 'number' ? 'number' : field.kind === 'date' ? 'date' : 'text'}

@@ -84,7 +84,7 @@ export function LocalMasterPage({ config }: LocalMasterPageProps) {
       }
     }
     const mobile = (values.mobile ?? '').trim()
-    if (mobile && !/^\d{10}$/.test(mobile)) nextErrors.mobile = 'Enter a valid 10-digit Indian mobile number.'
+    if (mobile && !/^(?:\d{10}|\+[1-9]\d{5,14})$/.test(mobile)) nextErrors.mobile = 'Enter a valid international mobile number with country code.'
     if (kind === 'financial-year' && values.startDate && values.endDate && values.startDate > values.endDate) {
       nextErrors.endDate = 'End date must be on or after the start date.'
     }

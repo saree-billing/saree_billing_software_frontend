@@ -279,6 +279,10 @@ select.input {
   font-weight: var(--weight-medium);
 }
 
+.country-mobile-input { display: flex; min-width: 0; }
+.country-mobile-input__code { width: 70px; flex: 0 0 70px; border-radius: var(--radius-sm) 0 0 var(--radius-sm); text-align: center; }
+.country-mobile-input > .input:last-child { min-width: 0; border-left: 0; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+
 .input-wrap__action {
   position: absolute;
   top: 50%;
