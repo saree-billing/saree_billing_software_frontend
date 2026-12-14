@@ -17,6 +17,8 @@ export function SalesEntryPage({ company }: { company: BusinessCompany }) {
   const [date, setDate] = useState(today()); const [customerName, setCustomerName] = useState(''); const [invoiceNo, setInvoiceNo] = useState(''); const [creditDays, setCreditDays] = useState('0')
   const [customers, setCustomers] = useState<string[]>([]); const [lines, setLines] = useState<SaleLine[]>([newLine()]); const [saving, setSaving] = useState(false); const [notice, setNotice] = useState<{ tone: 'success' | 'error'; text: string } | null>(null)
   useEffect(() => { mastersApi.list('customer').then((rows) => setCustomers(rows.map((row) => row.values.name).filter(Boolean))).catch(() => setCustomers([])) }, [])
+  const loadNextInvoice = () => businessRecordsApi.nextPosInvoice(company).then(({ invoiceNo: next }) => setInvoiceNo(next)).catch(() => setInvoiceNo(''))
+  useEffect(() => { void loadNextInvoice() }, [company])
   const update = (id: string, patch: Partial<SaleLine>) => setLines((current) => current.map((line) => line.id === id ? { ...line, ...patch } : line))
   const check = async (line: SaleLine) => {
     const code = line.codeInput.replace(/\D/g, '').slice(0, 4); update(line.id, { codeInput: code, sareeCode: '', checked: undefined, checking: true })
@@ -24,11 +26,11 @@ export function SalesEntryPage({ company }: { company: BusinessCompany }) {
     catch (error) { update(line.id, { checking: false, checked: { sareeCode: code, available: false, reason: error instanceof Error ? error.message : 'Unable to check this Saree Code.' } }) }
   }
   const total = useMemo(() => lines.reduce((sum, line) => { const base = Number(line.price || 0) * Number(line.qty || 0) * (1 - Number(line.discountPercent || 0) / 100); return sum + base * (1 + Number(line.taxPercent || 0) / 100) }, 0), [lines])
-  const reset = () => { setDate(today()); setCustomerName(''); setInvoiceNo(''); setCreditDays('0'); setLines([newLine()]); setNotice(null) }
+  const reset = () => { setDate(today()); setCustomerName(''); setCreditDays('0'); setLines([newLine()]); setNotice(null); void loadNextInvoice() }
   const save = async () => {
-    if (!date || !customerName || !invoiceNo || !/^\d+$/.test(creditDays) || lines.some((line) => !line.checked?.available || !line.sareeCode || !line.price || !line.qty)) { setNotice({ tone: 'error', text: 'Complete customer and invoice details, then Check every Saree Code before saving.' }); return }
+    if (!date || !customerName || !/^\d+$/.test(creditDays) || lines.some((line) => !line.checked?.available || !line.sareeCode || !line.price || !line.qty)) { setNotice({ tone: 'error', text: 'Complete customer details, then Check every Saree Code before saving.' }); return }
     setSaving(true); setNotice(null)
-    try { const saved = await businessRecordsApi.createPosSale(company, { date, customerName, invoiceNo, creditDays, lines: lines.map(({ sareeCode, price, qty, discountPercent, taxPercent }) => ({ sareeCode, price, qty, discountPercent, taxPercent })) }); setNotice({ tone: 'success', text: `Sales bill ${invoiceNo} saved with ${saved.length} saree${saved.length === 1 ? '' : 's'}. Inventory is updated.` }); setLines([newLine()]); setInvoiceNo('') }
+    try { const saved = await businessRecordsApi.createPosSale(company, { date, customerName, creditDays, lines: lines.map(({ sareeCode, price, qty, discountPercent, taxPercent }) => ({ sareeCode, price, qty, discountPercent, taxPercent })) }); const savedInvoiceNo = saved[0]?.values.invoiceNo ?? invoiceNo; setNotice({ tone: 'success', text: `Sales bill ${savedInvoiceNo} saved with ${saved.length} saree${saved.length === 1 ? '' : 's'}. Inventory is updated.` }); setLines([newLine()]); void loadNextInvoice() }
     catch (error) { setNotice({ tone: 'error', text: error instanceof Error ? error.message : 'Unable to save the sales bill.' }) } finally { setSaving(false) }
   }
   return <div className="master-page records-page sales-pos-page">
@@ -37,7 +39,7 @@ export function SalesEntryPage({ company }: { company: BusinessCompany }) {
     <form className="sales-pos-card" onSubmit={(event) => { event.preventDefault(); void save() }}>
       <section><div className="sales-pos-card__head"><div><h2>Bill particulars</h2><p>Select the customer and enter the invoice details for this company only.</p></div><span className="sales-pos-company">{companyName(company)}</span></div><div className="billing-form-grid">
         <label className="field"><span className="field__label">Invoice Date <span className="field__required">*</span></span><input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
-        <label className="field"><span className="field__label">Invoice No. <span className="field__required">*</span></span><input className="input" value={invoiceNo} onChange={(e) => setInvoiceNo(e.target.value)} placeholder="Enter invoice number" /></label>
+        <label className="field"><span className="field__label">Invoice No.</span><input className="input input--readonly" value={invoiceNo || 'Generating…'} readOnly tabIndex={-1} /></label>
         <label className="field"><span className="field__label">Customer Name <span className="field__required">*</span></span><select className="input" value={customerName} onChange={(e) => setCustomerName(e.target.value)}><option value="">Select customer</option>{customers.map((name) => <option key={name} value={name}>{name}</option>)}</select></label>
         <label className="field"><span className="field__label">Credit Days <span className="field__required">*</span></span><input className="input" inputMode="numeric" value={creditDays} onChange={(e) => setCreditDays(e.target.value.replace(/\D/g, '').slice(0, 4))} /></label>
       </div></section>

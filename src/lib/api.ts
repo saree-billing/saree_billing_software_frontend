@@ -345,7 +345,8 @@ export const sareeInventoryApi = {
 }
 export const businessRecordsApi = {
   checkSaree(company: BusinessCompany, sareeCode: string): Promise<SareeAvailability> { return getData(`/business-records/${company}/sales-entry/check/${encodeURIComponent(sareeCode)}`) },
-  createPosSale(company: BusinessCompany, input: { date: string; customerName: string; invoiceNo: string; creditDays: string; lines: PosSaleLine[] }): Promise<BusinessRecord[]> { return getData(`/business-records/${company}/sales-entry/pos`, { method: 'POST', body: input }) },
+  nextPosInvoice(company: BusinessCompany): Promise<{ invoiceNo: string }> { return getData(`/business-records/${company}/sales-entry/next-invoice-number`) },
+  createPosSale(company: BusinessCompany, input: { date: string; customerName: string; creditDays: string; lines: PosSaleLine[] }): Promise<BusinessRecord[]> { return getData(`/business-records/${company}/sales-entry/pos`, { method: 'POST', body: input }) },
   list(company: BusinessCompany, kind: BusinessRecordKind, params: { from?: string; to?: string } = {}, signal?: AbortSignal): Promise<BusinessRecord[]> {
     const query = new URLSearchParams()
     if (params.from) query.set('from', params.from)
