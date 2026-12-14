@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Alert } from '../../components/ui/States'
-import { Eye, Filter, Trash2 } from 'lucide-react'
+import { Eye, Filter, Search, Trash2 } from 'lucide-react'
 import { RecordsHeader } from '../../components/RecordsHeader'
 import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
@@ -45,6 +45,7 @@ export function WeaversSareesPage() {
   const [lookupDate, setLookupDate] = useState('')
   const [lookupError, setLookupError] = useState<string | null>(null)
   const [lookupRows, setLookupRows] = useState<SavedEntry[] | null>(null)
+  const [search, setSearch] = useState('')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -194,7 +195,7 @@ export function WeaversSareesPage() {
     catch (error) { setNotice({ tone: 'error', text: error instanceof Error ? error.message : 'Unable to load entry.' }) }
   }
 
-  const visibleEntries = lookupRows ?? entries
+  const visibleEntries = useMemo(() => (lookupRows ?? entries).filter((entry) => `${entry.siCodes} ${entry.weaverName} ${entry.date}`.toLowerCase().includes(search.trim().toLowerCase())), [entries, lookupRows, search])
 
   return (
     <div className="sarees-page master-page records-page">
@@ -367,7 +368,7 @@ export function WeaversSareesPage() {
       </Modal> : null}
 
       <section className="sarees-lookup master-grid-section records-list" aria-label="Saved saree entries">
-        <div className="master-list-header"><div><div className="master-list-title-row"><h2 className="master-grid-title">Saree entries</h2><span className="master-count">{visibleEntries.length}</span></div><p className="master-list-description">View and manage saved saree entries</p></div></div>
+        <div className="master-list-header"><div><div className="master-list-title-row"><h2 className="master-grid-title">Saree entries</h2><span className="master-count">{visibleEntries.length}</span></div><p className="master-list-description">View and manage saved saree entries</p></div><label className="search-field"><span className="search-field__icon" aria-hidden="true"><Search size={17} /></span><span className="visually-hidden">Search saree entries</span><input className="input" type="search" placeholder="Search code or weaver" value={search} onChange={(event) => setSearch(event.target.value)} /></label></div>
         <div className="sarees-lookup-row">
           <DateField
             label="Date"

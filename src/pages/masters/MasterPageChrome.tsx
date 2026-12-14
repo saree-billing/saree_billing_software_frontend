@@ -1,12 +1,12 @@
 import { CirclePlus, FolderOpen, Search } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 
-export function MasterPageHeader({ title, noun, onAdd }: { title: string; noun: string; onAdd: () => void }) {
+export function MasterPageHeader({ title, noun, onAdd, eyebrow = 'Masters', description }: { title: string; noun: string; onAdd: () => void; eyebrow?: string; description?: string }) {
   return <header className="master-page-header">
     <div>
-      <div className="master-eyebrow"><span /> Masters</div>
+      <div className="master-eyebrow"><span /> {eyebrow}</div>
       <h1 className="master-title">{title}</h1>
-      <p className="master-description">Manage and keep your {noun} records organised in one place.</p>
+      <p className="master-description">{description ?? `Manage and keep your ${noun} records organised in one place.`}</p>
     </div>
     <Button className="master-add-button" onClick={onAdd}><CirclePlus size={18} aria-hidden="true" /> Add {noun}</Button>
   </header>

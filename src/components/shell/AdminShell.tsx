@@ -15,7 +15,6 @@ const NAV_ITEMS = [
   { to: '/admin/financial-years', label: 'Financial Year', icon: CalendarRange, group: 'Masters' },
   { to: '/admin/weavers-sarees', label: 'Sarees Entry', icon: Shirt, group: 'Records' },
   { to: '/admin/inventory', label: 'Inventory', icon: Boxes, group: 'Records' },
-  { to: '/admin/accounts', label: 'Accounts & Billing', icon: ReceiptText, group: 'Records' },
   { to: '/admin/sp-arul-baalaji-silks/raw-material-purchase', label: 'Raw Material Purchase', icon: ShoppingCart, group: 'S P Arul Baalaji Silks' },
   { to: '/admin/sp-arul-baalaji-silks/third-party-purchase', label: 'Third-Party Purchase', icon: ShoppingCart, group: 'S P Arul Baalaji Silks' },
   { to: '/admin/sp-arul-baalaji-silks/weaver-sarees', label: 'Weavers Sarees', icon: Shirt, group: 'S P Arul Baalaji Silks' },

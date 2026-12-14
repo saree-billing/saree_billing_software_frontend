@@ -31,6 +31,17 @@
   min-height: 42px;
 }
 
+.inventory-status {
+  display: inline-flex;
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.inventory-status--available { background: #e6f6eb; color: #18763a; }
+.inventory-status--sold { background: #fce9eb; color: #a3293a; }
+
 @media (max-width: 699px) {
   .business-report-filters {
     grid-template-columns: 1fr;

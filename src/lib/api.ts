@@ -335,6 +335,12 @@ export const sareeEntriesApi = {
 export type BusinessCompany = 'sp-arul-baalaji-silks' | 'sri-laxmi-traders'
 export type BusinessRecordKind = 'raw-material-purchase' | 'third-party-purchase' | 'weaver-sarees' | 'sales-entry' | 'return-credit-debit-note' | 'stock-barcode'
 export interface BusinessRecord { id: string; date: string; values: Record<string, string>; createdAt: string }
+export interface SareeInventoryRow { id: string; sareeCode: string; refCode: string; date: string; weaverName: string; description: string; qty: string; status: 'AVAILABLE' | 'SOLD'; sale: { date: string; company: string; customerName: string; invoiceNo: string; price: string } | null }
+export const sareeInventoryApi = {
+  list(params: { search?: string; status?: 'all' | 'available' | 'sold'; company?: 'all' | BusinessCompany; customer?: string; from?: string; to?: string } = {}, signal?: AbortSignal): Promise<SareeInventoryRow[]> {
+    return getData(`/saree-inventory${toQuery(params)}`, { signal })
+  },
+}
 export const businessRecordsApi = {
   list(company: BusinessCompany, kind: BusinessRecordKind, params: { from?: string; to?: string } = {}, signal?: AbortSignal): Promise<BusinessRecord[]> {
     const query = new URLSearchParams()
