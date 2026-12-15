@@ -20,7 +20,7 @@ export function SalesEntryPage({ company }: { company: BusinessCompany }) {
   useEffect(() => { void loadNextInvoice() }, [company])
   const updateLine = (id: string, patch: Partial<SaleLine>) => setLines((current) => current.map((line) => line.id === id ? { ...line, ...patch } : line))
   const checkCodes = async () => {
-    const codes = codesInput.split(',').map((code) => code.trim()).filter(Boolean)
+    const codes = codesInput.split(',').map((code) => code.trim()).filter(Boolean).map((code) => /^\d{1,4}$/.test(code) && Number(code) > 0 ? String(Number(code)).padStart(4, '0') : code)
     if (!codes.length) { setNotice({ tone: 'error', text: 'Enter one or more Saree Codes separated by commas.' }); return }
     setChecking(true); setNotice(null); setLines([])
     const seen = new Set<string>(); const results = await Promise.all(codes.map(async (code) => {

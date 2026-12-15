@@ -7,6 +7,7 @@ import { Modal } from '../../components/ui/Modal'
 import { SelectField } from '../../components/ui/SelectField'
 import { MinusIcon, PlusIcon } from '../../components/icons'
 import { ApiError, sareeEntriesApi, weaversApi } from '../../lib/api'
+import { formatCurrency } from '../../lib/format'
 import type { Weaver } from '../../lib/types'
 import { DateField } from './DateField'
 import { ImageCaptureCell } from './ImageCaptureCell'
@@ -428,6 +429,10 @@ export function WeaversSareesPage() {
         <div className="sarees-table-wrap"><table className="sarees-table"><thead><tr><th>Saree Code</th><th>Ref. Code</th><th className="sarees-col--description">Saree Description</th><th>Qty</th><th>Image</th></tr></thead>
           <tbody>{viewEntry.lines.map((line) => <tr key={line.id}><td>{line.siCode}</td><td>{line.refCode}</td><td>{line.description}</td><td>{line.qty}</td><td>{line.image ? <a href={line.image.data} download={line.image.name}><img src={line.image.data} alt={line.image.name} style={{ maxWidth: 80, maxHeight: 80 }} /></a> : 'No image'}</td></tr>)}</tbody>
         </table></div>
+        <h3 className="sarees-detail-heading">Current inventory and billing details</h3>
+        <div className="sarees-table-wrap"><table className="sarees-table sarees-table--result"><thead><tr><th>Saree Code</th><th>Date</th><th>Weaver</th><th className="sarees-col--description">Description</th><th>Qty</th><th>Status</th><th>Price</th><th>Customer</th><th>Billed Company</th><th>Bill No.</th></tr></thead><tbody>{viewEntry.inventory.map((item) => <tr key={item.sareeCode}><td>{item.sareeCode}</td><td>{item.date.split('-').reverse().join('-')}</td><td>{item.weaverName}</td><td>{item.description || '—'}</td><td>{item.qty}</td><td><span className={`sarees-status sarees-status--${item.status.toLowerCase()}`}>{item.status === 'SOLD' ? 'Sold' : 'Available'}</span></td><td>{item.price ? formatCurrency(item.price) : '—'}</td><td>{item.customerName || '—'}</td><td>{item.billedCompany || '—'}</td><td>{item.billNo || '—'}</td></tr>)}</tbody></table></div>
+        <h3 className="sarees-detail-heading">Sale and return activity</h3>
+        {viewEntry.activityLog.length ? <div className="sarees-table-wrap"><table className="sarees-table"><thead><tr><th>Time</th><th>Activity</th><th>Saree Code</th><th>Bill No.</th><th>Customer</th><th>Company</th><th>Price</th><th>Return reason</th></tr></thead><tbody>{viewEntry.activityLog.map((item, index) => <tr key={`${item.event}-${item.time}-${index}`}><td>{new Date(item.time).toLocaleString('en-IN')}</td><td><span className={`sarees-status sarees-status--${item.event.toLowerCase()}`}>{item.event === 'SOLD' ? 'Sold' : 'Returned'}</span></td><td>{item.sareeCode}</td><td>{item.invoiceNo}</td><td>{item.customerName}</td><td>{item.company}</td><td>{item.price ? formatCurrency(item.price) : '—'}</td><td>{item.reason || '—'}</td></tr>)}</tbody></table></div> : <p className="sarees-detail-empty">This saree has not yet been sold or returned.</p>}
       </Modal> : null}
     </div>
   )
