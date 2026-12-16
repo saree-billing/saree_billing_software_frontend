@@ -157,7 +157,7 @@ export function WeaversSareesPage() {
     try {
     const payloadLines = await Promise.all(lines.map(async (line) => ({ ...line, image: line.image ? { name: line.image.name, data: await imageData(line.image.url) } : null })))
     const newEntries = await sareeEntriesApi.create({ weaverId, date: ddMmYyyyToIso(date), lines: payloadLines })
-    setEntries((current) => [...newEntries, ...current])
+    setEntries((current) => [...newEntries, ...current].sort((a, b) => Number(b.siCodes.split(',')[0]) - Number(a.siCodes.split(',')[0])))
     setLookupRows(null)
     clearForm()
     setFormOpen(false)
