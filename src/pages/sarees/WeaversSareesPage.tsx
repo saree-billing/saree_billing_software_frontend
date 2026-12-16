@@ -10,6 +10,7 @@ import { ApiError, sareeEntriesApi, weaversApi } from '../../lib/api'
 import { formatCurrency } from '../../lib/format'
 import type { Weaver } from '../../lib/types'
 import { DateField } from './DateField'
+import { TableViewFooter } from '../../components/TableViewFooter'
 import { ImageCaptureCell } from './ImageCaptureCell'
 import { ddMmYyyyToIso, emptyLine, formatSiCode, isValidDdMmYyyy, siCodeNumber, todayDdMmYyyy, type SareeLine, type SavedEntry } from './sarees-types'
 import './sarees.css'
@@ -47,6 +48,7 @@ export function WeaversSareesPage() {
   const [lookupError, setLookupError] = useState<string | null>(null)
   const [lookupRows, setLookupRows] = useState<SavedEntry[] | null>(null)
   const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1); const [pageSize, setPageSize] = useState(20); const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -196,7 +198,10 @@ export function WeaversSareesPage() {
     catch (error) { setNotice({ tone: 'error', text: error instanceof Error ? error.message : 'Unable to load entry.' }) }
   }
 
+  useEffect(() => { setPage(1) }, [search, lookupRows, pageSize])
   const visibleEntries = useMemo(() => (lookupRows ?? entries).filter((entry) => `${entry.siCodes} ${entry.weaverName} ${entry.date}`.toLowerCase().includes(search.trim().toLowerCase())), [entries, lookupRows, search])
+  const sortedEntries = useMemo(() => [...visibleEntries].sort((a, b) => (Number(a.siCodes.split(',')[0]) - Number(b.siCodes.split(',')[0])) * (sortDirection === 'asc' ? 1 : -1)), [visibleEntries, sortDirection])
+  const pageEntries = sortedEntries.slice((page - 1) * pageSize, page * pageSize)
 
   return (
     <div className="sarees-page master-page records-page">
@@ -390,7 +395,7 @@ export function WeaversSareesPage() {
           <table className="sarees-table sarees-table--result">
             <thead>
               <tr>
-                <th scope="col">Saree Codes</th>
+                <th scope="col"><button type="button" className="master-sort" onClick={() => setSortDirection((value) => value === 'asc' ? 'desc' : 'asc')}>Saree Codes {sortDirection === 'asc' ? '↑' : '↓'}</button></th>
                 <th scope="col">Weaver Name</th>
                 <th scope="col">Date</th>
                 <th scope="col" className="sarees-col--action">
@@ -406,7 +411,7 @@ export function WeaversSareesPage() {
                   </td>
                 </tr>
               ) : (
-                visibleEntries.map((entry) => (
+                pageEntries.map((entry) => (
                   <tr key={entry.id}>
                     <td>{entry.siCodes}</td>
                     <td>{entry.weaverName}</td>
@@ -423,6 +428,7 @@ export function WeaversSareesPage() {
             </tbody>
           </table>
         </div>
+        <TableViewFooter page={page} pageSize={pageSize} total={sortedEntries.length} onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(1) }} itemLabel="saree entries" />
       </section>
       {viewEntry ? <Modal title="Saree entry" size="lg" onClose={() => setViewEntry(null)}>
         <p>{viewEntry.weaverName} · {viewEntry.date}</p>

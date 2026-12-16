@@ -390,6 +390,9 @@
 .master-search input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: #1c304b; font: inherit; font-size: 13px; }
 .master-search input::placeholder { color: #9aa9ba; }
 
+.master-sort { display: inline-flex; align-items: center; gap: 3px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: inherit; cursor: pointer; }
+.master-sort:hover { text-decoration: underline; }
+
 
 .master-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 300px; padding: 40px 24px; text-align: center; }
 .master-empty__icon { display: grid; place-items: center; width: 60px; height: 60px; margin-bottom: 18px; border: 1px solid #dceafa; border-radius: 18px; background: #f0f7ff; color: #4587c7; }

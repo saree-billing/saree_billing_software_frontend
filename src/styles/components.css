@@ -283,6 +283,9 @@ select.input {
 .country-mobile-input__code { width: 70px; flex: 0 0 70px; border-radius: var(--radius-sm) 0 0 var(--radius-sm); text-align: center; }
 .country-mobile-input > .input:last-child { min-width: 0; border-left: 0; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
 
+.table-view-footer { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); padding-top: var(--space-16); }.table-view-footer__size { display: inline-flex; align-items: center; gap: var(--space-8); color: var(--color-ink-meta); font-size: var(--font-size-caption); font-weight: var(--weight-medium); }.table-view-footer__size select { min-height: 34px; padding: 4px 26px 4px 9px; border: 1px solid var(--color-hairline); border-radius: var(--radius-sm); background: var(--color-canvas); color: var(--color-ink-body); }
+@media (max-width: 600px) { .table-view-footer { align-items: flex-start; flex-direction: column; }.table-view-footer .pagination { width: 100%; } }
+
 .input-wrap__action {
   position: absolute;
   top: 50%;

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { TableViewFooter } from '../../components/TableViewFooter'
 import { Alert, ErrorState, LoadingState } from '../../components/ui/States'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { Modal } from '../../components/ui/Modal'
@@ -32,6 +33,7 @@ export function WeaverMasterPage() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
   const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1); const [pageSize, setPageSize] = useState(20); const [sortKey, setSortKey] = useState(WEAVER_CONFIG.columns[0]?.key ?? ''); const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc')
 
   const [values, setValues] = useState<Record<string, string>>(() =>
     createEmptyValues(WEAVER_CONFIG.fields),
@@ -194,7 +196,11 @@ export function WeaverMasterPage() {
   }
 
   const openAdd = () => { resetForm(); setNotice(null); setFormOpen(true) }
-  const visibleRows = rows.filter((row) => [row.displayId ?? '', ...Object.values(row.values)].some((value) => value.toLowerCase().includes(search.trim().toLowerCase())))
+  useEffect(() => { setPage(1) }, [search, pageSize])
+  const visibleRows = useMemo(() => rows.filter((row) => [row.displayId ?? '', ...Object.values(row.values)].some((value) => value.toLowerCase().includes(search.trim().toLowerCase()))), [rows, search])
+  const sortedRows = useMemo(() => { const column = WEAVER_CONFIG.columns.find((item) => item.key === sortKey); return column ? [...visibleRows].sort((a, b) => column.value(a).localeCompare(column.value(b), undefined, { numeric: true, sensitivity: 'base' }) * (sortDirection === 'asc' ? 1 : -1)) : visibleRows }, [visibleRows, sortKey, sortDirection])
+  const pageRows = sortedRows.slice((page - 1) * pageSize, page * pageSize)
+  const changeSort = (key: string) => { if (key === sortKey) setSortDirection((value) => value === 'asc' ? 'desc' : 'asc'); else { setSortKey(key); setSortDirection('asc') } }
 
   return (
     <div className="master-page">
@@ -248,14 +254,20 @@ export function WeaverMasterPage() {
         ) : visibleRows.length === 0 ? (
           <MasterEmpty noun="weaver" searching={!!search.trim()} onAdd={openAdd} />
         ) : (
-          <MasterGrid
+          <><MasterGrid
             columns={WEAVER_CONFIG.columns}
-            rows={visibleRows}
+            rows={pageRows}
             onEdit={handleEdit}
             onDelete={setDeleteTarget}
             busy={saving}
             ariaLabel="Active weavers"
+            startIndex={(page - 1) * pageSize}
+            sortKey={sortKey}
+            sortDirection={sortDirection}
+            onSort={changeSort}
           />
+          <TableViewFooter page={page} pageSize={pageSize} total={sortedRows.length} onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(1) }} itemLabel="weavers" />
+          </>
         )}
       </section>
 

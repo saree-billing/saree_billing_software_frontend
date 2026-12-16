@@ -9,9 +9,13 @@ export interface MasterGridProps {
   /** Disable actions while a save/archive is in flight. */
   busy?: boolean
   ariaLabel: string
+  startIndex?: number
+  sortKey?: string
+  sortDirection?: 'asc' | 'desc'
+  onSort?: (key: string) => void
 }
 
-export function MasterGrid({ columns, rows, onEdit, onDelete, busy = false, ariaLabel }: MasterGridProps) {
+export function MasterGrid({ columns, rows, onEdit, onDelete, busy = false, ariaLabel, startIndex = 0, sortKey, sortDirection, onSort }: MasterGridProps) {
   return (
     <div className="table-wrap master-table-wrap">
       <table className="data-table master-table">
@@ -27,7 +31,7 @@ export function MasterGrid({ columns, rows, onEdit, onDelete, busy = false, aria
                 scope="col"
                 className={column.align === 'right' ? 'data-table__num' : undefined}
               >
-                {column.header}
+                {onSort ? <button type="button" className="master-sort" onClick={() => onSort(column.key)}>{column.header}<span aria-hidden="true">{sortKey === column.key ? (sortDirection === 'asc' ? ' ↑' : ' ↓') : ' ↕'}</span></button> : column.header}
               </th>
             ))}
             <th scope="col" className="master-table__action">
@@ -38,7 +42,7 @@ export function MasterGrid({ columns, rows, onEdit, onDelete, busy = false, aria
         <tbody>
           {rows.map((row, index) => (
             <tr key={row.id}>
-              <td className="master-table__sno">{index + 1}</td>
+              <td className="master-table__sno">{startIndex + index + 1}</td>
               {columns.map((column) => {
                 const muted = column.muted?.(row)
                 return (

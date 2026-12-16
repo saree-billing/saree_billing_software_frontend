@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { TableViewFooter } from '../../components/TableViewFooter'
 import { Alert, ErrorState, LoadingState } from '../../components/ui/States'
 import { ApiError, mastersApi } from '../../lib/api'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
@@ -31,6 +32,10 @@ export function LocalMasterPage({ config }: LocalMasterPageProps) {
   const [error, setError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
   const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(20)
+  const [sortKey, setSortKey] = useState(() => config.columns[0]?.key ?? '')
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc')
   const kind = config.noun.replaceAll(' ', '-')
 
   useEffect(() => {
@@ -152,7 +157,11 @@ export function LocalMasterPage({ config }: LocalMasterPageProps) {
   }
 
   const openAdd = () => { resetForm(); setError(null); setFormOpen(true) }
-  const visibleRows = rows.filter((row) => Object.values(row.values).some((value) => value.toLowerCase().includes(search.trim().toLowerCase())))
+  useEffect(() => { setPage(1) }, [search, pageSize, config.title])
+  const visibleRows = useMemo(() => rows.filter((row) => Object.values(row.values).some((value) => value.toLowerCase().includes(search.trim().toLowerCase()))), [rows, search])
+  const sortedRows = useMemo(() => { const column = config.columns.find((item) => item.key === sortKey); if (!column) return visibleRows; return [...visibleRows].sort((a, b) => column.value(a).localeCompare(column.value(b), undefined, { numeric: true, sensitivity: 'base' }) * (sortDirection === 'asc' ? 1 : -1)) }, [visibleRows, config.columns, sortKey, sortDirection])
+  const pageRows = sortedRows.slice((page - 1) * pageSize, page * pageSize)
+  const changeSort = (key: string) => { if (key === sortKey) setSortDirection((value) => value === 'asc' ? 'desc' : 'asc'); else { setSortKey(key); setSortDirection('asc') } }
 
   return (
     <div className="master-page">
@@ -200,13 +209,19 @@ export function LocalMasterPage({ config }: LocalMasterPageProps) {
         {loading ? <LoadingState label="Loading records…" /> : error && !formOpen ? <ErrorState message={error} onRetry={() => setReloadKey((key) => key + 1)} /> : visibleRows.length === 0 ? (
           <MasterEmpty noun={config.noun} searching={!!search.trim()} onAdd={openAdd} />
         ) : (
-          <MasterGrid
+          <><MasterGrid
             columns={config.columns}
-            rows={visibleRows}
+            rows={pageRows}
             onEdit={handleEdit}
             onDelete={setDeleteTarget}
             ariaLabel={`${config.title} entries`}
+            startIndex={(page - 1) * pageSize}
+            sortKey={sortKey}
+            sortDirection={sortDirection}
+            onSort={changeSort}
           />
+          <TableViewFooter page={page} pageSize={pageSize} total={sortedRows.length} onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(1) }} itemLabel={config.noun} />
+          </>
         )}
       </section>
 
