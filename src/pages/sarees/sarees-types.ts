@@ -32,6 +32,11 @@ export interface SavedEntry {
   lineCount: number
   imageCount: number
   createdAt: number
+  status?: 'SOLD' | 'AVAILABLE'
+  price?: string
+  customerName?: string
+  billedCompany?: string
+  billNo?: string
 }
 
 export function newRowId(): string {

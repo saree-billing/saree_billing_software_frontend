@@ -398,6 +398,11 @@ export function WeaversSareesPage() {
                 <th scope="col"><button type="button" className="master-sort" onClick={() => setSortDirection((value) => value === 'asc' ? 'desc' : 'asc')}>Saree Codes {sortDirection === 'asc' ? '↑' : '↓'}</button></th>
                 <th scope="col">Weaver Name</th>
                 <th scope="col">Date</th>
+                <th scope="col">Status</th>
+                <th scope="col">Amount</th>
+                <th scope="col">Customer</th>
+                <th scope="col">Billed Company</th>
+                <th scope="col">Bill No.</th>
                 <th scope="col" className="sarees-col--action">
                   Action
                 </th>
@@ -406,7 +411,7 @@ export function WeaversSareesPage() {
             <tbody>
               {visibleEntries.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="sarees-table__empty">
+                  <td colSpan={9} className="sarees-table__empty">
                     {lookupRows ? 'No entries match this date.' : 'No entries yet. Choose Add entry to get started.'}
                   </td>
                 </tr>
@@ -416,6 +421,11 @@ export function WeaversSareesPage() {
                     <td>{entry.siCodes}</td>
                     <td>{entry.weaverName}</td>
                     <td>{entry.date}</td>
+                    <td><span className={`sarees-status sarees-status--${(entry.status ?? 'AVAILABLE').toLowerCase()}`}>{entry.status === 'SOLD' ? 'Sold' : 'Available'}</span></td>
+                    <td>{entry.price ? formatCurrency(entry.price) : '—'}</td>
+                    <td>{entry.customerName || '—'}</td>
+                    <td>{entry.billedCompany || '—'}</td>
+                    <td>{entry.billNo || '—'}</td>
                     <td className="sarees-col--action">
                       <button type="button" className="master-action" aria-label="View entry" title="View entry" onClick={() => showEntry(entry.id)}><Eye size={16} aria-hidden="true" /></button>{' '}
                       <button type="button" className="master-action master-action--delete" aria-label="Remove entry" title="Remove entry" onClick={() => removeEntry(entry.id)}>
