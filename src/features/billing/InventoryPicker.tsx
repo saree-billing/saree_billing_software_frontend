@@ -8,7 +8,7 @@ import { formatCurrency } from '../../lib/format'
 import { useDebouncedValue } from '../../lib/hooks'
 import type { InventoryItem, PaginationMeta } from '../../lib/types'
 
-const PAGE_SIZE = 8
+const PAGE_SIZE = 10
 const EMPTY_META: PaginationMeta = { page: 1, pageSize: PAGE_SIZE, total: 0, totalPages: 0 }
 
 export interface InventoryPickerProps {

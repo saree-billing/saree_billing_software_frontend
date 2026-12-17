@@ -20,7 +20,7 @@ import { useDebouncedValue } from '../../lib/hooks'
 import type { PaginationMeta, Weaver } from '../../lib/types'
 import { WeaverFormModal } from './WeaverFormModal'
 
-const PAGE_SIZE = 20
+const PAGE_SIZE = 10
 const EMPTY_META: PaginationMeta = { page: 1, pageSize: PAGE_SIZE, total: 0, totalPages: 0 }
 
 type WeaverModalState = { mode: 'create' } | { mode: 'edit'; weaver: Weaver }

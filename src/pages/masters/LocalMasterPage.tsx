@@ -33,7 +33,7 @@ export function LocalMasterPage({ config }: LocalMasterPageProps) {
   const [reloadKey, setReloadKey] = useState(0)
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(20)
+  const [pageSize, setPageSize] = useState(10)
   const [sortKey, setSortKey] = useState(() => config.columns[0]?.key ?? '')
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc')
   const kind = config.noun.replaceAll(' ', '-')

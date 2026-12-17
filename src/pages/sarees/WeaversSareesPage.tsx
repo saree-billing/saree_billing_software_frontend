@@ -48,7 +48,7 @@ export function WeaversSareesPage() {
   const [lookupError, setLookupError] = useState<string | null>(null)
   const [lookupRows, setLookupRows] = useState<SavedEntry[] | null>(null)
   const [search, setSearch] = useState('')
-  const [page, setPage] = useState(1); const [pageSize, setPageSize] = useState(20); const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc')
+  const [page, setPage] = useState(1); const [pageSize, setPageSize] = useState(10); const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc')
 
   useEffect(() => {
     const controller = new AbortController()

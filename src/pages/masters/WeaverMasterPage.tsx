@@ -33,7 +33,7 @@ export function WeaverMasterPage() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
   const [search, setSearch] = useState('')
-  const [page, setPage] = useState(1); const [pageSize, setPageSize] = useState(20); const [sortKey, setSortKey] = useState(WEAVER_CONFIG.columns[0]?.key ?? ''); const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc')
+  const [page, setPage] = useState(1); const [pageSize, setPageSize] = useState(10); const [sortKey, setSortKey] = useState(WEAVER_CONFIG.columns[0]?.key ?? ''); const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc')
 
   const [values, setValues] = useState<Record<string, string>>(() =>
     createEmptyValues(WEAVER_CONFIG.fields),

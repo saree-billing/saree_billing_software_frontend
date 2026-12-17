@@ -34,7 +34,7 @@ export function BusinessModulePage({ company, module }: { company: BusinessCompa
   const [search, setSearch] = useState(''); const [from, setFrom] = useState(''); const [to, setTo] = useState('')
   const [open, setOpen] = useState(false); const [editing, setEditing] = useState<BusinessRecord | null>(null); const [removeTarget, setRemoveTarget] = useState<BusinessRecord | null>(null)
   const [date, setDate] = useState(today()); const [values, setValues] = useState<Record<string, string>>({}); const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({}); const [saving, setSaving] = useState(false); const [notice, setNotice] = useState<string | null>(null)
-  const [page, setPage] = useState(1); const [pageSize, setPageSize] = useState(20); const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc')
+  const [page, setPage] = useState(1); const [pageSize, setPageSize] = useState(10); const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc')
   const [customers, setCustomers] = useState<string[]>([]); const [availableSarees, setAvailableSarees] = useState<SareeInventoryRow[]>([])
   const load = () => { setLoading(true); setError(null); businessRecordsApi.list(company, kind, isReport ? { from, to } : {}).then(setRows).catch((e: Error) => setError(e.message)).finally(() => setLoading(false)) }
   useEffect(() => { load() }, [company, kind])

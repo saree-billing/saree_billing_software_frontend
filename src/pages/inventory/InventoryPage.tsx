@@ -14,7 +14,7 @@ export function InventoryPage() {
   const [search, setSearch] = useState(''); const [status, setStatus] = useState<'all' | 'available' | 'sold'>('all')
   const [company, setCompany] = useState<'all' | BusinessCompany>('all'); const [customer, setCustomer] = useState('')
   const [from, setFrom] = useState(''); const [to, setTo] = useState(''); const [loading, setLoading] = useState(true); const [error, setError] = useState<string | null>(null); const [reload, setReload] = useState(0)
-  const [page, setPage] = useState(1); const [pageSize, setPageSize] = useState(20); const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc')
+  const [page, setPage] = useState(1); const [pageSize, setPageSize] = useState(10); const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc')
   useEffect(() => { const controller = new AbortController(); setLoading(true); setError(null); sareeInventoryApi.list({ search: search.trim(), status, company, customer: customer.trim(), from, to }, controller.signal).then(setRows).catch((e: unknown) => { if (!controller.signal.aborted) setError(e instanceof ApiError ? e.message : 'Inventory could not be loaded.') }).finally(() => { if (!controller.signal.aborted) setLoading(false) }); return () => controller.abort() }, [search, status, company, customer, from, to, reload])
   const clearFilters = () => { setSearch(''); setStatus('all'); setCompany('all'); setCustomer(''); setFrom(''); setTo('') }
   useEffect(() => { setPage(1) }, [rows, pageSize])

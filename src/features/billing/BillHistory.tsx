@@ -13,7 +13,7 @@ import { formatInvoiceDate } from '../../lib/invoice-math'
 import type { BillSummary, BillingAccount, BillingAccountCode, PaginationMeta } from '../../lib/types'
 import { accountName } from './account-names'
 
-const PAGE_SIZE = 20
+const PAGE_SIZE = 10
 const EMPTY_META: PaginationMeta = { page: 1, pageSize: PAGE_SIZE, total: 0, totalPages: 0 }
 
 const ACCOUNT_ORDER: readonly BillingAccountCode[] = ['ACCOUNT_1', 'ACCOUNT_2']
