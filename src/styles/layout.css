@@ -143,8 +143,11 @@
   background: var(--color-canvas);
   overflow-y: auto;
   overflow-x: hidden;
+  scrollbar-width: none;
   transition: width 280ms cubic-bezier(.2, .8, .2, 1), padding 280ms cubic-bezier(.2, .8, .2, 1);
 }
+
+.sidebar::-webkit-scrollbar { width: 0; height: 0; }
 
 .sidebar__group + .sidebar__group {
   margin-top: var(--space-16);
@@ -217,6 +220,13 @@
   align-items: center;
   gap: var(--space-8);
   min-width: 0;
+}
+
+.sidebar__group-name > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .sidebar__group-icon {

@@ -204,7 +204,7 @@ export function AdminShell() {
                 >
                   <span className="sidebar__group-name">
                     <span className="sidebar__group-icon"><GroupIcon size={18} strokeWidth={1.8} aria-hidden="true" /></span>
-                    <span>{group}</span>
+                    <span title={group}>{group}</span>
                   </span>
                   <ChevronDown size={15} className="sidebar__group-chevron" aria-hidden="true" />
                 </button>
