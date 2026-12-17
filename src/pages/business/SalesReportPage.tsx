@@ -3,7 +3,7 @@ import { Printer } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { TableViewFooter } from '../../components/TableViewFooter'
 import { Alert, EmptyState, LoadingState } from '../../components/ui/States'
-import { businessRecordsApi, mastersApi, type BusinessCompany, type BusinessRecord } from '../../lib/api'
+import { businessRecordsApi, companyInvoiceProfilesApi, mastersApi, type BusinessCompany, type BusinessRecord } from '../../lib/api'
 import { formatCurrency } from '../../lib/format'
 import { openCompanySalesInvoice } from '../../print/company-sales-invoice'
 import './business-modules.css'
@@ -30,7 +30,7 @@ export function SalesReportPage({ company }: { company: BusinessCompany }) {
   useEffect(() => { setLoading(true); setError(null); Promise.all([businessRecordsApi.list(company, 'sales-entry'), mastersApi.list('customer')]).then(([sales, customerRows]) => { setRecords(sales); setCustomers(customerRows.map((row) => row.values.name).filter(Boolean)); setCustomerDetails(Object.fromEntries(customerRows.map((row) => [row.values.name, row.values]))) }).catch((e: Error) => setError(e.message || 'Unable to load the sales report.')).finally(() => setLoading(false)) }, [company])
   const rows = useMemo(() => makeRows(records, appliedCustomer, mode === 'with-gst'), [records, appliedCustomer, mode]); useEffect(() => { setPage(1) }, [rows, pageSize]); const sortedRows = useMemo(() => [...rows].sort((a, b) => a.date.localeCompare(b.date) * (sortDirection === 'asc' ? 1 : -1)), [rows, sortDirection]); const pageRows = sortedRows.slice((page - 1) * pageSize, page * pageSize); const totals = useMemo(() => rows.reduce((sum, row) => ({ qty: sum.qty + row.qty, total: sum.total + row.total, sgst: sum.sgst + row.sgst, cgst: sum.cgst + row.cgst, igst: sum.igst + row.igst, net: sum.net + row.netTotal }), { qty: 0, total: 0, sgst: 0, cgst: 0, igst: 0, net: 0 }), [rows])
   const withGst = mode === 'with-gst'
-  const openInvoice = (row: ReportRow, print: boolean) => openCompanySalesInvoice(company, { invoiceNo: row.invoiceNo, date: row.date, customerName: row.customerName, customer: customerDetails[row.customerName], lines: records.filter((record) => record.values.invoiceNo === row.invoiceNo && record.date === row.date && record.values.customerName === row.customerName) }, print)
+  const openInvoice = async (row: ReportRow, print: boolean) => openCompanySalesInvoice(company, { invoiceNo: row.invoiceNo, date: row.date, customerName: row.customerName, customer: customerDetails[row.customerName], profile: await companyInvoiceProfilesApi.get(company), lines: records.filter((record) => record.values.invoiceNo === row.invoiceNo && record.date === row.date && record.values.customerName === row.customerName) }, print)
   return <div className="master-page records-page sales-report-page">
     <header className="master-page-header business-report-header"><div><div className="master-eyebrow"><span /> {companyName(company)}</div><h1 className="master-title">Customer Wise Sales Reports</h1><p className="master-description">Invoice-wise customer sales, Saree Codes, GST and net totals.</p></div></header>
     {error ? <Alert tone="error" onDismiss={() => setError(null)}>{error}</Alert> : null}

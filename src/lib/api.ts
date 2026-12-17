@@ -366,6 +366,11 @@ export const businessRecordsApi = {
     return getData(`/business-records/${company}/${kind}/${encodeURIComponent(id)}`, { method: 'DELETE' })
   },
 }
+export type CompanyInvoiceProfile = Record<string, string>
+export const companyInvoiceProfilesApi = {
+  get(company: BusinessCompany): Promise<CompanyInvoiceProfile> { return getData(`/company-invoice-profiles/${company}`) },
+  save(company: BusinessCompany, values: CompanyInvoiceProfile): Promise<CompanyInvoiceProfile> { return getData(`/company-invoice-profiles/${company}`, { method: 'PATCH', body: { values } }) },
+}
 
 export const billingAccountsApi = {
   list(signal?: AbortSignal): Promise<BillingAccount[]> {
