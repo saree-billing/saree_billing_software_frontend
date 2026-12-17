@@ -199,7 +199,7 @@ export function WeaversSareesPage() {
   }
 
   useEffect(() => { setPage(1) }, [search, lookupRows, pageSize])
-  const visibleEntries = useMemo(() => (lookupRows ?? entries).filter((entry) => `${entry.siCodes} ${entry.weaverName} ${entry.date}`.toLowerCase().includes(search.trim().toLowerCase())), [entries, lookupRows, search])
+  const visibleEntries = useMemo(() => (lookupRows ?? entries).filter((entry) => `${entry.siCodes} ${entry.weaverName} ${entry.date} ${entry.billNo ?? ''} ${entry.customerName ?? ''} ${entry.billedCompany ?? ''}`.toLowerCase().includes(search.trim().toLowerCase())), [entries, lookupRows, search])
   const sortedEntries = useMemo(() => [...visibleEntries].sort((a, b) => (Number(a.siCodes.split(',')[0]) - Number(b.siCodes.split(',')[0])) * (sortDirection === 'asc' ? 1 : -1)), [visibleEntries, sortDirection])
   const pageEntries = sortedEntries.slice((page - 1) * pageSize, page * pageSize)
 
@@ -374,7 +374,7 @@ export function WeaversSareesPage() {
       </Modal> : null}
 
       <section className="sarees-lookup master-grid-section records-list" aria-label="Saved saree entries">
-        <div className="master-list-header"><div><div className="master-list-title-row"><h2 className="master-grid-title">Saree entries</h2><span className="master-count">{visibleEntries.length}</span></div><p className="master-list-description">View and manage saved saree entries</p></div><label className="search-field"><span className="search-field__icon" aria-hidden="true"><Search size={17} /></span><span className="visually-hidden">Search saree entries</span><input className="input" type="search" placeholder="Search code or weaver" value={search} onChange={(event) => setSearch(event.target.value)} /></label></div>
+        <div className="master-list-header"><div><div className="master-list-title-row"><h2 className="master-grid-title">Saree entries</h2><span className="master-count">{visibleEntries.length}</span></div><p className="master-list-description">View and manage saved saree entries</p></div><label className="search-field"><span className="search-field__icon" aria-hidden="true"><Search size={17} /></span><span className="visually-hidden">Search saree entries by code, weaver, bill, customer or company</span><input className="input" type="search" placeholder="Search code, bill, customer or weaver" value={search} onChange={(event) => setSearch(event.target.value)} /></label></div>
         <div className="sarees-lookup-row">
           <DateField
             label="Date"
