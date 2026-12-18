@@ -9,6 +9,7 @@ import { Button } from '../ui/Button'
 const NAV_ITEMS = [
   { to: '/admin/home', label: 'Dashboard', icon: LayoutDashboard, group: 'Dashboard' },
   { to: '/admin/customers', label: 'Customer Master', icon: UsersRound, group: 'Masters' },
+  { to: '/admin/customer-address-print', label: 'Customer Address Print', icon: Printer, group: 'Masters' },
   { to: '/admin/suppliers', label: 'Supplier Master', icon: Truck, group: 'Masters' },
   { to: '/admin/weavers', label: 'Weaver Master', icon: UserRoundCog, group: 'Masters' },
   { to: '/admin/third-parties', label: 'Third-Party Master', icon: Handshake, group: 'Masters' },
@@ -22,7 +23,6 @@ const NAV_ITEMS = [
   { to: '/admin/sp-arul-baalaji-silks/raw-material-reports', label: 'Raw Material Reports', icon: FileBarChart, group: 'S P Arul Baalaji Silks' },
   { to: '/admin/sp-arul-baalaji-silks/third-party-reports', label: 'Third-Party Reports', icon: FileBarChart, group: 'S P Arul Baalaji Silks' },
   { to: '/admin/sp-arul-baalaji-silks/sales-reports', label: 'Sales Reports', icon: FileBarChart, group: 'S P Arul Baalaji Silks' },
-  { to: '/admin/sp-arul-baalaji-silks/customer-address-print', label: 'Customer Address Print', icon: Printer, group: 'S P Arul Baalaji Silks' },
   { to: '/admin/sp-arul-baalaji-silks/stock-barcode', label: 'Stock & Barcode', icon: Barcode, group: 'S P Arul Baalaji Silks' },
   { to: '/admin/sp-arul-baalaji-silks/invoice-settings', label: 'Invoice Settings', icon: ReceiptText, group: 'S P Arul Baalaji Silks' },
   { to: '/admin/sri-laxmi-traders/raw-material-purchase', label: 'Raw Material Purchase', icon: ShoppingCart, group: 'Sri Laxmi Traders' },
@@ -32,7 +32,6 @@ const NAV_ITEMS = [
   { to: '/admin/sri-laxmi-traders/raw-material-reports', label: 'Raw Material Reports', icon: FileBarChart, group: 'Sri Laxmi Traders' },
   { to: '/admin/sri-laxmi-traders/third-party-reports', label: 'Third-Party Reports', icon: FileBarChart, group: 'Sri Laxmi Traders' },
   { to: '/admin/sri-laxmi-traders/sales-reports', label: 'Sales Reports', icon: FileBarChart, group: 'Sri Laxmi Traders' },
-  { to: '/admin/sri-laxmi-traders/customer-address-print', label: 'Customer Address Print', icon: Printer, group: 'Sri Laxmi Traders' },
   { to: '/admin/sri-laxmi-traders/stock-barcode', label: 'Stock & Barcode', icon: Barcode, group: 'Sri Laxmi Traders' },
   { to: '/admin/sri-laxmi-traders/invoice-settings', label: 'Invoice Settings', icon: ReceiptText, group: 'Sri Laxmi Traders' },
 ] as const

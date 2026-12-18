@@ -49,6 +49,7 @@ export default function App() {
               <Route path="/admin/home" element={<HomePage />} />
               <Route path="/admin/dashboard" element={<HomePage />} />
               <Route path="/admin/customers" element={<CustomersPage />} />
+              <Route path="/admin/customer-address-print" element={<CustomerAddressPrintPage />} />
               <Route path="/admin/suppliers" element={<SuppliersPage />} />
               <Route path="/admin/weavers" element={<WeaverMasterPage />} />
               <Route path="/admin/third-parties" element={<ThirdPartiesPage />} />
