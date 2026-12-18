@@ -32,10 +32,10 @@ const DESTINATIONS = [
     icon: BoxIcon,
   },
   {
-    to: '/admin/accounts',
-    title: 'Accounts & Billing',
+    to: '/admin/sp-arul-baalaji-silks/sales-entry',
+    title: 'Sales & Billing',
     description:
-      'Prepare a bill once, save it to an account ledger and print the matching invoice.',
+      'Create sales bills, print invoices and view reports for S P Arul Baalaji Silks.',
     icon: ReceiptIcon,
   },
   {
@@ -67,8 +67,8 @@ export function HomePage() {
           <strong className="home-overview__value">{financialYear}</strong>
         </div>
         <div>
-          <span className="home-overview__label">Billing ledgers</span>
-          <strong className="home-overview__value">2 accounts</strong>
+          <span className="home-overview__label">Sales companies</span>
+          <strong className="home-overview__value">2 companies</strong>
         </div>
       </section>
 

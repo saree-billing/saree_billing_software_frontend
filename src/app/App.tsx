@@ -1,6 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-dom'
 import { AdminShell } from '../components/shell/AdminShell'
-import { AccountsPage } from '../pages/accounts/AccountsPage'
 import { HomePage } from '../pages/home/HomePage'
 import { InventoryPage } from '../pages/inventory/InventoryPage'
 import { LoginPage } from '../pages/login/LoginPage'
@@ -54,7 +53,8 @@ export default function App() {
               <Route path="/admin/financial-years" element={<FinancialYearsPage />} />
               <Route path="/admin/weavers-sarees" element={<WeaversSareesPage />} />
               <Route path="/admin/inventory" element={<InventoryPage />} />
-              <Route path="/admin/accounts" element={<AccountsPage />} />
+              {/* Old dashboard/bookmarked Accounts URL now opens the active company sales workflow. */}
+              <Route path="/admin/accounts" element={<Navigate to="/admin/sp-arul-baalaji-silks/sales-entry" replace />} />
               <Route path="/admin/sp-arul-baalaji-silks/:module" element={<BusinessModuleRoute company="sp-arul-baalaji-silks" />} />
               <Route path="/admin/sri-laxmi-traders/:module" element={<BusinessModuleRoute company="sri-laxmi-traders" />} />
             </Route>
