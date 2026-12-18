@@ -56,10 +56,10 @@
 .sales-pos-card__head p { margin: 0; color: var(--color-ink-meta); font-size: 13px; }
 .sales-pos-company { padding: 7px 10px; border-radius: 999px; background: #e8f1fd; color: #1554a6; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .sales-pos-table-wrap { overflow-x: auto; border: 1px solid var(--color-band); border-radius: var(--radius-md); }
-.sales-pos-table { width: 100%; min-width: 1200px; border-collapse: collapse; font-size: 13px; }
+.sales-pos-table { width: 100%; min-width: 0; table-layout: fixed; border-collapse: collapse; font-size: 13px; }.sales-pos-table th:nth-child(1) { width: 3%; }.sales-pos-table th:nth-child(2) { width: 8%; }.sales-pos-table th:nth-child(3) { width: 35%; }.sales-pos-table th:nth-child(4) { width: 7%; }.sales-pos-table th:nth-child(5) { width: 11%; }.sales-pos-table th:nth-child(6) { width: 10%; }.sales-pos-table th:nth-child(7) { width: 8%; }.sales-pos-table th:nth-child(8) { width: 18%; }
 .sales-pos-table th { padding: 11px 10px; background: #f5f8fc; color: var(--color-ink-meta); font-size: 12px; font-weight: 700; text-align: left; white-space: nowrap; }
 .sales-pos-table td { padding: 9px 8px; border-top: 1px solid var(--color-band); vertical-align: middle; }
-.sales-pos-table .input { min-width: 78px; min-height: 38px; padding: 7px 9px; }
+.sales-pos-table td { overflow-wrap: anywhere; }.sales-pos-table .input { width: 100%; min-width: 0; min-height: 38px; padding: 7px 9px; }
 .sales-pos-availability { min-width: 235px; max-width: 300px; line-height: 1.35; }
 .sales-pos-available, .sales-pos-unavailable { display: inline-flex; align-items: flex-start; gap: 6px; font-weight: 600; }
 .sales-pos-available { color: #18763a; }.sales-pos-unavailable { color: #b42333; }
