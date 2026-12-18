@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { CheckCircle2, CircleX, Plus, Printer, Search } from 'lucide-react'
 import { RecordsHeader } from '../../components/RecordsHeader'
 import { Button } from '../../components/ui/Button'
-import { Alert } from '../../components/ui/States'
+import { Toast } from '../../components/ui/States'
 import { Modal } from '../../components/ui/Modal'
 import { businessRecordsApi, companyInvoiceProfilesApi, mastersApi, type BusinessCompany, type BusinessRecord, type SareeAvailability } from '../../lib/api'
 import { INDIAN_STATES_AND_TERRITORIES, INDIAN_STATE_CODES } from '../../lib/indian-states'
@@ -76,7 +76,7 @@ export function SalesEntryPage({ company }: { company: BusinessCompany }) {
   }
   return <div className="master-page records-page sales-pos-page">
     <RecordsHeader title="Sales Entry With GST" description={`POS billing workspace for ${companyName(company)}. Check comma-separated Saree Codes before billing.`} action="View Inventory" onAdd={() => { window.location.assign('/admin/inventory') }} />
-    {notice ? <Alert tone={notice.tone} onDismiss={() => setNotice(null)}>{notice.text}</Alert> : null}
+    {notice ? <Toast tone={notice.tone} onDismiss={() => setNotice(null)}>{notice.text}</Toast> : null}
     <form className="sales-pos-card" onSubmit={(event) => { event.preventDefault(); void save() }}>
       <section><div className="sales-pos-card__head"><div><h2>Bill particulars</h2><p>Select the customer and enter the invoice details for this company only.</p></div><span className="sales-pos-company">{companyName(company)}</span></div><div className="sales-pos-bill-grid">
         <label className="field"><span className="field__label">Customer Name <span className="field__required">*</span></span><div className="sales-pos-customer-select"><select className="input" value={customerName} onChange={(e) => setCustomerName(e.target.value)}><option value="">Select customer</option>{customers.map((name) => <option key={name} value={name}>{name}</option>)}</select><Button type="button" variant="secondary" onClick={() => { setCustomerError(null); setNewCustomer(emptyCustomer()); setCustomerModalOpen(true) }}>New customer</Button></div></label>

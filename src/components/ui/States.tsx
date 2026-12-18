@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { AlertCircleIcon, AlertTriangleIcon, BoxIcon, CheckCircleIcon, CloseIcon, InfoIcon } from '../icons'
 import { Button } from './Button'
@@ -107,4 +108,24 @@ export function Alert({
       ) : null}
     </div>
   )
+}
+
+/** Floating feedback for form actions that should not change the page layout. */
+export function Toast({
+  tone,
+  children,
+  onDismiss,
+  duration = 4200,
+}: {
+  tone: AlertTone
+  children: ReactNode
+  onDismiss: () => void
+  duration?: number
+}) {
+  useEffect(() => {
+    const timer = window.setTimeout(onDismiss, duration)
+    return () => window.clearTimeout(timer)
+  }, [duration, onDismiss])
+  const Icon = tone === 'success' ? CheckCircleIcon : tone === 'error' ? AlertCircleIcon : InfoIcon
+  return <div className={`toast toast--${tone}`} role={tone === 'error' ? 'alert' : 'status'}><span className="toast__icon" aria-hidden="true"><Icon size={19} /></span><span className="toast__message">{children}</span><button type="button" className="toast__dismiss" aria-label="Dismiss message" onClick={onDismiss}><CloseIcon size={16} /></button></div>
 }

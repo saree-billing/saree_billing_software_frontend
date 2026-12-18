@@ -402,6 +402,7 @@ select.input {
 }
 
 /* ─── Badges ──────────────────────────────────────────────────────────────── */
+.toast { position: fixed; z-index: 120; top: calc(var(--topbar-height) + 16px); right: 20px; display: flex; align-items: flex-start; gap: 10px; width: min(440px, calc(100vw - 32px)); padding: 13px 14px; border: 1px solid; border-radius: 10px; box-shadow: 0 14px 36px rgba(18, 38, 61, .2); font-size: 14px; font-weight: 600; animation: modal-rise 160ms ease-out; }.toast--success { border-color: #9ed8b0; background: #f0fbf3; color: #126b32; }.toast--error { border-color: #efb4ba; background: #fff4f5; color: #a22b3a; }.toast--info { border-color: #b7d6f6; background: #f3f9ff; color: #155b9c; }.toast__icon { display: grid; flex: 0 0 auto; place-items: center; }.toast__message { flex: 1; line-height: 1.4; }.toast__dismiss { display: grid; flex: 0 0 auto; place-items: center; width: 22px; height: 22px; margin: -2px -3px 0 0; padding: 0; border: 0; border-radius: 5px; background: transparent; color: currentColor; cursor: pointer; }
 
 .badge {
   display: inline-flex;
