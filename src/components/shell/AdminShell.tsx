@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../app/AuthProvider'
 import { useActiveYear } from '../../lib/use-active-year'
-import { Barcode, Boxes, CalendarRange, ChevronDown, FileBarChart, FolderKanban, Handshake, LayoutDashboard, LibraryBig, LogOut, Menu, PanelLeftClose, PanelLeftOpen, ReceiptText, RotateCcw, Shirt, ShoppingCart, Truck, UsersRound, UserRoundCog, X } from 'lucide-react'
+import { Barcode, Boxes, CalendarRange, ChevronDown, FileBarChart, FolderKanban, Handshake, LayoutDashboard, LibraryBig, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Printer, ReceiptText, RotateCcw, Shirt, ShoppingCart, Truck, UsersRound, UserRoundCog, X } from 'lucide-react'
 import { Button } from '../ui/Button'
 
 const NAV_ITEMS = [
@@ -22,6 +22,7 @@ const NAV_ITEMS = [
   { to: '/admin/sp-arul-baalaji-silks/raw-material-reports', label: 'Raw Material Reports', icon: FileBarChart, group: 'S P Arul Baalaji Silks' },
   { to: '/admin/sp-arul-baalaji-silks/third-party-reports', label: 'Third-Party Reports', icon: FileBarChart, group: 'S P Arul Baalaji Silks' },
   { to: '/admin/sp-arul-baalaji-silks/sales-reports', label: 'Sales Reports', icon: FileBarChart, group: 'S P Arul Baalaji Silks' },
+  { to: '/admin/sp-arul-baalaji-silks/customer-address-print', label: 'Customer Address Print', icon: Printer, group: 'S P Arul Baalaji Silks' },
   { to: '/admin/sp-arul-baalaji-silks/stock-barcode', label: 'Stock & Barcode', icon: Barcode, group: 'S P Arul Baalaji Silks' },
   { to: '/admin/sp-arul-baalaji-silks/invoice-settings', label: 'Invoice Settings', icon: ReceiptText, group: 'S P Arul Baalaji Silks' },
   { to: '/admin/sri-laxmi-traders/raw-material-purchase', label: 'Raw Material Purchase', icon: ShoppingCart, group: 'Sri Laxmi Traders' },
@@ -31,6 +32,7 @@ const NAV_ITEMS = [
   { to: '/admin/sri-laxmi-traders/raw-material-reports', label: 'Raw Material Reports', icon: FileBarChart, group: 'Sri Laxmi Traders' },
   { to: '/admin/sri-laxmi-traders/third-party-reports', label: 'Third-Party Reports', icon: FileBarChart, group: 'Sri Laxmi Traders' },
   { to: '/admin/sri-laxmi-traders/sales-reports', label: 'Sales Reports', icon: FileBarChart, group: 'Sri Laxmi Traders' },
+  { to: '/admin/sri-laxmi-traders/customer-address-print', label: 'Customer Address Print', icon: Printer, group: 'Sri Laxmi Traders' },
   { to: '/admin/sri-laxmi-traders/stock-barcode', label: 'Stock & Barcode', icon: Barcode, group: 'Sri Laxmi Traders' },
   { to: '/admin/sri-laxmi-traders/invoice-settings', label: 'Invoice Settings', icon: ReceiptText, group: 'Sri Laxmi Traders' },
 ] as const
