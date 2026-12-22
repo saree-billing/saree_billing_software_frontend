@@ -333,7 +333,7 @@ export const sareeEntriesApi = {
 }
 
 export type BusinessCompany = 'sp-arul-baalaji-silks' | 'sri-laxmi-traders'
-export type BusinessRecordKind = 'raw-material-purchase' | 'third-party-purchase' | 'weaver-sarees' | 'sales-entry' | 'return-credit-debit-note' | 'stock-barcode'
+export type BusinessRecordKind = 'raw-material-purchase' | 'raw-material-purchase-return' | 'third-party-purchase' | 'third-party-purchase-return' | 'weaver-sarees' | 'sales-entry' | 'return-credit-debit-note' | 'stock-barcode'
 export interface BusinessRecord { id: string; date: string; values: Record<string, string>; createdAt: string }
 export interface SareeAvailability { sareeCode: string; available: boolean; reason?: string; description?: string; qty?: string; weaverName?: string }
 export interface PosSaleLine { sareeCode: string; price: string; qty: string; discountPercent: string; taxPercent: string }
