@@ -6,7 +6,7 @@ export const MASTERS_PREVIEW_NOTE =
   'Preview only — not yet saved to the database. Backend wiring pending owner confirmation.'
 
 export const WEAVER_PENDING_NOTE =
-  'Name, Add and Archive save to the database today. Short Code, State, State Code, Opening Balance, Address and Advance Amount are preview-only until the owner confirms the weaver schema.'
+  'Weaver details, including salary, are saved with each weaver record.'
 
 export function newId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
@@ -78,6 +78,13 @@ const WEAVER_FIELDS: MasterFieldDef[] = [
     label: 'Opening Balance',
     required: true,
     redLabel: true,
+    kind: 'number',
+    defaultValue: '0.00',
+    col: 2,
+  },
+  {
+    key: 'salary',
+    label: 'Salary',
     kind: 'number',
     defaultValue: '0.00',
     col: 2,
@@ -160,6 +167,12 @@ export const WEAVER_CONFIG: MasterPageConfig = {
       muted: (row) => row.displayId,
     },
     { key: 'mobile', header: 'Mobile No', value: (row) => row.values.mobile ?? '' },
+    {
+      key: 'salary',
+      header: 'Salary',
+      align: 'right',
+      value: (row) => row.values.salary || '0.00',
+    },
     {
       key: 'openingBalance',
       header: 'Opening Balance',
