@@ -16,29 +16,30 @@ const NAV_ITEMS = [
   { to: '/admin/financial-years', label: 'Financial Year', icon: CalendarRange, group: 'Masters' },
   { to: '/admin/weavers-sarees', label: 'Sarees Entry', icon: Shirt, group: 'Records' },
   { to: '/admin/inventory', label: 'Inventory', icon: Boxes, group: 'Records' },
-  { to: '/admin/sp-arul-baalaji-silks/sales-entry', label: 'Sales Entry', icon: ReceiptText, group: 'S P Arul Baalaji Silks' },
-  { to: '/admin/sp-arul-baalaji-silks/return-credit-debit-note', label: 'Sales Entry Return', icon: RotateCcw, group: 'S P Arul Baalaji Silks' },
-  { to: '/admin/sp-arul-baalaji-silks/sales-reports', label: 'Sales Reports', icon: FileBarChart, group: 'S P Arul Baalaji Silks' },
-  { to: '/admin/sp-arul-baalaji-silks/third-party-purchase', label: 'Third-Party Purchase', icon: ShoppingCart, group: 'S P Arul Baalaji Silks' },
-  { to: '/admin/sp-arul-baalaji-silks/third-party-purchase-return', label: 'Third-Party Purchase Return', icon: RotateCcw, group: 'S P Arul Baalaji Silks' },
-  { to: '/admin/sp-arul-baalaji-silks/third-party-reports', label: 'Third-Party Reports', icon: FileBarChart, group: 'S P Arul Baalaji Silks' },
-  { to: '/admin/sp-arul-baalaji-silks/raw-material-purchase', label: 'Raw Material Purchase', icon: ShoppingCart, group: 'S P Arul Baalaji Silks' },
-  { to: '/admin/sp-arul-baalaji-silks/raw-material-purchase-return', label: 'Raw Material Purchase Return', icon: RotateCcw, group: 'S P Arul Baalaji Silks' },
-  { to: '/admin/sp-arul-baalaji-silks/raw-material-reports', label: 'Raw Material Reports', icon: FileBarChart, group: 'S P Arul Baalaji Silks' },
+  { to: '/admin/sp-arul-baalaji-silks/sales-entry', label: 'Sales Entry', icon: ReceiptText, group: 'S P Arul Baalaji Silks', section: 'Sales' },
+  { to: '/admin/sp-arul-baalaji-silks/return-credit-debit-note', label: 'Sales Entry Return', icon: RotateCcw, group: 'S P Arul Baalaji Silks', section: 'Sales' },
+  { to: '/admin/sp-arul-baalaji-silks/sales-reports', label: 'Sales Reports', icon: FileBarChart, group: 'S P Arul Baalaji Silks', section: 'Sales' },
+  { to: '/admin/sp-arul-baalaji-silks/third-party-purchase', label: 'Third-Party Purchase', icon: ShoppingCart, group: 'S P Arul Baalaji Silks', section: 'Third-Party Purchase' },
+  { to: '/admin/sp-arul-baalaji-silks/third-party-purchase-return', label: 'Third-Party Purchase Return', icon: RotateCcw, group: 'S P Arul Baalaji Silks', section: 'Third-Party Purchase' },
+  { to: '/admin/sp-arul-baalaji-silks/third-party-reports', label: 'Third-Party Reports', icon: FileBarChart, group: 'S P Arul Baalaji Silks', section: 'Third-Party Purchase' },
+  { to: '/admin/sp-arul-baalaji-silks/raw-material-purchase', label: 'Raw Material Purchase', icon: ShoppingCart, group: 'S P Arul Baalaji Silks', section: 'Raw Material Purchase' },
+  { to: '/admin/sp-arul-baalaji-silks/raw-material-purchase-return', label: 'Raw Material Purchase Return', icon: RotateCcw, group: 'S P Arul Baalaji Silks', section: 'Raw Material Purchase' },
+  { to: '/admin/sp-arul-baalaji-silks/raw-material-reports', label: 'Raw Material Reports', icon: FileBarChart, group: 'S P Arul Baalaji Silks', section: 'Raw Material Purchase' },
   { to: '/admin/sp-arul-baalaji-silks/stock-barcode', label: 'Stock & Barcode', icon: Barcode, group: 'S P Arul Baalaji Silks' },
   { to: '/admin/sp-arul-baalaji-silks/invoice-settings', label: 'Invoice Settings', icon: ReceiptText, group: 'S P Arul Baalaji Silks' },
-  { to: '/admin/sri-laxmi-traders/sales-entry', label: 'Sales Entry', icon: ReceiptText, group: 'Sri Laxmi Traders' },
-  { to: '/admin/sri-laxmi-traders/return-credit-debit-note', label: 'Sales Entry Return', icon: RotateCcw, group: 'Sri Laxmi Traders' },
-  { to: '/admin/sri-laxmi-traders/sales-reports', label: 'Sales Reports', icon: FileBarChart, group: 'Sri Laxmi Traders' },
-  { to: '/admin/sri-laxmi-traders/third-party-purchase', label: 'Third-Party Purchase', icon: ShoppingCart, group: 'Sri Laxmi Traders' },
-  { to: '/admin/sri-laxmi-traders/third-party-purchase-return', label: 'Third-Party Purchase Return', icon: RotateCcw, group: 'Sri Laxmi Traders' },
-  { to: '/admin/sri-laxmi-traders/third-party-reports', label: 'Third-Party Reports', icon: FileBarChart, group: 'Sri Laxmi Traders' },
-  { to: '/admin/sri-laxmi-traders/raw-material-purchase', label: 'Raw Material Purchase', icon: ShoppingCart, group: 'Sri Laxmi Traders' },
-  { to: '/admin/sri-laxmi-traders/raw-material-purchase-return', label: 'Raw Material Purchase Return', icon: RotateCcw, group: 'Sri Laxmi Traders' },
-  { to: '/admin/sri-laxmi-traders/raw-material-reports', label: 'Raw Material Reports', icon: FileBarChart, group: 'Sri Laxmi Traders' },
+  { to: '/admin/sri-laxmi-traders/sales-entry', label: 'Sales Entry', icon: ReceiptText, group: 'Sri Laxmi Traders', section: 'Sales' },
+  { to: '/admin/sri-laxmi-traders/return-credit-debit-note', label: 'Sales Entry Return', icon: RotateCcw, group: 'Sri Laxmi Traders', section: 'Sales' },
+  { to: '/admin/sri-laxmi-traders/sales-reports', label: 'Sales Reports', icon: FileBarChart, group: 'Sri Laxmi Traders', section: 'Sales' },
+  { to: '/admin/sri-laxmi-traders/third-party-purchase', label: 'Third-Party Purchase', icon: ShoppingCart, group: 'Sri Laxmi Traders', section: 'Third-Party Purchase' },
+  { to: '/admin/sri-laxmi-traders/third-party-purchase-return', label: 'Third-Party Purchase Return', icon: RotateCcw, group: 'Sri Laxmi Traders', section: 'Third-Party Purchase' },
+  { to: '/admin/sri-laxmi-traders/third-party-reports', label: 'Third-Party Reports', icon: FileBarChart, group: 'Sri Laxmi Traders', section: 'Third-Party Purchase' },
+  { to: '/admin/sri-laxmi-traders/raw-material-purchase', label: 'Raw Material Purchase', icon: ShoppingCart, group: 'Sri Laxmi Traders', section: 'Raw Material Purchase' },
+  { to: '/admin/sri-laxmi-traders/raw-material-purchase-return', label: 'Raw Material Purchase Return', icon: RotateCcw, group: 'Sri Laxmi Traders', section: 'Raw Material Purchase' },
+  { to: '/admin/sri-laxmi-traders/raw-material-reports', label: 'Raw Material Reports', icon: FileBarChart, group: 'Sri Laxmi Traders', section: 'Raw Material Purchase' },
   { to: '/admin/sri-laxmi-traders/stock-barcode', label: 'Stock & Barcode', icon: Barcode, group: 'Sri Laxmi Traders' },
   { to: '/admin/sri-laxmi-traders/invoice-settings', label: 'Invoice Settings', icon: ReceiptText, group: 'Sri Laxmi Traders' },
 ] as const
+const BUSINESS_SECTIONS = ['Sales', 'Third-Party Purchase', 'Raw Material Purchase'] as const
 
 export function AdminShell() {
   const { user, logout } = useAuth()
@@ -49,6 +50,7 @@ export function AdminShell() {
   const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 899px)').matches)
   const [navCollapsed, setNavCollapsed] = useState(false)
   const [closedGroups, setClosedGroups] = useState<string[]>([])
+  const [openBusinessSection, setOpenBusinessSection] = useState<string | null>(null)
   const [flyout, setFlyout] = useState<{ group: string; top: number; left: number } | null>(null)
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [signingOut, setSigningOut] = useState(false)
@@ -177,6 +179,7 @@ export function AdminShell() {
             const groupItems = NAV_ITEMS.filter((item) => item.group === group)
             const isExpandable = groupItems.length > 1
             const isClosed = closedGroups.includes(group)
+            const isBusinessGroup = group === 'S P Arul Baalaji Silks' || group === 'Sri Laxmi Traders'
             const GroupIcon = group === 'Masters' ? LibraryBig : group === 'S P Arul Baalaji Silks' || group === 'Sri Laxmi Traders' ? ShoppingCart : FolderKanban
             const hasActivePage = groupItems.some((item) => item.to === location.pathname)
             return (
@@ -216,7 +219,23 @@ export function AdminShell() {
                 </>
               ) : null}
               <nav id={`sidebar-group-${group.toLowerCase()}`} className="sidebar__nav" aria-label={group}>
-                {groupItems.map((item) => {
+                {isBusinessGroup ? <div className="sidebar__business-sections">{BUSINESS_SECTIONS.map((section) => {
+                  const sectionItems = groupItems.filter((item) => 'section' in item && item.section === section)
+                  const sectionKey = `${group}:${section}`
+                  const isOpen = openBusinessSection === sectionKey
+                  const sectionHasActivePage = sectionItems.some((item) => item.to === location.pathname)
+                  return <div className={`sidebar__business-section${isOpen ? ' is-open' : ''}${sectionHasActivePage ? ' has-active' : ''}`} key={section}>
+                    <button type="button" className="sidebar__business-section-toggle" aria-expanded={isOpen} onClick={() => setOpenBusinessSection((current) => current === sectionKey ? null : sectionKey)}>
+                      <span>{section}</span><ChevronDown size={15} aria-hidden="true" />
+                    </button>
+                    {isOpen ? <div className="sidebar__business-section-links">{sectionItems.map((item) => {
+                      const Icon = item.icon
+                      return <NavLink key={item.to} to={item.to} aria-label={item.label} title={item.label} className={({ isActive }) => `sidebar__link${isActive ? ' is-active' : ''}`}>
+                        <span className="sidebar__icon"><Icon size={18} strokeWidth={1.8} aria-hidden="true" /></span><span className="sidebar__label">{item.label}</span>
+                      </NavLink>
+                    })}</div> : null}
+                  </div>
+                })}</div> : groupItems.map((item) => {
                   const Icon = item.icon
                   return (
                     <NavLink
