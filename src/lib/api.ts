@@ -347,6 +347,8 @@ export const sareeInventoryApi = {
 export const businessRecordsApi = {
   lookupReturn(company: BusinessCompany, query: string): Promise<ReturnLookupSale[]> { return getData(`/business-records/${company}/return-credit-debit-note/lookup?query=${encodeURIComponent(query)}`) },
   returnSales(company: BusinessCompany, saleRecordIds: string[], reason: string): Promise<BusinessRecord[]> { return getData(`/business-records/${company}/return-credit-debit-note/return`, { method: 'POST', body: { saleRecordIds, reason } }) },
+  lookupPurchaseReturn(company: BusinessCompany, kind: 'raw-material-purchase-return' | 'third-party-purchase-return', invoiceNo: string): Promise<BusinessRecord[]> { return getData(`/business-records/${company}/${kind}/purchase-lookup?invoiceNo=${encodeURIComponent(invoiceNo)}`) },
+  returnPurchases(company: BusinessCompany, kind: 'raw-material-purchase-return' | 'third-party-purchase-return', purchaseRecordIds: string[], reason: string): Promise<BusinessRecord[]> { return getData(`/business-records/${company}/${kind}/purchase-return`, { method: 'POST', body: { purchaseRecordIds, reason } }) },
   checkSaree(company: BusinessCompany, sareeCode: string): Promise<SareeAvailability> { return getData(`/business-records/${company}/sales-entry/check/${encodeURIComponent(sareeCode)}`) },
   nextPosInvoice(company: BusinessCompany): Promise<{ invoiceNo: string }> { return getData(`/business-records/${company}/sales-entry/next-invoice-number`) },
   createPosSale(company: BusinessCompany, input: { date: string; customerName: string; creditDays: string; lines: PosSaleLine[] }): Promise<BusinessRecord[]> { return getData(`/business-records/${company}/sales-entry/pos`, { method: 'POST', body: input }) },
