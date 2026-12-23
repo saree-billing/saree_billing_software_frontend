@@ -56,6 +56,7 @@ export interface MasterPageConfig {
   fields: MasterFieldDef[]
   columns: MasterGridColumnDef[]
   hasAdvances: boolean
+  ledger?: 'customer' | 'supplier' | 'third-party'
   /** Columns the screenshot's grid shows even before any rows exist. */
   gridNote?: string
 }

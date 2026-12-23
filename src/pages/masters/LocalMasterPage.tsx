@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { TableViewFooter } from '../../components/TableViewFooter'
 import { Alert, ErrorState, LoadingState } from '../../components/ui/States'
-import { ApiError, mastersApi } from '../../lib/api'
+import { ApiError, businessRecordsApi, mastersApi, type BusinessCompany, type BusinessRecord } from '../../lib/api'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { Modal } from '../../components/ui/Modal'
 import {
@@ -42,7 +42,19 @@ export function LocalMasterPage({ config }: LocalMasterPageProps) {
     const controller = new AbortController()
     setLoading(true)
     setError(null)
-    mastersApi.list(kind, controller.signal).then(setRows).catch((err: unknown) => {
+    mastersApi.list(kind, controller.signal).then(async (masterRows) => {
+      if (!config.ledger) { setRows(masterRows); return }
+      const companies: BusinessCompany[] = ['sp-arul-baalaji-silks', 'sri-laxmi-traders']
+      const recordKind = config.ledger === 'customer' ? 'sales-entry' : config.ledger === 'supplier' ? 'raw-material-purchase' : 'third-party-purchase'
+      const result = await Promise.all(companies.map((company) => businessRecordsApi.list(company, recordKind, {}, controller.signal).catch(() => [] as BusinessRecord[])))
+      if (controller.signal.aborted) return
+      const records = result.flat()
+      setRows(masterRows.map((row) => {
+        const opening = Number(row.values.openingBalance || 0); const advances = (row.advances ?? []).reduce((sum, item) => sum + Number(item.amount || 0), 0)
+        const activity = records.filter((record) => { const v = record.values; return v.returned !== 'true' && (config.ledger === 'customer' ? v.customerName : config.ledger === 'supplier' ? v.supplierName : v.partyName) === row.values.name }).reduce((sum, record) => { const v = record.values; const base = Number(v.price || v.rate || 0) * Number(v.qty || 0) * (1 - Number(v.discountPercent || 0) / 100); return sum + base * (1 + Number(v.taxPercent || 0) / 100) }, 0)
+        return { ...row, values: { ...row.values, currentBalance: (opening + activity - advances).toFixed(2) } }
+      }))
+    }).catch((err: unknown) => {
       if (!controller.signal.aborted) setError(err instanceof Error ? err.message : 'Unable to load records.')
     }).finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()

@@ -124,6 +124,7 @@ export const CUSTOMER_CONFIG: MasterPageConfig = {
   noun: 'customer',
   fields: CUSTOMER_FIELDS,
   hasAdvances: true,
+  ledger: 'customer',
   columns: [
     { key: 'name', header: 'Customer Name', value: (row) => row.values.name ?? '' },
     { key: 'state', header: 'State', value: (row) => row.values.state ?? '' },
@@ -133,6 +134,7 @@ export const CUSTOMER_CONFIG: MasterPageConfig = {
       align: 'right',
       value: (row) => row.values.openingBalance || '0.00',
     },
+    { key: 'currentBalance', header: 'Current Balance', align: 'right', value: (row) => row.values.currentBalance || '0.00' },
   ],
 }
 
@@ -141,6 +143,7 @@ export const SUPPLIER_CONFIG: MasterPageConfig = {
   noun: 'supplier',
   fields: SUPPLIER_FIELDS,
   hasAdvances: true,
+  ledger: 'supplier',
   columns: [
     { key: 'name', header: 'Supplier Name', value: (row) => row.values.name ?? '' },
     { key: 'mobile', header: 'Mobile No', value: (row) => row.values.mobile ?? '' },
@@ -151,6 +154,7 @@ export const SUPPLIER_CONFIG: MasterPageConfig = {
       align: 'right',
       value: (row) => row.values.openingBalance || '0.00',
     },
+    { key: 'currentBalance', header: 'Current Balance', align: 'right', value: (row) => row.values.currentBalance || '0.00' },
   ],
 }
 
@@ -187,6 +191,7 @@ export const THIRD_PARTY_CONFIG: MasterPageConfig = {
   noun: 'third party',
   fields: THIRD_PARTY_FIELDS,
   hasAdvances: true,
+  ledger: 'third-party',
   columns: [
     { key: 'name', header: 'Name', value: (row) => row.values.name ?? '' },
     { key: 'mobile', header: 'Mobile No', value: (row) => row.values.mobile ?? '' },
@@ -197,6 +202,7 @@ export const THIRD_PARTY_CONFIG: MasterPageConfig = {
       align: 'right',
       value: (row) => row.values.openingBalance || '0.00',
     },
+    { key: 'currentBalance', header: 'Current Balance', align: 'right', value: (row) => row.values.currentBalance || '0.00' },
   ],
 }
 
