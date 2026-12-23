@@ -235,7 +235,7 @@ export function AdminShell() {
                       </NavLink>
                     })}</div> : null}
                   </div>
-                })}</div> : groupItems.map((item) => {
+                })}<div className="sidebar__business-other">{groupItems.filter((item) => !('section' in item)).map((item) => { const Icon = item.icon; return <NavLink key={item.to} to={item.to} aria-label={item.label} title={item.label} className={({ isActive }) => `sidebar__link${isActive ? ' is-active' : ''}`}><span className="sidebar__icon"><Icon size={18} strokeWidth={1.8} aria-hidden="true" /></span><span className="sidebar__label">{item.label}</span></NavLink> })}</div></div> : groupItems.map((item) => {
                   const Icon = item.icon
                   return (
                     <NavLink
