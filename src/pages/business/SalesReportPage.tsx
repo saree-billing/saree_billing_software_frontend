@@ -21,7 +21,7 @@ function makeRows(records: BusinessRecord[], customer: string, withGst: boolean)
     const values = record.values; const customerName = values.customerName ?? ''; if (customer && customerName !== customer) continue
     const invoiceNo = values.invoiceNo || '-'; const key = `${invoiceNo}-${record.date}-${customerName}`; const taxable = amount(values.price) * amount(values.qty) * (1 - amount(values.discountPercent) / 100); const gst = withGst ? taxable * amount(values.taxPercent) / 100 : 0
     const group = groups.get(key) ?? { invoiceNo, date: record.date, customerName, sareeCodes: [], qty: 0, returnedQty: 0, total: 0, sgst: 0, cgst: 0, igst: 0, netTotal: 0 }
-    group.sareeCodes.push(values.sareeCode || values.siCode || '-'); group.qty += amount(values.qty); if (values.returned === 'true') group.returnedQty += amount(values.qty); group.total += taxable; group.sgst += gst / 2; group.cgst += gst / 2; group.netTotal += taxable + gst; groups.set(key, group)
+    group.sareeCodes.push(values.sareeCode || values.siCode || '-'); group.qty += amount(values.qty); if (values.returned === 'true') group.returnedQty += amount(values.qty); group.total += taxable; group.sgst += withGst ? amount(values.sgstAmount) || (values.taxType === 'INTER' ? 0 : gst / 2) : 0; group.cgst += withGst ? amount(values.cgstAmount) || (values.taxType === 'INTER' ? 0 : gst / 2) : 0; group.igst += withGst ? amount(values.igstAmount) || (values.taxType === 'INTER' ? gst : 0) : 0; group.netTotal += taxable + gst; groups.set(key, group)
   }
   return [...groups.values()].sort((a, b) => b.date.localeCompare(a.date) || b.invoiceNo.localeCompare(a.invoiceNo))
 }
