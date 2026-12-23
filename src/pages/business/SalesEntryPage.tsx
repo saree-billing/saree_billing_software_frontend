@@ -4,7 +4,7 @@ import { RecordsHeader } from '../../components/RecordsHeader'
 import { Button } from '../../components/ui/Button'
 import { Toast } from '../../components/ui/States'
 import { Modal } from '../../components/ui/Modal'
-import { businessRecordsApi, companyInvoiceProfilesApi, mastersApi, type BusinessCompany, type BusinessRecord, type SareeAvailability } from '../../lib/api'
+import { businessRecordsApi, companyInvoiceProfilesApi, mastersApi, sareeInventoryApi, type BusinessCompany, type BusinessRecord, type SareeAvailability } from '../../lib/api'
 import { INDIAN_STATES_AND_TERRITORIES, INDIAN_STATE_CODES } from '../../lib/indian-states'
 import { formatCurrency } from '../../lib/format'
 import { companySalesInvoiceHtml } from '../../print/company-sales-invoice'
@@ -24,8 +24,10 @@ export function SalesEntryPage({ company }: { company: BusinessCompany }) {
   const [customers, setCustomers] = useState<string[]>([]); const [customerDetails, setCustomerDetails] = useState<Record<string, Record<string, string>>>({}); const [codesInput, setCodesInput] = useState(''); const [availability, setAvailability] = useState<SareeAvailability[]>([]); const [checking, setChecking] = useState(false); const [lines, setLines] = useState<SaleLine[]>([]); const [saving, setSaving] = useState(false); const [notice, setNotice] = useState<{ tone: 'success' | 'error'; text: string } | null>(null)
   const [lastSaved, setLastSaved] = useState<{ invoiceNo: string; lines: BusinessRecord[] } | null>(null)
   const [preview, setPreview] = useState<{ invoiceNo: string; html: string } | null>(null); const [previewScale, setPreviewScale] = useState(.5); const previewFrame = useRef<HTMLIFrameElement>(null); const previewStage = useRef<HTMLDivElement>(null)
+  const sareeCache = useRef(new Map<string, SareeAvailability>())
   const [customerModalOpen, setCustomerModalOpen] = useState(false); const [newCustomer, setNewCustomer] = useState<NewCustomer>(emptyCustomer); const [customerSaving, setCustomerSaving] = useState(false); const [customerError, setCustomerError] = useState<string | null>(null)
   useEffect(() => { mastersApi.list('customer').then((rows) => { setCustomers(rows.map((row) => row.values.name).filter(Boolean)); setCustomerDetails(Object.fromEntries(rows.map((row) => [row.values.name, row.values]))) }).catch(() => { setCustomers([]); setCustomerDetails({}) }) }, [])
+  useEffect(() => { sareeInventoryApi.list({ status: 'all' }).then((items) => { sareeCache.current = new Map(items.map((item) => [item.sareeCode, { sareeCode: item.sareeCode, available: item.status === 'AVAILABLE', reason: item.status === 'SOLD' ? 'This saree is already billed.' : undefined, description: item.description, qty: item.qty, weaverName: item.weaverName }])) }).catch(() => { sareeCache.current = new Map() }) }, [])
   const loadNextInvoice = () => businessRecordsApi.nextPosInvoice(company).then(({ invoiceNo: next }) => setInvoiceNo(next)).catch(() => setInvoiceNo(''))
   useEffect(() => { void loadNextInvoice() }, [company])
   const updateLine = (id: string, patch: Partial<SaleLine>) => setLines((current) => current.map((line) => line.id === id ? { ...line, ...patch } : line))
@@ -37,7 +39,9 @@ export function SalesEntryPage({ company }: { company: BusinessCompany }) {
       if (!/^\d{4}$/.test(code)) return { sareeCode: code, available: false, reason: 'Use a four-digit Saree Code, for example 0001.' }
       if (seen.has(code)) return { sareeCode: code, available: false, reason: 'This Saree Code is entered more than once.' }
       seen.add(code)
-      try { return await businessRecordsApi.checkSaree(company, code) } catch (error) { return { sareeCode: code, available: false, reason: error instanceof Error ? error.message : 'Unable to check this Saree Code.' } }
+       const cached = sareeCache.current.get(code)
+       if (cached) return cached
+       try { return await businessRecordsApi.checkSaree(company, code) } catch (error) { return { sareeCode: code, available: false, reason: error instanceof Error ? error.message : 'Unable to check this Saree Code.' } }
     }))
     setAvailability(results); setChecking(false)
     const availableCount = results.filter((item) => item.available).length
