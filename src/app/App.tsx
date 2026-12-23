@@ -16,6 +16,7 @@ import { SalesEntryPage } from '../pages/business/SalesEntryPage'
 import { RawMaterialPurchasePage } from '../pages/business/RawMaterialPurchasePage'
 import { RawMaterialReportPage } from '../pages/business/RawMaterialReportPage'
 import { SalesReportPage } from '../pages/business/SalesReportPage'
+import { SalesReturnReportPage } from '../pages/business/SalesReturnReportPage'
 import { ReturnCreditDebitNotePage } from '../pages/business/ReturnCreditDebitNotePage'
 import { InvoiceSettingsPage } from '../pages/business/InvoiceSettingsPage'
 import { CustomerAddressPrintPage } from '../pages/business/CustomerAddressPrintPage'
@@ -26,7 +27,7 @@ import { PublicOnly, RequireAuth } from './RequireAuth'
 function BusinessModuleRoute({ company }: { company: 'sp-arul-baalaji-silks' | 'sri-laxmi-traders' }) {
   const { module = '' } = useParams()
   const normalizedModule = module.replace('reports', 'report')
-  return normalizedModule === 'sales-entry' ? <SalesEntryPage company={company} /> : normalizedModule === 'raw-material-purchase' ? <RawMaterialPurchasePage company={company} /> : normalizedModule === 'raw-material-purchase-return' || normalizedModule === 'third-party-purchase-return' ? <PurchaseReturnPage company={company} kind={normalizedModule} /> : normalizedModule === 'raw-material-report' ? <RawMaterialReportPage company={company} /> : normalizedModule === 'sales-report' ? <SalesReportPage company={company} /> : normalizedModule === 'return-credit-debit-note' ? <ReturnCreditDebitNotePage company={company} /> : normalizedModule === 'invoice-settings' ? <InvoiceSettingsPage company={company} /> : normalizedModule === 'customer-address-print' ? <CustomerAddressPrintPage company={company} /> : <BusinessModulePage company={company} module={normalizedModule as never} />
+  return normalizedModule === 'sales-entry' ? <SalesEntryPage company={company} /> : normalizedModule === 'raw-material-purchase' ? <RawMaterialPurchasePage company={company} /> : normalizedModule === 'raw-material-purchase-return' || normalizedModule === 'third-party-purchase-return' ? <PurchaseReturnPage company={company} kind={normalizedModule} /> : normalizedModule === 'raw-material-report' ? <RawMaterialReportPage company={company} /> : normalizedModule === 'sales-return-report' ? <SalesReturnReportPage company={company} /> : normalizedModule === 'sales-report' ? <SalesReportPage company={company} /> : normalizedModule === 'return-credit-debit-note' ? <ReturnCreditDebitNotePage company={company} /> : normalizedModule === 'invoice-settings' ? <InvoiceSettingsPage company={company} /> : normalizedModule === 'customer-address-print' ? <CustomerAddressPrintPage company={company} /> : <BusinessModulePage company={company} module={normalizedModule as never} />
 }
 
 export default function App() {
