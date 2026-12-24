@@ -1,11 +1,11 @@
 import { useLayoutEffect, useMemo, useState } from 'react'
 import { MinusCircle, PlusCircle } from 'lucide-react'
-import { RecordsHeader } from '../../components/RecordsHeader'
 import { Button } from '../../components/ui/Button'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { Toast } from '../../components/ui/States'
 import { businessRecordsApi, mastersApi, type BusinessCompany } from '../../lib/api'
 import type { MasterRow } from '../masters/master-types'
+import { MasterCardHeader } from '../masters/MasterPageChrome'
 import { formatCurrency } from '../../lib/format'
 import './business-modules.css'
 
@@ -48,11 +48,13 @@ export function RawMaterialPurchasePage({ company }: { company: BusinessCompany 
     catch (error) { setNotice({ tone: 'error', text: error instanceof Error ? error.message : 'Unable to save the raw material purchase.' }) } finally { setSaving(false) }
   }
   return <div className="master-page records-page purchase-page">
-    <RecordsHeader title="Raw Material Purchase" description={`Purchase entry workspace for ${companyName(company)}.`} action="Clear entry" actionVariant="secondary" onAdd={requestClear} />
     {notice ? <Toast tone={notice.tone} onDismiss={() => setNotice(null)}>{notice.text}</Toast> : null}
-    <form className="purchase-card" onSubmit={(event) => { event.preventDefault(); requestSave() }}>
-      <div className="purchase-card__head"><h2>Raw Material Purchase</h2><span>{companyName(company)}</span></div>
-      <div className="purchase-header-grid">
+    <section className="master-grid-section purchase-shell">
+      <MasterCardHeader title="Raw Material Purchase" badge={companyName(company)}>
+        <Button type="button" variant="secondary" onClick={requestClear} disabled={saving}>Clear entry</Button>
+      </MasterCardHeader>
+      <form className="purchase-card" onSubmit={(event) => { event.preventDefault(); requestSave() }}>
+        <div className="purchase-header-grid">
         <label className="field"><span className="field__label">Supplier Name <span className="field__required">*</span></span><select className="input" value={supplierId} onChange={(event) => setSupplierId(event.target.value)}><option value="">Select Supplier Name</option>{suppliers.map((row) => <option key={row.id} value={row.id}>{row.values.name}</option>)}</select></label>
         <label className="field"><span className="field__label">Date <span className="field__required">*</span></span><input className="input" type="date" value={date} onChange={(event) => setDate(event.target.value)} /></label>
         <label className="field"><span className="field__label">Supplier Bill No <span className="field__required">*</span></span><input className="input" value={supplierBillNo} onChange={(event) => setSupplierBillNo(event.target.value)} /></label>
@@ -63,7 +65,8 @@ export function RawMaterialPurchasePage({ company }: { company: BusinessCompany 
       </div>
       <datalist id="raw-material-brands">{materialOptions.brands.map((brand) => <option key={brand} value={brand} />)}</datalist><datalist id="raw-material-items">{materialOptions.items.map((item) => <option key={item} value={item} />)}</datalist><div className="purchase-table-wrap"><table className="purchase-table"><thead><tr><th>#</th><th>Brand Name</th><th>Item Name</th><th>Price</th><th>Discount</th><th>Qty</th><th>Total</th><th>Total GST</th><th>Net Total</th><th>Action</th></tr></thead><tbody>{lines.map((row, index) => { const value = amounts[index] ?? { total: 0, gst: 0, net: 0 }; return <tr key={row.id}><td>{index + 1}</td><td><input className="input" list="raw-material-brands" value={row.brandName} placeholder="Please select" onChange={(event) => updateLine(row.id, { brandName: event.target.value })} /></td><td><input className="input" list="raw-material-items" value={row.itemName} placeholder="Please select" onChange={(event) => updateLine(row.id, { itemName: event.target.value })} /></td><td><input className="input" type="number" min="0" step="0.01" value={row.price} onChange={(event) => updateLine(row.id, { price: event.target.value })} /></td><td><input className="input" type="number" min="0" max="100" step="0.01" value={row.discountPercent} onChange={(event) => updateLine(row.id, { discountPercent: event.target.value })} /></td><td><input className="input" type="number" min="1" value={row.qty} onChange={(event) => updateLine(row.id, { qty: event.target.value })} /></td><td>{formatCurrency(String(value.total))}</td><td><input className="input" type="number" min="0" max="100" step="0.01" aria-label="GST percentage" placeholder="GST %" value={row.taxPercent} onChange={(event) => updateLine(row.id, { taxPercent: event.target.value })} /><small className="purchase-gst-amount">{formatCurrency(String(value.gst))}</small></td><td className="purchase-table__net">{formatCurrency(String(value.net))}</td><td><span className="purchase-row-actions"><button type="button" aria-label="Add item row" className="purchase-action purchase-action--add" disabled={saving} onClick={() => setLines((current) => [...current, line()])}><PlusCircle size={20} /></button><button type="button" aria-label="Remove item row" className="purchase-action purchase-action--remove" disabled={saving || lines.length <= 1} onClick={() => requestRemoveLine(row)}><MinusCircle size={20} /></button></span></td></tr> })}</tbody><tfoot><tr><td colSpan={6}>Total</td><td>{formatCurrency(String(summary.total))}</td><td>{formatCurrency(String(summary.gst))}</td><td>{formatCurrency(String(summary.net))}</td><td /></tr></tfoot></table></div>
       <div className="purchase-actions"><Button type="submit" loading={saving}>Save</Button><Button type="button" variant="secondary" onClick={requestClear} disabled={saving}>Clear</Button><Button type="button" variant="danger-quiet" onClick={requestClose} disabled={saving}>Close</Button></div>
-    </form>
+      </form>
+    </section>
     {confirm ? <ConfirmDialog title={confirm === 'save' ? 'Save raw material purchase?' : confirm === 'clear' ? 'Clear purchase entry?' : confirm === 'close' ? 'Close without saving?' : 'Remove item row?'} tone={confirm === 'save' ? 'primary' : 'danger'} confirmLabel={confirm === 'save' ? 'Save purchase' : confirm === 'clear' ? 'Clear entry' : confirm === 'close' ? 'Close without saving' : 'Remove row'} description={confirm === 'save' ? <div className="stack"><p>Save purchase bill <strong>{billNo.trim()}</strong> from <strong>{supplier?.values.name ?? 'supplier'}</strong> with <strong>{lines.length} item{lines.length === 1 ? '' : 's'}</strong>?</p><p>Net total: <strong>{formatCurrency(String(summary.net))}</strong>. This purchase will be saved for {companyName(company)}.</p></div> : confirm === 'clear' ? <p>Supplier, bill details and all item rows will be reset. Unsaved purchase data will be lost.</p> : confirm === 'close' ? <p>This purchase has unsaved changes. Closing now will discard them.</p> : <p><strong>{confirm.label}</strong> will be removed from this purchase.</p>} onClose={() => { if (!saving) setConfirm(null) }} onConfirm={() => { const action = confirm; setConfirm(null); if (action === 'save') void save(); else if (action === 'clear') clear(); else if (action === 'close') window.history.back(); else removeLine(action.id) }} /> : null}
   </div>
 }

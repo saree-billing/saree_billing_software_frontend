@@ -4,6 +4,7 @@ import './styles/tokens.css'
 import './styles/base.css'
 import './styles/components.css'
 import './styles/layout.css'
+import './components/records.css'
 import './pages/masters/masters.css'
 import App from './app/App'
 

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { CirclePlus, FolderOpen, Search } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 
@@ -11,6 +12,19 @@ export function MasterListHeader({ title, count, noun, search, onSearch, onAdd }
     <div><div className="master-list-title-row"><h2 className="master-grid-title">{title}</h2><span className="master-count">{count}</span></div>
     </div>
     <label className="master-search"><Search size={18} aria-hidden="true" /><span className="visually-hidden">Search {title}</span><input type="search" value={search} onChange={(event) => onSearch(event.target.value)} placeholder="Search records" /></label><Button className="master-add-button" onClick={onAdd}><CirclePlus size={18} aria-hidden="true" /> Add {noun}</Button>
+  </div>
+}
+
+export function MasterCardHeader({ title, badge, description, children }: { title: string; badge?: ReactNode; description?: string; children?: ReactNode }) {
+  return <div className="master-list-header">
+    <div>
+      <div className="master-list-title-row">
+        <h2 className="master-grid-title">{title}</h2>
+        {badge !== undefined && badge !== null && badge !== '' ? <span className="master-count">{badge}</span> : null}
+      </div>
+      {description ? <p className="master-list-description">{description}</p> : null}
+    </div>
+    {children ? <div className="master-page-header__actions business-header-actions">{children}</div> : null}
   </div>
 }
 
