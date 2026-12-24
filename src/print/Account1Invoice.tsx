@@ -6,6 +6,7 @@ import {
   formatQty,
   formatRate,
 } from '../lib/invoice-math'
+import { formatAddressLines, formatAddressText } from '../lib/address'
 import type { Bill } from '../lib/types'
 import './account1-invoice.css'
 
@@ -58,12 +59,7 @@ export function Account1Invoice({ bill }: Account1InvoiceProps) {
   }, [sizeFiller])
 
   const { seller, receiver } = bill
-  const addressLines = seller.address
-    ? seller.address
-        .split(/\r?\n/)
-        .map((line) => line.trim())
-        .filter((line) => line !== '')
-    : []
+  const addressLines = formatAddressLines(seller.address)
   const words = bill.amountInWords?.trim() || amountInWords(bill.totalAfterTax)
   const logo = seller.logoUrl?.trim() || FALLBACK_LOGO
 
@@ -77,8 +73,8 @@ export function Account1Invoice({ bill }: Account1InvoiceProps) {
               <img className="om-mark" src="/assets/om-mark.png" alt="" aria-hidden="true" />
               <h1 className="brand-name">{seller.businessName}</h1>
               <p className="brand-address">
-                {addressLines.map((line) => (
-                  <span key={line}>{line}</span>
+                {addressLines.map((line, index) => (
+                  <span key={`${index}-${line}`}>{line}</span>
                 ))}
               </p>
             </div>
@@ -99,7 +95,7 @@ export function Account1Invoice({ bill }: Account1InvoiceProps) {
             <div className="party-left">
               <p className="party-label">Receiver Name and Address :</p>
               <p className="party-name">{receiver.name}</p>
-              <p className="party-address">{receiver.address}</p>
+              <p className="party-address">{formatAddressText(receiver.address)}</p>
               <p className="party-mobile">Mobile : {receiver.mobile}</p>
               <p className="party-tax">
                 GST No : {receiver.gstin}

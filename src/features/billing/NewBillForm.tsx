@@ -6,6 +6,7 @@ import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { Alert } from '../../components/ui/States'
 import { TextField } from '../../components/ui/TextField'
 import { CountryMobileInput } from '../../components/ui/CountryMobileInput'
+import { formatAddressText } from '../../lib/address'
 import { ApiError, billsApi } from '../../lib/api'
 import { formatCurrency, normalizeAmountInput } from '../../lib/format'
 import { computePreviewTotals } from '../../lib/invoice-math'
@@ -704,7 +705,7 @@ export function NewBillForm({ profile, profileLoading, profileError, onIssued, o
               <div className="billing-profile__row">
                 <span className="billing-profile__label">Address</span>
                 <span className="billing-profile__value" style={{ whiteSpace: 'pre-line' }}>
-                  {profile.address}
+                  {formatAddressText(profile.address)}
                 </span>
               </div>
               <div className="billing-profile__row">
