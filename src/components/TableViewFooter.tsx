@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react'
 import { ChevronLeftIcon, ChevronRightIcon } from './icons'
 
 export const TABLE_PAGE_SIZES = [10, 20, 50, 100] as const
@@ -17,6 +18,17 @@ export function TableViewFooter({
   onPageSizeChange: (size: number) => void
   itemLabel?: string
 }) {
+  const footerRef = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    const footer = footerRef.current
+    const section = footer?.closest('.master-grid-section, .sales-report-card')
+    const scroller = section?.querySelector<HTMLElement>(
+      ':scope > .table-wrap, :scope > .sarees-table-wrap, :scope > .sales-report-table-wrap',
+    )
+    if (scroller) scroller.scrollTop = 0
+  }, [page, pageSize, total])
+
   if (total === 0) return null
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize))
@@ -25,7 +37,7 @@ export function TableViewFooter({
   const end = Math.min(currentPage * pageSize, total)
 
   return (
-    <div className="table-view-footer">
+    <div className="table-view-footer" ref={footerRef}>
       <label className="table-view-footer__size">
         <span>Rows per page</span>
         <select
