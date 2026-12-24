@@ -274,7 +274,6 @@ export function WeaversSareesPage() {
                   #
                 </th>
                 <th scope="col">Saree Code</th>
-                <th scope="col" className="sarees-col--ref-code">Ref.Code</th>
                 <th scope="col" className="sarees-col--description">Saree Description</th>
                 <th scope="col" className="sarees-col--qty">
                   Qty
@@ -295,16 +294,6 @@ export function WeaversSareesPage() {
                       className="input input--readonly"
                       aria-label={`Saree Code row ${index + 1}`}
                       value={line.siCode}
-                      readOnly
-                      tabIndex={-1}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      type="text"
-                      className="input input--readonly"
-                      aria-label={`Ref.Code row ${index + 1}`}
-                      value={line.refCode}
                       readOnly
                       tabIndex={-1}
                     />
