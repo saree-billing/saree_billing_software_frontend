@@ -283,8 +283,32 @@ select.input {
 .country-mobile-input__code { width: 70px; flex: 0 0 70px; border-radius: var(--radius-sm) 0 0 var(--radius-sm); text-align: center; }
 .country-mobile-input > .input:last-child { min-width: 0; border-left: 0; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
 
-.table-view-footer { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); padding-top: var(--space-16); }.table-view-footer__size { display: inline-flex; align-items: center; gap: var(--space-8); color: var(--color-ink-meta); font-size: var(--font-size-caption); font-weight: var(--weight-medium); }.table-view-footer__size select { min-height: 34px; padding: 4px 26px 4px 9px; border: 1px solid var(--color-hairline); border-radius: var(--radius-sm); background: var(--color-canvas); color: var(--color-ink-body); }
-@media (max-width: 600px) { .table-view-footer { align-items: flex-start; flex-direction: column; }.table-view-footer .pagination { width: 100%; } }
+.table-view-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px 24px;
+  min-height: 64px;
+  padding: 12px 20px;
+  border-top: 1px solid #e7edf4;
+  background: #f8fafc;
+  color: #62748a;
+  font-size: 13px;
+}
+.table-view-footer__size { justify-self: start; display: inline-flex; align-items: center; gap: 8px; color: #51657d; font-weight: 600; white-space: nowrap; }
+.table-view-footer__size select { min-height: 34px; padding: 4px 28px 4px 10px; border: 1px solid #d6e1ed; border-radius: 8px; background: #fff; color: #1c304b; font: inherit; font-weight: 700; cursor: pointer; }
+.table-view-footer__size select:focus-visible { outline: 2px solid #5499dd; outline-offset: 2px; }
+.table-view-footer__summary { justify-self: center; margin: 0; color: #62748a; font-size: 13px; font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; }
+.table-view-footer__summary strong { color: #1c304b; font-weight: 700; }
+.table-view-footer__controls { justify-self: end; display: flex; align-items: center; gap: 8px; }
+.table-view-footer__page { padding: 0 4px; color: #425970; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.table-view-footer__controls .btn { min-height: 36px; padding: 6px 12px; font-size: 13px; white-space: nowrap; }
+@media (max-width: 760px) {
+  .table-view-footer { grid-template-columns: 1fr; gap: 10px; padding: 14px 16px; }
+  .table-view-footer__size { justify-self: start; }
+  .table-view-footer__summary { justify-self: start; text-align: left; white-space: normal; }
+  .table-view-footer__controls { justify-self: stretch; justify-content: space-between; }
+}
 
 .input-wrap__action {
   position: absolute;
