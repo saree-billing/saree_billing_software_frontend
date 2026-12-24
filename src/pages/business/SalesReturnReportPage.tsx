@@ -18,7 +18,6 @@ type ReturnRow = {
   reason: string
 }
 
-const companyName = (company: BusinessCompany) => company === 'sp-arul-baalaji-silks' ? 'S P Arul Baalaji Silks' : 'Sri Laxmi Traders'
 const number = (value: string | undefined) => Number(value ?? 0) || 0
 
 function makeRows(records: BusinessRecord[]): ReturnRow[] {
@@ -58,7 +57,7 @@ export function SalesReturnReportPage({ company }: { company: BusinessCompany })
   const salesReportPath = `/admin/${company}/sales-reports`
 
   return <div className="master-page records-page sales-report-page">
-    <header className="master-page-header business-report-header"><div><div className="master-eyebrow"><span /> {companyName(company)}</div><h1 className="master-title">Sales Return Report</h1><p className="master-description">One row per returned SI Code. Original invoices continue to appear in Sales Reports.</p></div><Link className="btn btn--secondary" to={salesReportPath}>Sales Reports</Link></header>
+    <header className="master-page-header business-report-header"><div><h1 className="master-title">Sales Return Report</h1></div><Link className="btn btn--secondary" to={salesReportPath}>Sales Reports</Link></header>
     {error ? <Alert tone="error" onDismiss={() => setError(null)}>{error}</Alert> : null}
     <section className="sales-report-card">
       <div className="sales-report-filters"><label className="field"><span className="field__label">Month</span><input className="input" type="month" value={month} onChange={(event) => setMonth(event.target.value)} /></label><label className="field"><span className="field__label">From date</span><input className="input" type="date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} /></label><label className="field"><span className="field__label">To date</span><input className="input" type="date" value={toDate} onChange={(event) => setToDate(event.target.value)} /></label><Button type="button" variant="ghost" onClick={() => { setMonth(''); setFromDate(''); setToDate('') }}>Clear</Button></div>

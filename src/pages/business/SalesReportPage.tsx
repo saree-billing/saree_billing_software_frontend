@@ -12,7 +12,6 @@ import './business-modules.css'
 
 type SalesMode = 'with-gst' | 'without-gst'
 type ReportRow = { invoiceNo: string; date: string; customerName: string; sareeCodes: string[]; qty: number; returnedQty: number; total: number; sgst: number; cgst: number; igst: number; netTotal: number }
-const companyName = (company: BusinessCompany) => company === 'sp-arul-baalaji-silks' ? 'S P Arul Baalaji Silks' : 'Sri Laxmi Traders'
 const amount = (value: string | undefined) => Number(value ?? 0) || 0
 
 function makeRows(records: BusinessRecord[], customer: string, withGst: boolean): ReportRow[] {
@@ -35,7 +34,7 @@ export function SalesReportPage({ company }: { company: BusinessCompany }) {
   const withGst = mode === 'with-gst'
   const openInvoice = (row: ReportRow) => { void companyInvoiceProfilesApi.get(company).then((profile) => { setPreviewScale(.5); setPreview({ invoiceNo: row.invoiceNo, html: companySalesInvoiceHtml(company, { invoiceNo: row.invoiceNo, date: row.date, customerName: row.customerName, customer: customerDetails[row.customerName], profile, lines: records.filter((record) => record.values.invoiceNo === row.invoiceNo && record.date === row.date && record.values.customerName === row.customerName) }, false, false) }) }).catch((error: unknown) => setError(error instanceof Error ? error.message : 'Unable to open the invoice preview.')) }
   return <div className="master-page records-page sales-report-page">
-    <header className="master-page-header business-report-header"><div><div className="master-eyebrow"><span /> {companyName(company)}</div><h1 className="master-title">Customer Wise Sales Reports</h1><p className="master-description">Invoice-wise customer sales, Saree Codes, GST and net totals.</p></div><div className="master-page-header__actions"><Link className="btn btn--secondary" to={`/admin/${company}/payment-entry`}>Payment Entry</Link><Link className="btn btn--secondary" to={`/admin/${company}/sales-return-report`}>Sales Return Report</Link></div></header>
+    <header className="master-page-header business-report-header"><div><h1 className="master-title">Customer Wise Sales Reports</h1></div><div className="master-page-header__actions"><Link className="btn btn--secondary" to={`/admin/${company}/payment-entry`}>Payment Entry</Link><Link className="btn btn--secondary" to={`/admin/${company}/sales-return-report`}>Sales Return Report</Link></div></header>
     {error ? <Alert tone="error" onDismiss={() => setError(null)}>{error}</Alert> : null}
     <section className="sales-report-card">
       <div className="sales-report-tabs" role="tablist" aria-label="Sales report type"><button type="button" role="tab" aria-selected={withGst} className={withGst ? 'is-active' : ''} onClick={() => setMode('with-gst')}>Customer Wise Sales With GST</button><button type="button" role="tab" aria-selected={!withGst} className={!withGst ? 'is-active' : ''} onClick={() => setMode('without-gst')}>Customer Wise Sales Without GST</button></div>
