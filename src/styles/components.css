@@ -304,31 +304,32 @@ select.input {
 .country-mobile-input > .input:last-child { min-width: 0; border-left: 0; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
 
 .table-view-footer {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 12px 16px;
-  padding: 13px 18px 14px;
+  gap: 10px 14px;
+  padding: 9px 16px;
   border-top: 1px solid #e7edf4;
   background: #f8fafc;
   color: #5d7087;
-  font-size: 12.5px;
+  font-size: 12px;
 }
-.table-view-footer__summary { grid-column: 1; grid-row: 1; justify-self: start; margin: 0; color: #5d7087; font-size: 12.5px; font-variant-numeric: tabular-nums; text-align: left; white-space: nowrap; }
+.table-view-footer__summary { order: 1; flex: 0 0 auto; margin: 0 auto 0 0; color: #5d7087; font-size: 12px; line-height: 1.25; font-variant-numeric: tabular-nums; text-align: left; white-space: nowrap; }
 .table-view-footer__summary strong { color: #1c304b; font-weight: 700; }
-.table-view-footer__size { grid-column: 2; grid-row: 1; justify-self: end; display: inline-flex; align-items: center; gap: 8px; color: #51657d; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
-.table-view-footer__size select { min-height: 32px; padding: 3px 25px 3px 10px; border: 1px solid #d6e1ed; border-radius: 8px; background: #fff; color: #1c304b; font: inherit; font-weight: 700; cursor: pointer; }
+.table-view-footer__size { order: 2; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; color: #51657d; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.table-view-footer__size select { min-height: 30px; padding: 2px 22px 2px 8px; border: 1px solid #d6e1ed; border-radius: 7px; background: #fff; color: #1c304b; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 .table-view-footer__size select:focus-visible { outline: 2px solid #5499dd; outline-offset: 2px; }
-.table-view-footer__controls { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
-.table-view-footer__controls .btn { min-height: 36px; padding: 6px 13px; font-size: 13px; white-space: nowrap; }
-.table-view-footer__controls .btn:first-child { justify-self: start; }
-.table-view-footer__controls .btn:last-child { justify-self: end; }
-.table-view-footer__page { justify-self: center; padding: 6px 12px; border: 1px solid #dbe5ef; border-radius: 999px; background: #fff; color: #425970; font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; white-space: nowrap; }
-@media (max-width: 520px) {
-  .table-view-footer { grid-template-columns: 1fr; gap: 10px; padding: 13px 14px; }
-  .table-view-footer__summary { grid-column: 1; grid-row: 1; white-space: normal; }
-  .table-view-footer__size { grid-column: 1; grid-row: 2; justify-self: start; }
-  .table-view-footer__controls { grid-row: 3; }
+.table-view-footer__controls { order: 3; flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.table-view-footer__controls .btn { min-height: 32px; padding: 5px 10px; font-size: 12px; white-space: nowrap; }
+.table-view-footer__page { padding: 5px 10px; border: 1px solid #dbe5ef; border-radius: 999px; background: #fff; color: #425970; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; white-space: nowrap; }
+@media (max-width: 700px) {
+  .table-view-footer { gap: 8px; padding: 8px 12px; overflow-x: auto; scrollbar-width: thin; }
+  .table-view-footer__summary { font-size: 11px; }
+  .table-view-footer__size > span { display: none; }
+  .table-view-footer__size select { min-height: 28px; padding: 2px 18px 2px 6px; font-size: 11px; }
+  .table-view-footer__controls { gap: 4px; }
+  .table-view-footer__controls .btn { min-height: 28px; padding: 4px 7px; font-size: 11px; }
+  .table-view-footer__page { padding: 4px 7px; font-size: 11px; }
 }
 
 /* Fit paginated list pages to the viewport so only the table rows scroll. */
