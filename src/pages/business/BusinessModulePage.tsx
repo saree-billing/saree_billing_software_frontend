@@ -21,7 +21,6 @@ const CONFIG: Record<Module, Config> = {
   'sales-entry': { title: 'Sales Entry With GST', noun: 'sales entry', kind: 'sales-entry', fields: [['customerName', 'Customer Name', 'text'], ['invoiceNo', 'Invoice No', 'text'], ['creditDays', 'Credit Days', 'number'], ['sareeCode', 'Saree Code', 'text'], ['price', 'Price', 'number'], ['discountPercent', 'Discount %', 'number'], ['qty', 'Qty', 'number'], ['taxPercent', 'GST %', 'number']] },
   'payment-entry': { title: 'Payment Entry', noun: 'payment', kind: 'payment-entry', fields: [] },
   'return-credit-debit-note': { title: 'Sales Entry Return', noun: 'return', kind: 'return-credit-debit-note', fields: [['invoiceNo', 'Original Bill No', 'text'], ['customerName', 'Customer Name', 'text'], ['siCode', 'SI Code', 'text'], ['qty', 'Returned Qty', 'number'], ['amount', 'Refund / Credit Amount', 'number'], ['reason', 'Reason', 'text']] },
-  'stock-barcode': { title: 'Stock & Barcode', noun: 'stock record', kind: 'stock-barcode', fields: [['siCode', 'SI Code', 'text'], ['itemName', 'Item Name', 'text'], ['qty', 'Stock Qty', 'number'], ['barcode', 'Barcode', 'text']] },
   'raw-material-report': { title: 'Raw Material Reports', noun: 'raw material report', fields: [] },
   'third-party-report': { title: 'Third-Party Reports', noun: 'third-party report', fields: [] },
   'sales-report': { title: 'Customer Wise Sales With GST', noun: 'sales report', fields: [] },
