@@ -45,7 +45,7 @@ export function LocalMasterPage({ config }: LocalMasterPageProps) {
     const buildRows = (masterRows: MasterRow[], records: BusinessRecord[]): MasterRow[] =>
       masterRows.map((row) => {
         const opening = Number(row.values.openingBalance || 0); const advances = (row.advances ?? []).reduce((sum, item) => sum + Number(item.amount || 0), 0)
-        const activity = records.filter((record) => { const v = record.values; return v.returned !== 'true' && (config.ledger === 'customer' ? v.customerName : config.ledger === 'supplier' ? v.supplierName : v.partyName) === row.values.name }).reduce((sum, record) => { const v = record.values; const base = Number(v.price || v.rate || 0) * Number(v.qty || 0) * (1 - Number(v.discountPercent || 0) / 100); return sum + base * (1 + Number(v.taxPercent || 0) / 100) }, 0)
+        const activity = records.filter((record) => { const v = record.values; return v.returned !== 'true' && (config.ledger === 'customer' ? v.customerName : config.ledger === 'supplier' ? v.supplierName : v.partyName) === row.values.name }).reduce((sum, record) => { const v = record.values; const base = Number(v.price || v.rate || 0) * Number(v.qty || 0) * (1 - Number(v.discountPercent || 0) / 100); const hasSavedSplit = v.cgstAmount !== undefined || v.sgstAmount !== undefined || v.igstAmount !== undefined; const tax = hasSavedSplit ? Number(v.cgstAmount || 0) + Number(v.sgstAmount || 0) + Number(v.igstAmount || 0) : base * Number(v.taxPercent || 0) / 100; return sum + base + tax }, 0)
         return { ...row, values: { ...row.values, currentBalance: (opening + activity - advances).toFixed(2) } }
       })
 
