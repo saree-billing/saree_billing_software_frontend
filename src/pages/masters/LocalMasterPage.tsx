@@ -12,7 +12,7 @@ import { INDIAN_STATE_CODES } from '../../lib/indian-states'
 import type { AdvanceRow, MasterPageConfig, MasterRow } from './master-types'
 import { MasterForm } from './MasterForm'
 import { MasterGrid } from './MasterGrid'
-import { MasterEmpty, MasterListHeader, MasterPageHeader } from './MasterPageChrome'
+import { MasterEmpty, MasterListHeader } from './MasterPageChrome'
 import './masters.css'
 
 export interface LocalMasterPageProps {
@@ -177,8 +177,6 @@ export function LocalMasterPage({ config }: LocalMasterPageProps) {
 
   return (
     <div className="master-page">
-      <MasterPageHeader title={config.title} noun={config.noun} onAdd={openAdd} />
-
       {notice ? (
         <Alert tone="success" onDismiss={() => setNotice(null)}>
           {notice.text}
@@ -217,7 +215,7 @@ export function LocalMasterPage({ config }: LocalMasterPageProps) {
       </Modal> : null}
 
       <section className="master-grid-section" aria-label={`${config.title} list`}>
-        <MasterListHeader title={`${config.title} list`} count={rows.length} search={search} onSearch={setSearch} />
+        <MasterListHeader title={config.title} count={rows.length} noun={config.noun} search={search} onSearch={setSearch} onAdd={openAdd} />
         {loading ? <LoadingState label="Loading records…" /> : error && !formOpen ? <ErrorState message={error} onRetry={() => setReloadKey((key) => key + 1)} /> : visibleRows.length === 0 ? (
           <MasterEmpty noun={config.noun} searching={!!search.trim()} onAdd={openAdd} />
         ) : (

@@ -13,7 +13,7 @@ import {
 import type { AdvanceRow, MasterRow } from './master-types'
 import { MasterForm } from './MasterForm'
 import { MasterGrid } from './MasterGrid'
-import { MasterEmpty, MasterListHeader, MasterPageHeader } from './MasterPageChrome'
+import { MasterEmpty, MasterListHeader } from './MasterPageChrome'
 import { INDIAN_STATE_CODES } from '../../lib/indian-states'
 import './masters.css'
 
@@ -204,8 +204,6 @@ export function WeaverMasterPage() {
 
   return (
     <div className="master-page">
-      <MasterPageHeader title={WEAVER_CONFIG.title} noun="weaver" onAdd={openAdd} />
-
       {notice ? (
         <Alert tone={notice.tone} onDismiss={() => setNotice(null)}>
           {notice.text}
@@ -245,7 +243,7 @@ export function WeaverMasterPage() {
       </Modal> : null}
 
       <section className="master-grid-section" aria-label="Weaver Master list">
-        <MasterListHeader title="Weaver Master list" count={rows.length} search={search} onSearch={setSearch} />
+        <MasterListHeader title="Weaver Master" count={rows.length} noun="weaver" search={search} onSearch={setSearch} onAdd={openAdd} />
 
         {loading ? (
           <LoadingState label="Loading weavers…" />
