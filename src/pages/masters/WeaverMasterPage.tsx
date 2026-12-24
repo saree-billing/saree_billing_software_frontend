@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { TableViewFooter } from '../../components/TableViewFooter'
-import { Alert, ErrorState, LoadingState } from '../../components/ui/States'
+import { ErrorState, LoadingState, Toast } from '../../components/ui/States'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { Modal } from '../../components/ui/Modal'
 import { ApiError, weaversApi } from '../../lib/api'
@@ -47,6 +47,8 @@ export function WeaverMasterPage() {
     null,
   )
   const [deleteTarget, setDeleteTarget] = useState<MasterRow | null>(null)
+  const [confirmAction, setConfirmAction] = useState<'save' | 'clear' | 'close' | { type: 'remove-advance'; id: string; label: string } | null>(null)
+  const formSnapshot = useRef<string | null>(null)
 
   useLayoutEffect(() => {
     const controller = new AbortController()
@@ -84,10 +86,58 @@ export function WeaverMasterPage() {
   const reload = () => setReloadKey((key) => key + 1)
 
   const resetForm = () => {
-    setValues(createEmptyValues(WEAVER_CONFIG.fields))
+    const nextValues = createEmptyValues(WEAVER_CONFIG.fields)
+    const nextAdvances = [emptyAdvance()]
+    setValues(nextValues)
     setEditingId(null)
-    setAdvances([emptyAdvance()])
+    setAdvances(nextAdvances)
     setErrors({})
+    formSnapshot.current = JSON.stringify({ values: nextValues, advances: nextAdvances })
+  }
+
+  const closeForm = () => {
+    resetForm()
+    setFormOpen(false)
+  }
+
+  const isFormDirty = () =>
+    formSnapshot.current !== null &&
+    JSON.stringify({ values, advances }) !== formSnapshot.current
+
+  const requestClear = () => {
+    if (saving) return
+    if (isFormDirty()) setConfirmAction('clear')
+    else resetForm()
+  }
+
+  const requestClose = () => {
+    if (saving) return
+    if (isFormDirty()) setConfirmAction('close')
+    else closeForm()
+  }
+
+  const advanceHasData = (advance: AdvanceRow) =>
+    Boolean(
+      advance.date ||
+        advance.description.trim() ||
+        (advance.amount !== '' && advance.amount !== '0' && advance.amount !== '0.00'),
+    )
+  const removeAdvance = (id: string) =>
+    setAdvances((current) =>
+      current.length <= 1 ? current : current.filter((advance) => advance.id !== id),
+    )
+  const requestRemoveAdvance = (id: string) => {
+    if (saving || advances.length <= 1) return
+    const target = advances.find((advance) => advance.id === id)
+    if (target && advanceHasData(target)) {
+      setConfirmAction({
+        type: 'remove-advance',
+        id,
+        label: target.description.trim() || target.date || 'This advance entry',
+      })
+    } else {
+      removeAdvance(id)
+    }
   }
 
   const setValue = (key: string, value: string) => {
@@ -120,8 +170,13 @@ export function WeaverMasterPage() {
     return Object.keys(nextErrors).length === 0
   }
 
-  const handleSubmit = async () => {
+  const handleSubmit = () => {
     if (saving || !validate()) return
+    setConfirmAction('save')
+  }
+
+  const saveRecord = async () => {
+    if (saving) return
     const name = values.name.trim()
     setSaving(true)
     setNotice(null)
@@ -166,9 +221,12 @@ export function WeaverMasterPage() {
   }
 
   const handleEdit = (row: MasterRow) => {
-    setValues({ ...createEmptyValues(WEAVER_CONFIG.fields), ...row.values })
+    const nextValues = { ...createEmptyValues(WEAVER_CONFIG.fields), ...row.values }
+    const nextAdvances = row.advances?.length ? row.advances : [emptyAdvance()]
+    setValues(nextValues)
     setEditingId(row.id)
-    setAdvances(row.advances?.length ? row.advances : [emptyAdvance()])
+    setAdvances(nextAdvances)
+    formSnapshot.current = JSON.stringify({ values: nextValues, advances: nextAdvances })
     setErrors({})
     setNotice(null)
     setFormOpen(true)
@@ -211,13 +269,12 @@ export function WeaverMasterPage() {
   return (
     <div className="master-page">
       {notice ? (
-        <Alert tone={notice.tone} onDismiss={() => setNotice(null)}>
+        <Toast tone={notice.tone} onDismiss={() => setNotice(null)}>
           {notice.text}
-        </Alert>
+        </Toast>
       ) : null}
 
-      {formOpen ? <Modal title={editingId ? 'Update weaver' : 'Add weaver'} className="master-modal" size="lg" closeDisabled={saving} onClose={() => { if (!saving) { resetForm(); setFormOpen(false) } }}>
-      {notice?.tone === 'error' ? <Alert tone="error">{notice.text}</Alert> : null}
+      {formOpen ? <Modal title={editingId ? 'Update weaver' : 'Add weaver'} className="master-modal" size="lg" closeDisabled={saving} onClose={requestClose}>
       <MasterForm
         fields={WEAVER_CONFIG.fields}
         values={values}
@@ -226,11 +283,7 @@ export function WeaverMasterPage() {
         hasAdvances={WEAVER_CONFIG.hasAdvances}
         advances={advances}
         onAdvanceAdd={() => setAdvances((current) => [...current, emptyAdvance()])}
-        onAdvanceRemove={(id) =>
-          setAdvances((current) =>
-            current.length <= 1 ? current : current.filter((advance) => advance.id !== id),
-          )
-        }
+        onAdvanceRemove={requestRemoveAdvance}
         onAdvanceChange={(id, key, value) =>
           setAdvances((current) =>
             current.map((advance) => (advance.id === id ? { ...advance, [key]: value } : advance)),
@@ -239,11 +292,8 @@ export function WeaverMasterPage() {
         editing={editingId !== null}
         saving={saving}
         onSubmit={handleSubmit}
-        onClear={resetForm}
-        onClose={() => {
-          resetForm()
-          setFormOpen(false)
-        }}
+        onClear={requestClear}
+        onClose={requestClose}
         saveLabel={editingId ? 'Update' : 'Save'}
       />
       </Modal> : null}
@@ -274,6 +324,65 @@ export function WeaverMasterPage() {
           </>
         )}
       </section>
+
+      {confirmAction ? (
+        <ConfirmDialog
+          title={
+            typeof confirmAction === 'object'
+              ? 'Remove advance entry?'
+              : confirmAction === 'save'
+                ? editingId
+                  ? 'Update weaver?'
+                  : 'Save new weaver?'
+                : confirmAction === 'clear'
+                  ? 'Clear weaver form?'
+                  : 'Close without saving?'
+          }
+          tone={confirmAction === 'save' ? 'primary' : 'danger'}
+          confirmLabel={
+            typeof confirmAction === 'object'
+              ? 'Remove entry'
+              : confirmAction === 'save'
+                ? editingId
+                  ? 'Update weaver'
+                  : 'Save weaver'
+                : confirmAction === 'clear'
+                  ? 'Clear form'
+                  : 'Close form'
+          }
+          description={
+            typeof confirmAction === 'object' ? (
+              <p>
+                <strong>{confirmAction.label}</strong> will be removed from this weaver&apos;s
+                advance entries.
+              </p>
+            ) : confirmAction === 'save' ? (
+              <div className="stack">
+                <p>
+                  <strong>{values.name || 'This weaver'}</strong> will be{' '}
+                  {editingId ? 'updated' : 'added'} with the entered contact, salary and advance
+                  details.
+                </p>
+              </div>
+            ) : confirmAction === 'clear' ? (
+              <p>All entered weaver fields and advance rows will be reset. Unsaved changes will be lost.</p>
+            ) : (
+              <p>Unsaved changes to this weaver entry will be discarded.</p>
+            )
+          }
+          onClose={() => {
+            if (!saving) setConfirmAction(null)
+          }}
+          onConfirm={() => {
+            const action = confirmAction
+            setConfirmAction(null)
+            if (action === 'save') void saveRecord()
+            else if (action === 'clear') resetForm()
+            else if (action === 'close') closeForm()
+            else removeAdvance(action.id)
+          }}
+        />
+      ) : null}
 
       {deleteTarget ? (
         <ConfirmDialog

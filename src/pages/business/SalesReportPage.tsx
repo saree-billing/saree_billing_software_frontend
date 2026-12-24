@@ -4,7 +4,7 @@ import { Printer } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
 import { TableViewFooter } from '../../components/TableViewFooter'
-import { Alert, EmptyState, LoadingState } from '../../components/ui/States'
+import { EmptyState, LoadingState, Toast } from '../../components/ui/States'
 import { businessRecordsApi, companyInvoiceProfilesApi, mastersApi, type BusinessCompany, type BusinessRecord } from '../../lib/api'
 import { formatCurrency } from '../../lib/format'
 import { companySalesInvoiceHtml } from '../../print/company-sales-invoice'
@@ -49,7 +49,7 @@ export function SalesReportPage({ company }: { company: BusinessCompany }) {
   const openInvoice = (row: ReportRow) => { void companyInvoiceProfilesApi.get(company).then((profile) => { setPreviewScale(.5); setPreview({ invoiceNo: row.invoiceNo, html: companySalesInvoiceHtml(company, { invoiceNo: row.invoiceNo, date: row.date, customerName: row.customerName, customer: customerDetails[row.customerName], profile, lines: records.filter((record) => record.values.invoiceNo === row.invoiceNo && record.date === row.date && record.values.customerName === row.customerName) }, false, false) }) }).catch((error: unknown) => setError(error instanceof Error ? error.message : 'Unable to open the invoice preview.')) }
   return <div className="master-page records-page sales-report-page">
     <header className="master-page-header business-report-header"><div><h1 className="master-title">Customer Wise Sales Reports</h1></div><div className="master-page-header__actions"><Link className="btn btn--secondary" to={`/admin/${company}/payment-entry`}>Payment Entry</Link><Link className="btn btn--secondary" to={`/admin/${company}/sales-return-report`}>Sales Return Report</Link></div></header>
-    {error ? <Alert tone="error" onDismiss={() => setError(null)}>{error}</Alert> : null}
+    {error ? <Toast tone="error" onDismiss={() => setError(null)}>{error}</Toast> : null}
     <section className="sales-report-card">
       <div className="sales-report-tabs" role="tablist" aria-label="Sales report type"><button type="button" role="tab" aria-selected={withGst} className={withGst ? 'is-active' : ''} onClick={() => setMode('with-gst')}>Customer Wise Sales With GST</button><button type="button" role="tab" aria-selected={!withGst} className={!withGst ? 'is-active' : ''} onClick={() => setMode('without-gst')}>Customer Wise Sales Without GST</button></div>
       <div className="sales-report-title-row"><h2>{withGst ? 'Customer Wise Sales With GST' : 'Customer Wise Sales Without GST'}</h2></div>

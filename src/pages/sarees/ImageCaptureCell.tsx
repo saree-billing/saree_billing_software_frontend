@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, DragEvent } from 'react'
 import { Button } from '../../components/ui/Button'
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { Modal } from '../../components/ui/Modal'
 import { CameraIcon } from './sarees-icons'
 import type { ImageValue } from './sarees-types'
@@ -26,6 +27,7 @@ export function ImageCaptureCell({ id, label, value, onChange }: ImageCaptureCel
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
   const [cameraOpen, setCameraOpen] = useState(false)
+  const [confirmClear, setConfirmClear] = useState(false)
 
   const commitFile = (file: File | null | undefined) => {
     if (!file || !file.type.startsWith('image/')) return
@@ -67,7 +69,7 @@ export function ImageCaptureCell({ id, label, value, onChange }: ImageCaptureCel
           <span className="sarees-capture__name" title={value.name}>
             {value.name}
           </span>
-          <button type="button" className="sarees-capture__clear" onClick={clear}>
+          <button type="button" className="sarees-capture__clear" onClick={() => setConfirmClear(true)}>
             Clear
           </button>
         </div>
@@ -118,6 +120,25 @@ export function ImageCaptureCell({ id, label, value, onChange }: ImageCaptureCel
             if (value) URL.revokeObjectURL(value.url)
             onChange(captured)
             setCameraOpen(false)
+          }}
+        />
+      ) : null}
+
+      {confirmClear ? (
+        <ConfirmDialog
+          title="Clear captured image?"
+          tone="danger"
+          confirmLabel="Clear image"
+          description={
+            <p>
+              <strong>{value?.name ?? 'The captured image'}</strong> will be removed from this
+              saree row. You can capture or select it again before saving the entry.
+            </p>
+          }
+          onClose={() => setConfirmClear(false)}
+          onConfirm={() => {
+            setConfirmClear(false)
+            clear()
           }}
         />
       ) : null}

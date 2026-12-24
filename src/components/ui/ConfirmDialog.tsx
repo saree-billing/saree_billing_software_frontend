@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { AlertCircleIcon } from '../icons'
+import { AlertCircleIcon, AlertTriangleIcon, CheckCircleIcon } from '../icons'
 import { Button } from './Button'
 import { Modal } from './Modal'
 
@@ -45,14 +45,19 @@ export function ConfirmDialog({
         </>
       }
     >
-      <div className="stack">
-        <div className="section-text">{description}</div>
-        {error ? (
-          <p className="field__error" role="alert">
-            <AlertCircleIcon size={14} />
-            {error}
-          </p>
-        ) : null}
+      <div className="confirm-dialog">
+        <span className={`confirm-dialog__icon confirm-dialog__icon--${tone}`} aria-hidden="true">
+          {tone === 'danger' ? <AlertTriangleIcon size={22} /> : <CheckCircleIcon size={22} />}
+        </span>
+        <div className="stack confirm-dialog__body">
+          <div className="section-text">{description}</div>
+          {error ? (
+            <p className="field__error" role="alert">
+              <AlertCircleIcon size={14} />
+              {error}
+            </p>
+          ) : null}
+        </div>
       </div>
     </Modal>
   )

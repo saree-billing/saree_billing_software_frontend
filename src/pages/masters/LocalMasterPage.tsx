@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { TableViewFooter } from '../../components/TableViewFooter'
-import { Alert, ErrorState, LoadingState } from '../../components/ui/States'
+import { Alert, ErrorState, LoadingState, Toast } from '../../components/ui/States'
 import { ApiError, businessRecordsApi, mastersApi, type BusinessCompany, type BusinessRecord } from '../../lib/api'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { Modal } from '../../components/ui/Modal'
@@ -83,14 +83,64 @@ export function LocalMasterPage({ config }: LocalMasterPageProps) {
   const [formOpen, setFormOpen] = useState(false)
   const [advances, setAdvances] = useState<AdvanceRow[]>(() => [emptyAdvance()])
   const [errors, setErrors] = useState<Record<string, string>>({})
-  const [notice, setNotice] = useState<{ tone: 'success' | 'info'; text: string } | null>(null)
+  const [notice, setNotice] = useState<{ tone: 'success' | 'info' | 'error'; text: string } | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<MasterRow | null>(null)
+  const [confirmAction, setConfirmAction] = useState<'save' | 'clear' | 'close' | { type: 'remove-advance'; id: string; label: string } | null>(null)
+  const formSnapshot = useRef<string | null>(null)
 
   const resetForm = () => {
-    setValues(createEmptyValues(config.fields))
+    const nextValues = createEmptyValues(config.fields)
+    const nextAdvances = [emptyAdvance()]
+    setValues(nextValues)
     setEditingId(null)
-    setAdvances([emptyAdvance()])
+    setAdvances(nextAdvances)
     setErrors({})
+    formSnapshot.current = JSON.stringify({ values: nextValues, advances: nextAdvances })
+  }
+
+  const closeForm = () => {
+    resetForm()
+    setFormOpen(false)
+  }
+
+  const isFormDirty = () =>
+    formSnapshot.current !== null &&
+    JSON.stringify({ values, advances }) !== formSnapshot.current
+
+  const requestClear = () => {
+    if (saving) return
+    if (isFormDirty()) setConfirmAction('clear')
+    else resetForm()
+  }
+
+  const requestClose = () => {
+    if (saving) return
+    if (isFormDirty()) setConfirmAction('close')
+    else closeForm()
+  }
+
+  const advanceHasData = (advance: AdvanceRow) =>
+    Boolean(
+      advance.date ||
+        advance.description.trim() ||
+        (advance.amount !== '' && advance.amount !== '0' && advance.amount !== '0.00'),
+    )
+  const removeAdvance = (id: string) =>
+    setAdvances((current) =>
+      current.length <= 1 ? current : current.filter((advance) => advance.id !== id),
+    )
+  const requestRemoveAdvance = (id: string) => {
+    if (saving || advances.length <= 1) return
+    const target = advances.find((advance) => advance.id === id)
+    if (target && advanceHasData(target)) {
+      setConfirmAction({
+        type: 'remove-advance',
+        id,
+        label: target.description.trim() || target.date || 'This advance entry',
+      })
+    } else {
+      removeAdvance(id)
+    }
   }
 
   const setValue = (key: string, value: string) => {
@@ -126,8 +176,13 @@ export function LocalMasterPage({ config }: LocalMasterPageProps) {
     return Object.keys(nextErrors).length === 0
   }
 
-  const handleSubmit = async () => {
+  const handleSubmit = () => {
     if (saving || !validate()) return
+    setConfirmAction('save')
+  }
+
+  const saveRecord = async () => {
+    if (saving) return
     const trimmed = { ...values }
     if ('openingBalance' in trimmed) trimmed.openingBalance = (trimmed.openingBalance ?? '0.00').trim() || '0.00'
 
@@ -163,9 +218,12 @@ export function LocalMasterPage({ config }: LocalMasterPageProps) {
   }
 
   const handleEdit = (row: MasterRow) => {
-    setValues({ ...createEmptyValues(config.fields), ...row.values })
+    const nextValues = { ...createEmptyValues(config.fields), ...row.values }
+    const nextAdvances = row.advances?.length ? row.advances : [emptyAdvance()]
+    setValues(nextValues)
     setEditingId(row.id)
-    setAdvances(row.advances?.length ? row.advances : [emptyAdvance()])
+    setAdvances(nextAdvances)
+    formSnapshot.current = JSON.stringify({ values: nextValues, advances: nextAdvances })
     setErrors({})
     setNotice(null)
     setFormOpen(true)
@@ -181,7 +239,7 @@ export function LocalMasterPage({ config }: LocalMasterPageProps) {
     if (editingId === deleteTarget.id) resetForm()
     setNotice({ tone: 'success', text: `${config.title} entry removed.` })
     setDeleteTarget(null)
-    } catch (err) { setError(err instanceof Error ? err.message : 'Unable to remove record.'); setDeleteTarget(null) }
+    } catch (err) { setNotice({ tone: 'error', text: err instanceof Error ? err.message : 'Unable to remove record.' }); setDeleteTarget(null) }
     finally { setSaving(false) }
   }
 
@@ -195,12 +253,12 @@ export function LocalMasterPage({ config }: LocalMasterPageProps) {
   return (
     <div className="master-page">
       {notice ? (
-        <Alert tone="success" onDismiss={() => setNotice(null)}>
+        <Toast tone={notice.tone} onDismiss={() => setNotice(null)}>
           {notice.text}
-        </Alert>
+        </Toast>
       ) : null}
 
-      {formOpen ? <Modal title={`${editingId ? 'Update' : 'Add'} ${config.noun}`} className="master-modal" size="lg" closeDisabled={saving} onClose={() => { resetForm(); setFormOpen(false) }}>
+      {formOpen ? <Modal title={`${editingId ? 'Update' : 'Add'} ${config.noun}`} className="master-modal" size="lg" closeDisabled={saving} onClose={requestClose}>
       {error ? <Alert tone="error">{error}</Alert> : null}
       <MasterForm
         fields={config.fields}
@@ -210,11 +268,7 @@ export function LocalMasterPage({ config }: LocalMasterPageProps) {
         hasAdvances={config.hasAdvances}
         advances={advances}
         onAdvanceAdd={() => setAdvances((current) => [...current, emptyAdvance()])}
-        onAdvanceRemove={(id) =>
-          setAdvances((current) =>
-            current.length <= 1 ? current : current.filter((advance) => advance.id !== id),
-          )
-        }
+        onAdvanceRemove={requestRemoveAdvance}
         onAdvanceChange={(id, key, value) =>
           setAdvances((current) =>
             current.map((advance) => (advance.id === id ? { ...advance, [key]: value } : advance)),
@@ -223,11 +277,8 @@ export function LocalMasterPage({ config }: LocalMasterPageProps) {
         editing={editingId !== null}
         saving={saving}
         onSubmit={handleSubmit}
-        onClear={resetForm}
-        onClose={() => {
-          resetForm()
-          setFormOpen(false)
-        }}
+        onClear={requestClear}
+        onClose={requestClose}
       />
       </Modal> : null}
 
@@ -251,6 +302,70 @@ export function LocalMasterPage({ config }: LocalMasterPageProps) {
           </>
         )}
       </section>
+
+      {confirmAction ? (
+        <ConfirmDialog
+          title={
+            typeof confirmAction === 'object'
+              ? 'Remove advance entry?'
+              : confirmAction === 'save'
+                ? editingId
+                  ? `Update ${config.noun}?`
+                  : `Save new ${config.noun}?`
+                : confirmAction === 'clear'
+                  ? `Clear ${config.noun} form?`
+                  : 'Close without saving?'
+          }
+          tone={confirmAction === 'save' ? 'primary' : 'danger'}
+          confirmLabel={
+            typeof confirmAction === 'object'
+              ? 'Remove entry'
+              : confirmAction === 'save'
+                ? editingId
+                  ? 'Update entry'
+                  : 'Save entry'
+                : confirmAction === 'clear'
+                  ? 'Clear form'
+                  : 'Close form'
+          }
+          description={
+            typeof confirmAction === 'object' ? (
+              <p>
+                <strong>{confirmAction.label}</strong> will be removed from this party&apos;s
+                advance entries.
+              </p>
+            ) : confirmAction === 'save' ? (
+              <div className="stack">
+                <p>
+                  <strong>{values.name || `${config.noun} entry`}</strong> will be{' '}
+                  {editingId ? 'updated' : 'added'} in {config.title}.
+                </p>
+                {config.ledger ? (
+                  <p>
+                    The saved opening balance and advance rows will be used when calculating this
+                    party&apos;s balance.
+                  </p>
+                ) : null}
+              </div>
+            ) : confirmAction === 'clear' ? (
+              <p>All entered fields and advance rows will be reset. Unsaved changes will be lost.</p>
+            ) : (
+              <p>Unsaved changes to this {config.noun} entry will be discarded.</p>
+            )
+          }
+          onClose={() => {
+            if (!saving) setConfirmAction(null)
+          }}
+          onConfirm={() => {
+            const action = confirmAction
+            setConfirmAction(null)
+            if (action === 'save') void saveRecord()
+            else if (action === 'clear') resetForm()
+            else if (action === 'close') closeForm()
+            else removeAdvance(action.id)
+          }}
+        />
+      ) : null}
 
       {deleteTarget ? (
         <ConfirmDialog

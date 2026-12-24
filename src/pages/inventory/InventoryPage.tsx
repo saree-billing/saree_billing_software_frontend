@@ -5,7 +5,7 @@ import { RefreshIcon, SearchIcon } from '../../components/icons'
 import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
 import { TableViewFooter } from '../../components/TableViewFooter'
-import { Alert, EmptyState, LoadingState } from '../../components/ui/States'
+import { EmptyState, LoadingState, Toast } from '../../components/ui/States'
 import { ApiError, sareeEntriesApi, sareeInventoryApi, type BusinessCompany, type SareeInventoryRow } from '../../lib/api'
 import { formatCurrency } from '../../lib/format'
 import '../sarees/sarees.css'
@@ -43,7 +43,7 @@ export function InventoryPage() {
     catch (reason) { if (!cached) setError(reason instanceof Error ? reason.message : 'Unable to load saree details.') }
   }
   return <div className="master-page records-page">
-    {error ? <Alert tone="error" onDismiss={() => setError(null)}>{error}</Alert> : null}
+    {error ? <Toast tone="error" onDismiss={() => setError(null)}>{error}</Toast> : null}
     <section className="master-grid-section records-list" aria-label="Shared saree inventory">
       <div className="master-list-header"><div><div className="master-list-title-row"><h2 className="master-grid-title">All sarees</h2><span className="master-count">{rows.length}</span></div></div><Button className="master-add-button" onClick={() => navigate('/admin/weavers-sarees')}>Add saree entry</Button></div>
       <div className="business-report-filters inventory-filters">

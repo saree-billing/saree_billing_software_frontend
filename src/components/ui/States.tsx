@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { AlertCircleIcon, AlertTriangleIcon, BoxIcon, CheckCircleIcon, CloseIcon, InfoIcon } from '../icons'
 import { Button } from './Button'
@@ -115,17 +115,20 @@ export function Toast({
   tone,
   children,
   onDismiss,
-  duration = 4200,
+  duration,
 }: {
   tone: AlertTone
   children: ReactNode
   onDismiss: () => void
   duration?: number
 }) {
+  const dismissRef = useRef(onDismiss)
+  dismissRef.current = onDismiss
+  const timeout = duration ?? (tone === 'error' ? 7000 : 5000)
   useEffect(() => {
-    const timer = window.setTimeout(onDismiss, duration)
+    const timer = window.setTimeout(() => dismissRef.current(), timeout)
     return () => window.clearTimeout(timer)
-  }, [duration, onDismiss])
+  }, [timeout])
   const Icon = tone === 'success' ? CheckCircleIcon : tone === 'error' ? AlertCircleIcon : InfoIcon
   return <div className={`toast toast--${tone}`} role={tone === 'error' ? 'alert' : 'status'}><span className="toast__icon" aria-hidden="true"><Icon size={19} /></span><span className="toast__message">{children}</span><button type="button" className="toast__dismiss" aria-label="Dismiss message" onClick={onDismiss}><CloseIcon size={16} /></button></div>
 }

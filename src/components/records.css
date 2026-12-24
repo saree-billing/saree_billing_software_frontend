@@ -28,8 +28,10 @@
 .records-saree-modal .sarees-table thead th { border: 0; border-bottom: 1px solid #e7edf4; background: #f8fafc; color: #718197; font-size: 11px; text-transform: uppercase; }
 .records-saree-modal .sarees-form-actions { justify-content: flex-end; gap: 10px; }
 .records-saree-modal .sarees-btn--save { background: var(--color-primary); border-color: var(--color-primary); }
-.records-saree-modal .sarees-btn--clear, .records-saree-modal .sarees-btn--close { background: #fff; border-color: #dce5ef; color: #405873; }
-.records-saree-modal .sarees-btn--clear:hover, .records-saree-modal .sarees-btn--close:hover { background: #f4f8fc; color: #203750; }
+.records-saree-modal .sarees-btn--clear, .records-saree-modal .sarees-btn--close { background: #fff; border-color: #b9e2eb; color: #0b6f83; }
+.records-saree-modal .sarees-btn--clear:hover:not(:disabled) { background: #159cb8; border-color: #159cb8; color: #fff; box-shadow: 0 5px 12px rgba(15, 127, 151, 0.24); }
+.records-saree-modal .sarees-btn--close { border-color: #f1c3c8; color: #b42333; }
+.records-saree-modal .sarees-btn--close:hover:not(:disabled) { background: #d64550; border-color: #d64550; color: #fff; box-shadow: 0 5px 12px rgba(182, 35, 51, 0.22); }
 @media (max-width: 600px) {
   .records-list__toolbar { width: 100%; }
   .records-list__toolbar .search-field { max-width: none; flex: 1 1 180px; }

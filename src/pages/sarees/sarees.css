@@ -197,9 +197,13 @@
   width: 32px;
   height: 32px;
   padding: 0;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: 50%;
   color: var(--color-on-primary);
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(20, 40, 65, 0.14);
+  transition: background-color var(--transition-fast), box-shadow var(--transition-fast),
+    transform var(--transition-fast);
 }
 
 .sarees-row-btn--add {
@@ -208,6 +212,8 @@
 
 .sarees-row-btn--add:hover:not(:disabled) {
   background: var(--sarees-add-deep);
+  transform: translateY(-1px) scale(1.06);
+  box-shadow: 0 5px 12px rgba(36, 129, 58, 0.32);
 }
 
 .sarees-row-btn--remove {
@@ -216,10 +222,19 @@
 
 .sarees-row-btn--remove:hover:not(:disabled) {
   background: var(--sarees-remove-deep);
+  transform: translateY(-1px) scale(1.06);
+  box-shadow: 0 5px 12px rgba(168, 35, 47, 0.32);
+}
+
+.sarees-row-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .sarees-row-btn:disabled {
+  cursor: not-allowed;
   opacity: 0.45;
+  box-shadow: none;
 }
 
 /* ─── Image capture cell ──────────────────────────────────────────────────── */
@@ -281,13 +296,33 @@
 }
 
 .sarees-capture__clear {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-danger);
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 4px 9px;
+  border: 1px solid #f0c4c8;
+  border-radius: 999px;
+  background: #fff1f2;
+  color: #b42333;
   font-size: var(--font-size-caption);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast),
+    color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+.sarees-capture__clear:hover:not(:disabled) {
+  border-color: #d64550;
+  background: #d64550;
+  color: var(--color-on-primary);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(182, 35, 51, 0.24);
+}
+
+.sarees-capture__clear:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .sarees-camera {
@@ -310,11 +345,13 @@
   background: var(--sarees-save);
   border-color: var(--sarees-save);
   color: var(--color-on-primary);
+  box-shadow: 0 4px 12px rgba(36, 129, 58, 0.22);
 }
 
 .sarees-btn--save:hover:not(:disabled) {
   background: var(--sarees-save-deep);
   border-color: var(--sarees-save-deep);
+  box-shadow: 0 7px 16px rgba(36, 129, 58, 0.3);
 }
 
 .sarees-btn--clear,
@@ -322,23 +359,27 @@
   background: var(--sarees-clear);
   border-color: var(--sarees-clear);
   color: var(--color-on-primary);
+  box-shadow: 0 4px 12px rgba(21, 156, 184, 0.22);
 }
 
 .sarees-btn--clear:hover:not(:disabled),
 .sarees-btn--lookup:hover:not(:disabled) {
   background: var(--sarees-clear-deep);
   border-color: var(--sarees-clear-deep);
+  box-shadow: 0 7px 16px rgba(15, 127, 151, 0.3);
 }
 
 .sarees-btn--close {
   background: var(--sarees-close);
   border-color: var(--sarees-close);
   color: var(--color-on-primary);
+  box-shadow: 0 4px 12px rgba(182, 35, 51, 0.22);
 }
 
 .sarees-btn--close:hover:not(:disabled) {
   background: var(--sarees-close-deep);
   border-color: var(--sarees-close-deep);
+  box-shadow: 0 7px 16px rgba(182, 35, 51, 0.3);
 }
 
 .sarees-btn--capture {
@@ -348,15 +389,16 @@
 }
 
 .sarees-btn--select {
-  background: #5f6368;
-  border-color: #5f6368;
-  color: var(--color-on-primary);
+  background: #f4f9ff;
+  border-color: #b8cbe0;
+  color: var(--color-primary-deep);
 }
 
 .sarees-btn--select:hover:not(:disabled) {
-  background: #44474b;
-  border-color: #44474b;
-  color: var(--color-on-primary);
+  background: var(--color-band-blue);
+  border-color: var(--color-primary);
+  color: var(--color-primary-deep);
+  box-shadow: 0 5px 12px rgba(0, 87, 210, 0.16);
 }
 
 /* ─── Result lookup ───────────────────────────────────────────────────────── */

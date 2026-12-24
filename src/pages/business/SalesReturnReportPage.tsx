@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Button } from '../../components/ui/Button'
-import { Alert, EmptyState, LoadingState } from '../../components/ui/States'
+import { EmptyState, LoadingState, Toast } from '../../components/ui/States'
 import { businessRecordsApi, type BusinessCompany, type BusinessRecord } from '../../lib/api'
 import { formatCurrency } from '../../lib/format'
 import './business-modules.css'
@@ -63,7 +63,7 @@ export function SalesReturnReportPage({ company }: { company: BusinessCompany })
 
   return <div className="master-page records-page sales-report-page">
     <header className="master-page-header business-report-header"><div><h1 className="master-title">Sales Return Report</h1></div><Link className="btn btn--secondary" to={salesReportPath}>Sales Reports</Link></header>
-    {error ? <Alert tone="error" onDismiss={() => setError(null)}>{error}</Alert> : null}
+    {error ? <Toast tone="error" onDismiss={() => setError(null)}>{error}</Toast> : null}
     <section className="sales-report-card">
       <div className="sales-report-filters"><label className="field"><span className="field__label">Month</span><input className="input" type="month" value={month} onChange={(event) => setMonth(event.target.value)} /></label><label className="field"><span className="field__label">From date</span><input className="input" type="date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} /></label><label className="field"><span className="field__label">To date</span><input className="input" type="date" value={toDate} onChange={(event) => setToDate(event.target.value)} /></label><Button type="button" variant="ghost" onClick={() => { setMonth(''); setFromDate(''); setToDate('') }}>Clear</Button></div>
       {loading ? <LoadingState label="Loading sales returns…" /> : rows.length === 0 ? <EmptyState title="No sales returns found" description="Returned SI Codes for this company will appear here." /> : <div className="sales-report-table-wrap"><table className="sales-report-table"><thead><tr><th>S.No</th><th>Date</th><th>Bill No</th><th>Customer Name</th><th>SI Code</th><th>Qty</th><th>Total</th><th>GST</th><th>Net Total</th><th>Return Reason</th><th>Company</th></tr></thead><tbody>{rows.map((row, index) => <tr key={row.id}><td>{index + 1}</td><td>{row.date.split('-').reverse().join('-')}</td><td className="data-table__id">{row.invoiceNo}</td><td>{row.customerName}</td><td className="data-table__id">{row.sareeCode}</td><td>{row.qty}</td><td>{formatCurrency(String(row.total))}</td><td>{formatCurrency(String(row.gst))}</td><td className="sales-report-net">{formatCurrency(String(row.total + row.gst))}</td><td>{row.reason}</td><td>{companyName(company)}</td></tr>)}</tbody><tfoot><tr><td colSpan={5}>Total</td><td>{totals.qty}</td><td>{formatCurrency(String(totals.total))}</td><td>{formatCurrency(String(totals.gst))}</td><td>{formatCurrency(String(totals.net))}</td><td colSpan={2} /></tr></tfoot></table></div>}

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
-import { Alert } from '../../components/ui/States'
+import { Alert, Toast } from '../../components/ui/States'
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { Eye, Filter, Search, Trash2 } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
@@ -39,7 +40,9 @@ export function WeaversSareesPage() {
   const [siCodeStart, setSiCodeStart] = useState<number | null>(null)
   const [errors, setErrors] = useState<{ weaverId?: string; date?: string }>({})
   const [notice, setNotice] = useState<{ tone: 'success' | 'info' | 'error'; text: string } | null>(null)
+  const [confirm, setConfirm] = useState<null | 'save' | 'clear' | 'close' | { type: 'remove-line'; id: string; label: string } | { type: 'remove-entry'; id: string; label: string }>(null)
   const [saving, setSaving] = useState(false)
+  const [removingId, setRemovingId] = useState<string | null>(null)
 
   const [entries, setEntries] = useState<SavedEntry[]>([])
   const [viewEntry, setViewEntry] = useState<Awaited<ReturnType<typeof sareeEntriesApi.get>> | null>(null)
@@ -127,6 +130,23 @@ export function WeaversSareesPage() {
     })
   }
 
+  const lineHasData = (line: SareeLine) =>
+    Boolean(line.description.trim() || line.image || (line.qty !== '1' && line.qty !== ''))
+  const isFormDirty = () =>
+    Boolean(weaverId || lines.length > 1 || lines.some(lineHasData) || date !== todayDdMmYyyy())
+  const requestRemoveLine = (line: SareeLine, index: number) => {
+    if (saving || lines.length <= 1) return
+    if (lineHasData(line)) {
+      setConfirm({
+        type: 'remove-line',
+        id: line.id,
+        label: `Row ${index + 1}${line.description.trim() ? ` · ${line.description.trim()}` : ''}`,
+      })
+    } else {
+      removeLine(line.id)
+    }
+  }
+
   const clearForm = () => {
     for (const line of lines) {
       if (line.image) URL.revokeObjectURL(line.image.url)
@@ -137,6 +157,23 @@ export function WeaversSareesPage() {
     setSiCodeStart(null)
     setErrors({})
     setNotice(null)
+  }
+
+  const closeForm = () => {
+    clearForm()
+    setFormOpen(false)
+  }
+
+  const requestClear = () => {
+    if (saving) return
+    if (isFormDirty()) setConfirm('clear')
+    else clearForm()
+  }
+
+  const requestClose = () => {
+    if (saving) return
+    if (isFormDirty()) setConfirm('close')
+    else closeForm()
   }
 
   const openForm = async () => {
@@ -155,14 +192,22 @@ export function WeaversSareesPage() {
     }
   }
 
-  const handleSave = async () => {
-    if (saving) return
+  const validateForm = () => {
     const nextErrors: { weaverId?: string; date?: string } = {}
     if (!weaverId) nextErrors.weaverId = 'Weaver Name is required.'
     if (!date) nextErrors.date = 'Date is required.'
     else if (!isValidDdMmYyyy(date)) nextErrors.date = 'Enter the date as dd-mm-yyyy.'
     setErrors(nextErrors)
-    if (Object.keys(nextErrors).length > 0) return
+    return Object.keys(nextErrors).length === 0
+  }
+
+  const requestSave = () => {
+    if (saving || !validateForm()) return
+    setConfirm('save')
+  }
+
+  const handleSave = async () => {
+    if (saving || !validateForm()) return
 
     setSaving(true)
     try {
@@ -180,9 +225,24 @@ export function WeaversSareesPage() {
     finally { setSaving(false) }
   }
 
-  const handleClose = () => {
-    clearForm()
-    setFormOpen(false)
+  const requestRemoveEntry = (entry: SavedEntry) => {
+    if (removingId) return
+    setConfirm({ type: 'remove-entry', id: entry.id, label: `${entry.siCodes} · ${entry.weaverName}` })
+  }
+
+  const removeEntry = async (id: string) => {
+    setRemovingId(id)
+    setNotice(null)
+    try {
+      await sareeEntriesApi.remove(id)
+      setEntries((current) => current.filter((entry) => entry.id !== id))
+      setLookupRows((current) => (current ? current.filter((entry) => entry.id !== id) : current))
+      setNotice({ tone: 'success', text: 'Saree entry removed.' })
+    } catch (error) {
+      setNotice({ tone: 'error', text: error instanceof Error ? error.message : 'Unable to remove entry.' })
+    } finally {
+      setRemovingId(null)
+    }
   }
 
   const handleGetAllDate = () => {
@@ -192,14 +252,6 @@ export function WeaversSareesPage() {
     }
     setLookupError(null)
     setLookupRows(lookupDate ? entries.filter((entry) => entry.date === lookupDate) : entries)
-  }
-
-  const removeEntry = async (id: string) => {
-    try {
-    await sareeEntriesApi.remove(id)
-    setEntries((current) => current.filter((entry) => entry.id !== id))
-    setLookupRows((current) => (current ? current.filter((entry) => entry.id !== id) : current))
-    } catch (error) { setNotice({ tone: 'error', text: error instanceof Error ? error.message : 'Unable to remove entry.' }) }
   }
 
   const showEntry = async (id: string) => {
@@ -217,18 +269,17 @@ export function WeaversSareesPage() {
   return (
     <div className="sarees-page master-page records-page">
       {notice ? (
-        <Alert tone={notice.tone} onDismiss={() => setNotice(null)}>
+        <Toast tone={notice.tone} onDismiss={() => setNotice(null)}>
           {notice.text}
-        </Alert>
+        </Toast>
       ) : null}
 
-      {formOpen ? <Modal title="Add saree entry" className="records-saree-modal" size="lg" closeDisabled={saving} onClose={handleClose}>
-      {notice?.tone === 'error' ? <Alert tone="error">{notice.text}</Alert> : null}
+      {formOpen ? <Modal title="Add saree entry" className="records-saree-modal" size="lg" closeDisabled={saving} onClose={requestClose}>
       <form
         className="sarees-card"
         onSubmit={(event) => {
           event.preventDefault()
-          handleSave()
+          requestSave()
         }}
       >
         <div className="sarees-head-row">
@@ -340,7 +391,7 @@ export function WeaversSareesPage() {
                         className="sarees-row-btn sarees-row-btn--remove"
                         aria-label={`Remove row ${index + 1}`}
                         disabled={lines.length <= 1}
-                        onClick={() => removeLine(line.id)}
+                        onClick={() => requestRemoveLine(line, index)}
                       >
                         <MinusIcon size={16} />
                       </button>
@@ -361,10 +412,10 @@ export function WeaversSareesPage() {
           <Button type="submit" className="sarees-btn--save" loading={saving}>
             Save
           </Button>
-          <Button type="button" className="sarees-btn--clear" onClick={clearForm}>
+          <Button type="button" className="sarees-btn--clear" onClick={requestClear}>
             Clear
           </Button>
-          <Button type="button" className="sarees-btn--close" onClick={handleClose}>
+          <Button type="button" className="sarees-btn--close" onClick={requestClose}>
             Close
           </Button>
         </div>
@@ -426,7 +477,7 @@ export function WeaversSareesPage() {
                     <td>{entry.billNo || '—'}</td>
                     <td className="sarees-col--action">
                       <button type="button" className="master-action" aria-label="View entry" title="View entry" onClick={() => showEntry(entry.id)}><Eye size={16} aria-hidden="true" /></button>{' '}
-                      <button type="button" className="master-action master-action--delete" aria-label="Remove entry" title="Remove entry" onClick={() => removeEntry(entry.id)}>
+                      <button type="button" className="master-action master-action--delete" aria-label="Remove entry" title="Remove entry" disabled={removingId === entry.id} onClick={() => requestRemoveEntry(entry)}>
                         <Trash2 size={16} aria-hidden="true" />
                       </button>
                     </td>
@@ -448,6 +499,7 @@ export function WeaversSareesPage() {
         <h3 className="sarees-detail-heading">Sale and return activity</h3>
         {viewEntry.activityLog.length ? <div className="sarees-table-wrap"><table className="sarees-table"><thead><tr><th>Time</th><th>Activity</th><th>Saree Code</th><th>Bill No.</th><th>Customer</th><th>Company</th><th>Price</th><th>Return reason</th></tr></thead><tbody>{viewEntry.activityLog.map((item, index) => <tr key={`${item.event}-${item.time}-${index}`}><td>{new Date(item.time).toLocaleString('en-IN')}</td><td><span className={`sarees-status sarees-status--${item.event.toLowerCase()}`}>{item.event === 'SOLD' ? 'Sold' : 'Returned'}</span></td><td>{item.sareeCode}</td><td>{item.invoiceNo}</td><td>{item.customerName}</td><td>{item.company}</td><td>{item.price ? formatCurrency(item.price) : '—'}</td><td>{item.reason || '—'}</td></tr>)}</tbody></table></div> : <p className="sarees-detail-empty">This saree has not yet been sold or returned.</p>}
       </Modal> : null}
+      {confirm ? <ConfirmDialog title={confirm === 'save' ? 'Save saree entry?' : confirm === 'clear' ? 'Clear saree entry form?' : confirm === 'close' ? 'Close without saving?' : confirm.type === 'remove-entry' ? 'Remove saree entry?' : 'Remove saree line?'} tone={confirm === 'save' ? 'primary' : 'danger'} confirmLabel={confirm === 'save' ? 'Save entry' : confirm === 'clear' ? 'Clear form' : confirm === 'close' ? 'Close without saving' : confirm.type === 'remove-entry' ? 'Remove entry' : 'Remove line'} description={confirm === 'save' ? <div className="stack"><p>Save <strong>{lines.length} saree line{lines.length === 1 ? '' : 's'}</strong> for <strong>{weavers.find((weaver) => weaver.id === weaverId)?.name ?? 'the selected weaver'}</strong> dated <strong>{date}</strong>?</p><p>The entry will be saved with its generated Saree Codes and become available for billing.</p></div> : confirm === 'clear' ? <p>Weaver, date, all saree lines and captured images will be reset. Unsaved entry data will be lost.</p> : confirm === 'close' ? <p>This saree entry has unsaved changes and captured images. Closing now will discard them.</p> : confirm.type === 'remove-entry' ? <p><strong>{confirm.label}</strong> will be permanently removed. This cannot be undone.</p> : <p><strong>{confirm.label}</strong> will be removed and remaining rows will be renumbered with fresh SI Codes.</p>} onClose={() => { if (!saving) setConfirm(null) }} onConfirm={() => { const action = confirm; setConfirm(null); if (action === 'save') void handleSave(); else if (action === 'clear') clearForm(); else if (action === 'close') closeForm(); else if (action.type === 'remove-line') removeLine(action.id); else void removeEntry(action.id) }} /> : null}
     </div>
   )
 }
