@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Eye } from 'lucide-react'
 import { RefreshIcon, SearchIcon } from '../../components/icons'
-import { RecordsHeader } from '../../components/RecordsHeader'
 import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
 import { TableViewFooter } from '../../components/TableViewFooter'
@@ -29,10 +28,9 @@ export function InventoryPage() {
     catch (reason) { setError(reason instanceof Error ? reason.message : 'Unable to load saree details.') }
   }
   return <div className="master-page records-page">
-    <RecordsHeader title="Saree Inventory" description="Shared stock from Saree Entry. Sales are recorded only in the two company Sales Entry pages." action="Go to Saree Entry" onAdd={() => navigate('/admin/weavers-sarees')} />
     {error ? <Alert tone="error" onDismiss={() => setError(null)}>{error}</Alert> : null}
     <section className="master-grid-section records-list" aria-label="Shared saree inventory">
-      <div className="master-list-header"><div><div className="master-list-title-row"><h2 className="master-grid-title">All sarees</h2><span className="master-count">{rows.length}</span></div><p className="master-list-description">Available and billed sarees in one shared register.</p></div></div>
+      <div className="master-list-header"><div><div className="master-list-title-row"><h2 className="master-grid-title">All sarees</h2><span className="master-count">{rows.length}</span></div></div><Button className="master-add-button" onClick={() => navigate('/admin/weavers-sarees')}>Add saree entry</Button></div>
       <div className="business-report-filters">
         <label className="search-field"><span className="search-field__icon" aria-hidden="true"><SearchIcon size={17} /></span><span className="visually-hidden">Search saree inventory</span><input className="input" type="search" placeholder="Search code, weaver, saree or bill" value={search} onChange={(e) => setSearch(e.target.value)} /></label>
         <label className="field"><span className="field__label">Status</span><select className="input" value={status} onChange={(e) => setStatus(e.target.value as typeof status)}><option value="all">All status</option><option value="available">Available</option><option value="sold">Sold</option></select></label>
