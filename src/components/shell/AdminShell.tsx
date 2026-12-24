@@ -149,10 +149,7 @@ export function AdminShell() {
           <span className="brand__mark" aria-hidden="true">
             SP
           </span>
-          <span className="brand__text">
-            <span className="brand__name">S P ARULBAALAJI SILK</span>
-            <span className="brand__sub">Business management</span>
-          </span>
+          <span className="brand__name">S P ARULBAALAJI SILK</span>
         </Link>
 
         <span className="topbar__spacer" />

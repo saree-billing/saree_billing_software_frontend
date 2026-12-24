@@ -32,6 +32,11 @@
   transition: background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
 
+.topbar .icon-btn {
+  width: 34px;
+  height: 34px;
+}
+
 .topbar__collapse:hover {
   background: var(--color-band-blue);
   box-shadow: 0 4px 12px rgba(2, 40, 121, 0.1);
@@ -66,24 +71,11 @@
   line-height: 1;
 }
 
-.brand__text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
 .brand__name {
   color: var(--color-ink);
   font-size: var(--font-size-body-sm);
   font-weight: var(--weight-medium);
   line-height: 1.2;
-  white-space: nowrap;
-}
-
-.brand__sub {
-  color: var(--color-ink-meta);
-  font-size: var(--font-size-xs);
-  line-height: 1.4;
   white-space: nowrap;
 }
 
@@ -589,10 +581,6 @@
 }
 
 @media (max-width: 480px) {
-  .brand__sub {
-    display: none;
-  }
-
   .brand__mark {
     width: 30px;
     height: 30px;
