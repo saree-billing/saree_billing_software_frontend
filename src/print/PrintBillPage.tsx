@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Button } from '../components/ui/Button'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
@@ -39,7 +39,7 @@ export function PrintBillPage() {
   const [reloadKey, setReloadKey] = useState(0)
   const printedRef = useRef(false)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!id) {
       setState('error')
       setError({ status: 404, message: 'No invoice was selected.' })
@@ -47,7 +47,14 @@ export function PrintBillPage() {
     }
 
     const controller = new AbortController()
-    setState('loading')
+    const cached = billsApi.peekPrintData(id)
+    if (cached) {
+      setBill(cached)
+      setState('ready')
+    } else {
+      setState('loading')
+      setBill(null)
+    }
     setError(null)
 
     billsApi
@@ -60,6 +67,7 @@ export function PrintBillPage() {
       .catch((requestError: unknown) => {
         if (controller.signal.aborted) return
         if (requestError instanceof DOMException && requestError.name === 'AbortError') return
+        if (cached) return
         if (requestError instanceof ApiError) {
           setError({ status: requestError.status, message: requestError.message })
         } else {

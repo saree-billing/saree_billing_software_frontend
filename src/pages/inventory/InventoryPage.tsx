@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Eye } from 'lucide-react'
 import { RefreshIcon, SearchIcon } from '../../components/icons'
@@ -18,14 +18,29 @@ export function InventoryPage() {
   const [from, setFrom] = useState(''); const [to, setTo] = useState(''); const [loading, setLoading] = useState(true); const [error, setError] = useState<string | null>(null); const [reload, setReload] = useState(0)
   const [page, setPage] = useState(1); const [pageSize, setPageSize] = useState(10); const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc')
   const [viewEntry, setViewEntry] = useState<Awaited<ReturnType<typeof sareeEntriesApi.get>> | null>(null)
-  useEffect(() => { const controller = new AbortController(); setLoading(true); setError(null); sareeInventoryApi.list({ search: search.trim(), status, company, customer: customer.trim(), from, to }, controller.signal).then(setRows).catch((e: unknown) => { if (!controller.signal.aborted) setError(e instanceof ApiError ? e.message : 'Inventory could not be loaded.') }).finally(() => { if (!controller.signal.aborted) setLoading(false) }); return () => controller.abort() }, [search, status, company, customer, from, to, reload])
+  useLayoutEffect(() => {
+    const controller = new AbortController()
+    const params = { search: search.trim(), status, company, customer: customer.trim(), from, to }
+    const cached = sareeInventoryApi.peekList(params)
+    if (cached) {
+      setRows(cached)
+      setLoading(false)
+    } else {
+      setLoading(true)
+    }
+    setError(null)
+    sareeInventoryApi.list(params, controller.signal).then(setRows).catch((e: unknown) => { if (!controller.signal.aborted) setError(e instanceof ApiError ? e.message : 'Inventory could not be loaded.') }).finally(() => { if (!controller.signal.aborted) setLoading(false) })
+    return () => controller.abort()
+  }, [search, status, company, customer, from, to, reload])
   const clearFilters = () => { setSearch(''); setStatus('all'); setCompany('all'); setCustomer(''); setFrom(''); setTo('') }
   useEffect(() => { setPage(1) }, [rows, pageSize])
   const sortedRows = useMemo(() => [...rows].sort((a, b) => (Number(a.sareeCode) - Number(b.sareeCode)) * (sortDirection === 'asc' ? 1 : -1)), [rows, sortDirection])
   const pageRows = sortedRows.slice((page - 1) * pageSize, page * pageSize)
   const showEntry = async (id: string) => {
+    const cached = sareeEntriesApi.peekGet(id)
+    if (cached) { setViewEntry(cached); setError(null) }
     try { setViewEntry(await sareeEntriesApi.get(id)) }
-    catch (reason) { setError(reason instanceof Error ? reason.message : 'Unable to load saree details.') }
+    catch (reason) { if (!cached) setError(reason instanceof Error ? reason.message : 'Unable to load saree details.') }
   }
   return <div className="master-page records-page">
     {error ? <Alert tone="error" onDismiss={() => setError(null)}>{error}</Alert> : null}

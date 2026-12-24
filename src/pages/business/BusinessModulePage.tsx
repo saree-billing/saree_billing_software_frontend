@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useLayoutEffect, useMemo, useState } from 'react'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { Modal } from '../../components/ui/Modal'
 import { Alert, LoadingState } from '../../components/ui/States'
@@ -39,11 +39,24 @@ export function BusinessModulePage({ company, module }: { company: BusinessCompa
   const [date, setDate] = useState(today()); const [values, setValues] = useState<Record<string, string>>({}); const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({}); const [saving, setSaving] = useState(false); const [notice, setNotice] = useState<string | null>(null)
   const [page, setPage] = useState(1); const [pageSize, setPageSize] = useState(10); const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc')
   const [customers, setCustomers] = useState<string[]>([]); const [availableSarees, setAvailableSarees] = useState<SareeInventoryRow[]>([])
-  const load = () => { setLoading(true); setError(null); businessRecordsApi.list(company, kind, isReport ? { from, to } : {}).then(setRows).catch((e: Error) => setError(e.message)).finally(() => setLoading(false)) }
-  useEffect(() => { load() }, [company, kind])
-  useEffect(() => { if (module !== 'sales-entry') return; Promise.all([mastersApi.list('customer'), sareeInventoryApi.list({ status: 'available' })]).then(([customerRows, sarees]) => { setCustomers(customerRows.map((row) => row.values.name).filter(Boolean)); setAvailableSarees(sarees) }).catch(() => undefined) }, [module, open])
+  const load = () => {
+    const filters = isReport ? { from, to } : {}
+    const cached = businessRecordsApi.peekList(company, kind, filters)
+    if (cached) { setRows(cached); setLoading(false) } else setLoading(true)
+    setError(null)
+    businessRecordsApi.list(company, kind, filters).then(setRows).catch((e: Error) => setError(e.message)).finally(() => setLoading(false))
+  }
+  useLayoutEffect(() => { load() }, [company, kind])
+  useLayoutEffect(() => {
+    if (module !== 'sales-entry') return
+    const cachedCustomers = mastersApi.peekList('customer')
+    const cachedSarees = sareeInventoryApi.peekList({ status: 'available' })
+    if (cachedCustomers) setCustomers(cachedCustomers.map((row) => row.values.name).filter(Boolean))
+    if (cachedSarees) setAvailableSarees(cachedSarees)
+    Promise.all([mastersApi.list('customer'), sareeInventoryApi.list({ status: 'available' })]).then(([customerRows, sarees]) => { setCustomers(customerRows.map((row) => row.values.name).filter(Boolean)); setAvailableSarees(sarees) }).catch(() => undefined)
+  }, [module, open])
   const visibleRows = useMemo(() => rows.filter((row) => Object.values(row.values).join(' ').toLowerCase().includes(search.toLowerCase())), [rows, search])
-  useEffect(() => { setPage(1) }, [search, from, to, company, kind, pageSize]); const sortedRows = useMemo(() => [...visibleRows].sort((a, b) => a.date.localeCompare(b.date) * (sortDirection === 'asc' ? 1 : -1)), [visibleRows, sortDirection]); const pageRows = sortedRows.slice((page - 1) * pageSize, page * pageSize); const grandTotal = useMemo(() => visibleRows.reduce((sum, row) => sum + total(row.values), 0), [visibleRows])
+  useLayoutEffect(() => { setPage(1) }, [search, from, to, company, kind, pageSize]); const sortedRows = useMemo(() => [...visibleRows].sort((a, b) => a.date.localeCompare(b.date) * (sortDirection === 'asc' ? 1 : -1)), [visibleRows, sortDirection]); const pageRows = sortedRows.slice((page - 1) * pageSize, page * pageSize); const grandTotal = useMemo(() => visibleRows.reduce((sum, row) => sum + total(row.values), 0), [visibleRows])
   const reset = () => { setDate(today()); setValues({}); setFieldErrors({}); setEditing(null) }
   const add = () => { reset(); setOpen(true) }
   const edit = (row: BusinessRecord) => { setEditing(row); setDate(row.date); setValues(row.values); setFieldErrors({}); setOpen(true) }

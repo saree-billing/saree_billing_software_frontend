@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Printer } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { TableViewFooter } from '../../components/TableViewFooter'
@@ -26,7 +26,14 @@ function makeRows(records: BusinessRecord[], supplier: string): ReportRow[] {
 
 export function RawMaterialReportPage({ company }: { company: BusinessCompany }) {
   const [records, setRecords] = useState<BusinessRecord[]>([]); const [supplier, setSupplier] = useState(''); const [appliedSupplier, setAppliedSupplier] = useState(''); const [loading, setLoading] = useState(true); const [error, setError] = useState<string | null>(null); const [page, setPage] = useState(1); const [pageSize, setPageSize] = useState(10); const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc')
-  useEffect(() => { setLoading(true); setError(null); businessRecordsApi.list(company, 'raw-material-purchase').then(setRecords).catch((e: Error) => setError(e.message || 'Unable to load the raw material report.')).finally(() => setLoading(false)) }, [company])
+  useLayoutEffect(() => {
+    const controller = new AbortController()
+    const cached = businessRecordsApi.peekList(company, 'raw-material-purchase')
+    if (cached) { setRecords(cached); setLoading(false) } else setLoading(true)
+    setError(null)
+    businessRecordsApi.list(company, 'raw-material-purchase', {}, controller.signal).then((fresh) => { if (!controller.signal.aborted) setRecords(fresh) }).catch((e: Error) => { if (!controller.signal.aborted) setError(e.message || 'Unable to load the raw material report.') }).finally(() => { if (!controller.signal.aborted) setLoading(false) })
+    return () => controller.abort()
+  }, [company])
   const suppliers = useMemo(() => [...new Set(records.map((record) => record.values.supplierName).filter(Boolean))].sort(), [records])
   const rows = useMemo(() => makeRows(records, appliedSupplier), [records, appliedSupplier]); useEffect(() => { setPage(1) }, [rows, pageSize]); const sortedRows = useMemo(() => [...rows].sort((a, b) => a.date.localeCompare(b.date) * (sortDirection === 'asc' ? 1 : -1)), [rows, sortDirection]); const pageRows = sortedRows.slice((page - 1) * pageSize, page * pageSize)
   const totals = useMemo(() => rows.reduce((sum, row) => ({ qty: sum.qty + row.qty, total: sum.total + row.total, sgst: sum.sgst + row.sgst, cgst: sum.cgst + row.cgst, igst: sum.igst + row.igst, net: sum.net + row.netTotal }), { qty: 0, total: 0, sgst: 0, cgst: 0, igst: 0, net: 0 }), [rows])

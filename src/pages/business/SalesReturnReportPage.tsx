@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useLayoutEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Button } from '../../components/ui/Button'
 import { Alert, EmptyState, LoadingState } from '../../components/ui/States'
@@ -19,6 +19,7 @@ type ReturnRow = {
 }
 
 const number = (value: string | undefined) => Number(value ?? 0) || 0
+const companyName = (company: BusinessCompany) => company === 'sp-arul-baalaji-silks' ? 'S P Arul Baalaji Silks' : 'Sri Laxmi Traders'
 
 function makeRows(records: BusinessRecord[]): ReturnRow[] {
   return records.map((record) => {
@@ -46,10 +47,13 @@ export function SalesReturnReportPage({ company }: { company: BusinessCompany })
   const [fromDate, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')
 
-  useEffect(() => {
-    setLoading(true)
+  useLayoutEffect(() => {
+    const controller = new AbortController()
+    const cached = businessRecordsApi.peekList(company, 'return-credit-debit-note')
+    if (cached) { setRecords(cached); setLoading(false) } else setLoading(true)
     setError(null)
-    businessRecordsApi.list(company, 'return-credit-debit-note').then(setRecords).catch((cause: unknown) => setError(cause instanceof Error ? cause.message : 'Unable to load the sales return report.')).finally(() => setLoading(false))
+    businessRecordsApi.list(company, 'return-credit-debit-note', {}, controller.signal).then((fresh) => { if (!controller.signal.aborted) setRecords(fresh) }).catch((cause: unknown) => { if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : 'Unable to load the sales return report.') }).finally(() => { if (!controller.signal.aborted) setLoading(false) })
+    return () => controller.abort()
   }, [company])
 
   const rows = useMemo(() => makeRows(records).filter((row) => (!month || row.date.startsWith(month)) && (!fromDate || row.date >= fromDate) && (!toDate || row.date <= toDate)), [records, month, fromDate, toDate])

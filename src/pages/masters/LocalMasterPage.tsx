@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { TableViewFooter } from '../../components/TableViewFooter'
 import { Alert, ErrorState, LoadingState } from '../../components/ui/States'
 import { ApiError, businessRecordsApi, mastersApi, type BusinessCompany, type BusinessRecord } from '../../lib/api'
@@ -38,22 +38,39 @@ export function LocalMasterPage({ config }: LocalMasterPageProps) {
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc')
   const kind = config.noun.replaceAll(' ', '-')
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const controller = new AbortController()
-    setLoading(true)
-    setError(null)
-    mastersApi.list(kind, controller.signal).then(async (masterRows) => {
-      if (!config.ledger) { setRows(masterRows); return }
-      const companies: BusinessCompany[] = ['sp-arul-baalaji-silks', 'sri-laxmi-traders']
-      const recordKind = config.ledger === 'customer' ? 'sales-entry' : config.ledger === 'supplier' ? 'raw-material-purchase' : 'third-party-purchase'
-      const result = await Promise.all(companies.map((company) => businessRecordsApi.list(company, recordKind, {}, controller.signal).catch(() => [] as BusinessRecord[])))
-      if (controller.signal.aborted) return
-      const records = result.flat()
-      setRows(masterRows.map((row) => {
+    const companies: BusinessCompany[] = ['sp-arul-baalaji-silks', 'sri-laxmi-traders']
+    const recordKind = config.ledger === 'customer' ? 'sales-entry' : config.ledger === 'supplier' ? 'raw-material-purchase' : 'third-party-purchase'
+    const buildRows = (masterRows: MasterRow[], records: BusinessRecord[]): MasterRow[] =>
+      masterRows.map((row) => {
         const opening = Number(row.values.openingBalance || 0); const advances = (row.advances ?? []).reduce((sum, item) => sum + Number(item.amount || 0), 0)
         const activity = records.filter((record) => { const v = record.values; return v.returned !== 'true' && (config.ledger === 'customer' ? v.customerName : config.ledger === 'supplier' ? v.supplierName : v.partyName) === row.values.name }).reduce((sum, record) => { const v = record.values; const base = Number(v.price || v.rate || 0) * Number(v.qty || 0) * (1 - Number(v.discountPercent || 0) / 100); return sum + base * (1 + Number(v.taxPercent || 0) / 100) }, 0)
         return { ...row, values: { ...row.values, currentBalance: (opening + activity - advances).toFixed(2) } }
-      }))
+      })
+
+    setError(null)
+    const cachedMasters = mastersApi.peekList(kind)
+    if (!config.ledger && cachedMasters) {
+      setRows(cachedMasters)
+      setLoading(false)
+    } else if (config.ledger) {
+      const cachedRecords = companies.map((company) => businessRecordsApi.peekList(company, recordKind))
+      if (cachedMasters && cachedRecords.every((records) => records !== undefined)) {
+        setRows(buildRows(cachedMasters, cachedRecords.flatMap((records) => records ?? [])))
+        setLoading(false)
+      } else {
+        setLoading(true)
+      }
+    } else {
+      setLoading(true)
+    }
+
+    mastersApi.list(kind, controller.signal).then(async (masterRows) => {
+      if (!config.ledger) { setRows(masterRows); return }
+      const result = await Promise.all(companies.map((company) => businessRecordsApi.list(company, recordKind, {}, controller.signal).catch(() => [] as BusinessRecord[])))
+      if (controller.signal.aborted) return
+      setRows(buildRows(masterRows, result.flat()))
     }).catch((err: unknown) => {
       if (!controller.signal.aborted) setError(err instanceof Error ? err.message : 'Unable to load records.')
     }).finally(() => { if (!controller.signal.aborted) setLoading(false) })
@@ -216,7 +233,7 @@ export function LocalMasterPage({ config }: LocalMasterPageProps) {
 
       <section className="master-grid-section" aria-label={`${config.title} list`}>
         <MasterListHeader title={config.title} count={rows.length} noun={config.noun} search={search} onSearch={setSearch} onAdd={openAdd} />
-        {loading ? <LoadingState label="Loading records…" /> : error && !formOpen ? <ErrorState message={error} onRetry={() => setReloadKey((key) => key + 1)} /> : visibleRows.length === 0 ? (
+        {loading ? <LoadingState label="Loading records…" /> : error && !formOpen && rows.length === 0 ? <ErrorState message={error} onRetry={() => setReloadKey((key) => key + 1)} /> : visibleRows.length === 0 ? (
           <MasterEmpty noun={config.noun} searching={!!search.trim()} onAdd={openAdd} />
         ) : (
           <><MasterGrid

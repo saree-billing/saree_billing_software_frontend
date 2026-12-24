@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Printer } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
@@ -29,7 +29,22 @@ export function SalesReportPage({ company }: { company: BusinessCompany }) {
   const [mode, setMode] = useState<SalesMode>('with-gst'); const [customers, setCustomers] = useState<string[]>([]); const [customerDetails, setCustomerDetails] = useState<Record<string, Record<string, string>>>({}); const [selectedCustomer, setSelectedCustomer] = useState(''); const [appliedCustomer, setAppliedCustomer] = useState(''); const [selectedMonth, setSelectedMonth] = useState(''); const [fromDate, setFromDate] = useState(''); const [toDate, setToDate] = useState(''); const [records, setRecords] = useState<BusinessRecord[]>([]); const [loading, setLoading] = useState(true); const [error, setError] = useState<string | null>(null)
   const [page, setPage] = useState(1); const [pageSize, setPageSize] = useState(10); const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc')
   const [preview, setPreview] = useState<{ invoiceNo: string; html: string } | null>(null); const [previewScale, setPreviewScale] = useState(.5); const previewFrame = useRef<HTMLIFrameElement>(null); const previewStage = useRef<HTMLDivElement>(null)
-  useEffect(() => { setLoading(true); setError(null); Promise.all([businessRecordsApi.list(company, 'sales-entry'), mastersApi.list('customer')]).then(([sales, customerRows]) => { setRecords(sales); setCustomers(customerRows.map((row) => row.values.name).filter(Boolean)); setCustomerDetails(Object.fromEntries(customerRows.map((row) => [row.values.name, row.values]))) }).catch((e: Error) => setError(e.message || 'Unable to load the sales report.')).finally(() => setLoading(false)) }, [company])
+  useLayoutEffect(() => {
+    let active = true
+    setError(null)
+    const cachedSales = businessRecordsApi.peekList(company, 'sales-entry')
+    const cachedCustomers = mastersApi.peekList('customer')
+    if (cachedSales) { setRecords(cachedSales); setLoading(false) } else setLoading(true)
+    if (cachedCustomers) {
+      setCustomers(cachedCustomers.map((row) => row.values.name).filter(Boolean))
+      setCustomerDetails(Object.fromEntries(cachedCustomers.map((row) => [row.values.name, row.values])))
+    }
+    Promise.all([businessRecordsApi.list(company, 'sales-entry'), mastersApi.list('customer')]).then(([sales, customerRows]) => {
+      if (!active) return
+      setRecords(sales); setCustomers(customerRows.map((row) => row.values.name).filter(Boolean)); setCustomerDetails(Object.fromEntries(customerRows.map((row) => [row.values.name, row.values])))
+    }).catch((e: Error) => { if (active) setError(e.message || 'Unable to load the sales report.') }).finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, [company])
   const filteredRecords = useMemo(() => records.filter((record) => (!selectedMonth || record.date.startsWith(selectedMonth)) && (!fromDate || record.date >= fromDate) && (!toDate || record.date <= toDate)), [records, selectedMonth, fromDate, toDate]); const rows = useMemo(() => makeRows(filteredRecords, appliedCustomer, mode === 'with-gst'), [filteredRecords, appliedCustomer, mode]); useEffect(() => { setPage(1) }, [rows, pageSize]); const sortedRows = useMemo(() => [...rows].sort((a, b) => a.date.localeCompare(b.date) * (sortDirection === 'asc' ? 1 : -1)), [rows, sortDirection]); const pageRows = sortedRows.slice((page - 1) * pageSize, page * pageSize); const totals = useMemo(() => rows.reduce((sum, row) => ({ qty: sum.qty + row.qty, total: sum.total + row.total, sgst: sum.sgst + row.sgst, cgst: sum.cgst + row.cgst, igst: sum.igst + row.igst, net: sum.net + row.netTotal }), { qty: 0, total: 0, sgst: 0, cgst: 0, igst: 0, net: 0 }), [rows])
   const withGst = mode === 'with-gst'
   const openInvoice = (row: ReportRow) => { void companyInvoiceProfilesApi.get(company).then((profile) => { setPreviewScale(.5); setPreview({ invoiceNo: row.invoiceNo, html: companySalesInvoiceHtml(company, { invoiceNo: row.invoiceNo, date: row.date, customerName: row.customerName, customer: customerDetails[row.customerName], profile, lines: records.filter((record) => record.values.invoiceNo === row.invoiceNo && record.date === row.date && record.values.customerName === row.customerName) }, false, false) }) }).catch((error: unknown) => setError(error instanceof Error ? error.message : 'Unable to open the invoice preview.')) }

@@ -8,6 +8,7 @@ import {
 } from 'react'
 import type { ReactNode } from 'react'
 import { ApiError, authApi, setUnauthorizedHandler } from '../lib/api'
+import { clearRequestCache } from '../lib/api-cache'
 import type { AdminUser } from '../lib/types'
 
 export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated'
@@ -34,6 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     setUnauthorizedHandler(() => {
       if (!active) return
+      clearRequestCache()
       setUser(null)
       setStatus('unauthenticated')
     })
@@ -50,6 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!active) return
         if (error instanceof DOMException && error.name === 'AbortError') return
         if (error instanceof ApiError && error.status === 401) {
+          clearRequestCache()
           setUser(null)
           setStatus('unauthenticated')
           return
@@ -71,6 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const login = useCallback(async (username: string, password: string) => {
+    clearRequestCache()
     const nextUser = await authApi.login(username, password)
     setUser(nextUser)
     setStatus('authenticated')
@@ -86,6 +90,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // HttpOnly cookie will expire on its own (8 h). The next /auth/me check
       // decides whether a session is still live.
     } finally {
+      clearRequestCache()
       setUser(null)
       setStatus('unauthenticated')
     }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useLayoutEffect, useMemo, useState } from 'react'
 import { MinusCircle, PlusCircle } from 'lucide-react'
 import { RecordsHeader } from '../../components/RecordsHeader'
 import { Button } from '../../components/ui/Button'
@@ -16,7 +16,18 @@ const lineAmounts = (row: PurchaseLine) => { const total = Number(row.price || 0
 
 export function RawMaterialPurchasePage({ company }: { company: BusinessCompany }) {
   const [suppliers, setSuppliers] = useState<MasterRow[]>([]); const [materialOptions, setMaterialOptions] = useState<{ brands: string[]; items: string[] }>({ brands: [], items: [] }); const [supplierId, setSupplierId] = useState(''); const [date, setDate] = useState(today()); const [supplierBillNo, setSupplierBillNo] = useState(''); const [billNo, setBillNo] = useState(''); const [creditDays, setCreditDays] = useState('0'); const [lines, setLines] = useState<PurchaseLine[]>([line()]); const [saving, setSaving] = useState(false); const [notice, setNotice] = useState<{ tone: 'success' | 'error'; text: string } | null>(null)
-  useEffect(() => { Promise.all([mastersApi.list('supplier'), businessRecordsApi.list(company, 'raw-material-purchase')]).then(([supplierRows, purchases]) => { setSuppliers(supplierRows); setMaterialOptions({ brands: [...new Set(purchases.map((record) => record.values.brandName).filter(Boolean))].sort(), items: [...new Set(purchases.map((record) => record.values.materialName).filter(Boolean))].sort() }) }).catch(() => { setSuppliers([]); setMaterialOptions({ brands: [], items: [] }) }) }, [company])
+  useLayoutEffect(() => {
+    let active = true
+    const cachedSuppliers = mastersApi.peekList('supplier')
+    const cachedPurchases = businessRecordsApi.peekList(company, 'raw-material-purchase')
+    if (cachedSuppliers) setSuppliers(cachedSuppliers)
+    if (cachedPurchases) setMaterialOptions({ brands: [...new Set(cachedPurchases.map((record) => record.values.brandName).filter(Boolean))].sort(), items: [...new Set(cachedPurchases.map((record) => record.values.materialName).filter(Boolean))].sort() })
+    Promise.all([mastersApi.list('supplier'), businessRecordsApi.list(company, 'raw-material-purchase')]).then(([supplierRows, purchases]) => {
+      if (!active) return
+      setSuppliers(supplierRows); setMaterialOptions({ brands: [...new Set(purchases.map((record) => record.values.brandName).filter(Boolean))].sort(), items: [...new Set(purchases.map((record) => record.values.materialName).filter(Boolean))].sort() })
+    }).catch(() => { if (!active) return; if (!cachedSuppliers) setSuppliers([]); if (!cachedPurchases) setMaterialOptions({ brands: [], items: [] }) })
+    return () => { active = false }
+  }, [company])
   const supplier = suppliers.find((row) => row.id === supplierId); const gstin = supplier?.values.gstin ?? ''; const balance = supplier?.values.openingBalance ?? '0.00'
   const updateLine = (id: string, patch: Partial<PurchaseLine>) => setLines((current) => current.map((row) => row.id === id ? { ...row, ...patch } : row))
   const amounts = useMemo(() => lines.map(lineAmounts), [lines]); const summary = useMemo(() => amounts.reduce((acc, value) => ({ total: acc.total + value.total, gst: acc.gst + value.gst, net: acc.net + value.net }), { total: 0, gst: 0, net: 0 }), [amounts])

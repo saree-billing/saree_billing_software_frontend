@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { TableViewFooter } from '../../components/TableViewFooter'
 import { Alert, ErrorState, LoadingState } from '../../components/ui/States'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
@@ -48,9 +48,15 @@ export function WeaverMasterPage() {
   )
   const [deleteTarget, setDeleteTarget] = useState<MasterRow | null>(null)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const controller = new AbortController()
-    setLoading(true)
+    const cached = weaversApi.peekList({ status: 'active', pageSize: 100 })
+    if (cached) {
+      setRows(cached.items.map(toRow))
+      setLoading(false)
+    } else {
+      setLoading(true)
+    }
     setLoadError(null)
 
     weaversApi
@@ -247,7 +253,7 @@ export function WeaverMasterPage() {
 
         {loading ? (
           <LoadingState label="Loading weavers…" />
-        ) : loadError ? (
+        ) : loadError && rows.length === 0 ? (
           <ErrorState title="Weavers could not be loaded" message={loadError} onRetry={reload} />
         ) : visibleRows.length === 0 ? (
           <MasterEmpty noun="weaver" searching={!!search.trim()} onAdd={openAdd} />

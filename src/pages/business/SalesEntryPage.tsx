@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { CheckCircle2, CircleX, Plus, Printer, Search, Trash2 } from 'lucide-react'
 import { RecordsHeader } from '../../components/RecordsHeader'
 import { Button } from '../../components/ui/Button'
@@ -27,11 +27,33 @@ export function SalesEntryPage({ company }: { company: BusinessCompany }) {
   const [preview, setPreview] = useState<{ invoiceNo: string; html: string } | null>(null); const [previewScale, setPreviewScale] = useState(.5); const previewFrame = useRef<HTMLIFrameElement>(null); const previewStage = useRef<HTMLDivElement>(null)
   const sareeCache = useRef(new Map<string, SareeAvailability>())
   const [customerModalOpen, setCustomerModalOpen] = useState(false); const [newCustomer, setNewCustomer] = useState<NewCustomer>(emptyCustomer); const [customerSaving, setCustomerSaving] = useState(false); const [customerError, setCustomerError] = useState<string | null>(null)
-  useEffect(() => { mastersApi.list('customer').then((rows) => { setCustomers(rows.map((row) => row.values.name).filter(Boolean)); setCustomerDetails(Object.fromEntries(rows.map((row) => [row.values.name, row.values]))) }).catch(() => { setCustomers([]); setCustomerDetails({}) }) }, [])
-  useEffect(() => { companyInvoiceProfilesApi.get(company).then(setCompanyProfile).catch(() => setCompanyProfile({})) }, [company])
-  useEffect(() => { sareeInventoryApi.list({ status: 'all' }).then((items) => { sareeCache.current = new Map(items.map((item) => [item.sareeCode, { sareeCode: item.sareeCode, available: item.status === 'AVAILABLE', reason: item.status === 'SOLD' ? 'This saree is already billed.' : undefined, description: item.description, qty: item.qty, weaverName: item.weaverName }])) }).catch(() => { sareeCache.current = new Map() }) }, [])
+  useLayoutEffect(() => {
+    let active = true
+    const cached = mastersApi.peekList('customer')
+    if (cached) { setCustomers(cached.map((row) => row.values.name).filter(Boolean)); setCustomerDetails(Object.fromEntries(cached.map((row) => [row.values.name, row.values]))) }
+    mastersApi.list('customer').then((rows) => {
+      if (!active) return
+      setCustomers(rows.map((row) => row.values.name).filter(Boolean)); setCustomerDetails(Object.fromEntries(rows.map((row) => [row.values.name, row.values])))
+    }).catch(() => { if (active && !cached) { setCustomers([]); setCustomerDetails({}) } })
+    return () => { active = false }
+  }, [])
+  useLayoutEffect(() => {
+    let active = true
+    const cached = companyInvoiceProfilesApi.peekGet(company)
+    if (cached) setCompanyProfile(cached)
+    companyInvoiceProfilesApi.get(company).then((profile) => { if (active) setCompanyProfile(profile) }).catch(() => { if (active && !cached) setCompanyProfile({}) })
+    return () => { active = false }
+  }, [company])
+  useLayoutEffect(() => {
+    let active = true
+    const toAvailabilityMap = (items: Awaited<ReturnType<typeof sareeInventoryApi.list>>) => new Map(items.map((item) => [item.sareeCode, { sareeCode: item.sareeCode, available: item.status === 'AVAILABLE', reason: item.status === 'SOLD' ? 'This saree is already billed.' : undefined, description: item.description, qty: item.qty, weaverName: item.weaverName }]))
+    const cached = sareeInventoryApi.peekList({ status: 'all' })
+    if (cached) sareeCache.current = toAvailabilityMap(cached)
+    sareeInventoryApi.list({ status: 'all' }).then((items) => { if (active) sareeCache.current = toAvailabilityMap(items) }).catch(() => { if (active && !cached) sareeCache.current = new Map() })
+    return () => { active = false }
+  }, [])
   const loadNextInvoice = () => businessRecordsApi.nextPosInvoice(company).then(({ invoiceNo: next }) => setInvoiceNo(next)).catch(() => setInvoiceNo(''))
-  useEffect(() => { void loadNextInvoice() }, [company])
+  useLayoutEffect(() => { void loadNextInvoice() }, [company])
   const updateLine = (id: string, patch: Partial<SaleLine>) => setLines((current) => current.map((line) => line.id === id ? { ...line, ...patch } : line))
   const checkCodes = async () => {
     const codes = codesInput.split(',').map((code) => code.trim()).filter(Boolean).map((code) => /^\d{1,4}$/.test(code) && Number(code) > 0 ? String(Number(code)).padStart(4, '0') : code)

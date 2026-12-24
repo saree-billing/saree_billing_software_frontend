@@ -21,6 +21,7 @@ import type {
 } from './types'
 import type { AdvanceRow, MasterRow } from '../pages/masters/master-types'
 import type { SavedEntry } from '../pages/sarees/sarees-types'
+import { readCachedRequest, writeCachedRequest } from './api-cache'
 
 // Production API served through the HexTorq reverse proxy.
 const API_BASE_URL = 'https://api.hextorq.tech/arulbalaaji-sales/api/v1'
@@ -60,6 +61,8 @@ interface RequestOptions {
   body?: unknown
   signal?: AbortSignal
   skipAuthRedirect?: boolean
+  /** Cache GET responses in localStorage. Defaults to true. */
+  cache?: boolean
 }
 
 interface ApiMeta extends Partial<PaginationMeta> {
@@ -108,7 +111,13 @@ function parseDetails(value: unknown): ApiFieldError[] | undefined {
 }
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<ApiEnvelope<T>> {
-  const { method = 'GET', body, signal, skipAuthRedirect = false } = options
+  const {
+    method = 'GET',
+    body,
+    signal,
+    skipAuthRedirect = false,
+    cache: cacheResponse = true,
+  } = options
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (body !== undefined) headers['Content-Type'] = 'application/json'
 
@@ -175,10 +184,27 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<A
     })
   }
 
-  return {
-    data: payload.data as T,
-    meta: isRecord(payload.meta) ? (payload.meta as ApiMeta) : undefined,
+  const data = payload.data as T
+  const meta = isRecord(payload.meta) ? (payload.meta as ApiMeta) : undefined
+
+  if (method === 'GET' && cacheResponse) {
+    const cached = readCachedRequest<T>(path)
+    if (cached) {
+      try {
+        if (JSON.stringify(cached.data) === JSON.stringify(data)) {
+          writeCachedRequest(path, { data: cached.data, meta })
+          // Keep the cached object reference so React state does not reset
+          // pagination when the background refresh returned identical data.
+          return { data: cached.data, meta }
+        }
+      } catch {
+        // Fall through and replace the cache with the fresh response.
+      }
+    }
+    writeCachedRequest(path, { data, meta })
   }
+
+  return { data, meta }
 }
 
 function toQuery(params: Record<string, string | number | undefined>): string {
@@ -218,11 +244,23 @@ async function listData<T>(
   return { items, meta: normalizeMeta(envelope.meta, items.length) }
 }
 
+function readCachedData<T>(path: string): T | undefined {
+  return readCachedRequest<T>(path)?.data
+}
+
+function readCachedList<T>(path: string): ListResult<T> | undefined {
+  const cached = readCachedRequest<T[]>(path)
+  if (!cached) return undefined
+  const items = Array.isArray(cached.data) ? cached.data : []
+  return { items, meta: normalizeMeta(cached.meta as ApiMeta | undefined, items.length) }
+}
+
 export const authApi = {
   async me(signal?: AbortSignal): Promise<AdminUser> {
     const envelope = await request<{ user: AdminUser }>('/auth/me', {
       signal,
       skipAuthRedirect: true,
+      cache: false,
     })
     return envelope.data.user
   },
@@ -241,17 +279,23 @@ export const authApi = {
   },
 }
 
+function weaverListPath(params: WeaverListParams = {}): string {
+  return `/weavers${toQuery({
+    status: params.status ?? 'active',
+    search: params.search,
+    page: params.page,
+    pageSize: params.pageSize,
+  })}`
+}
+
 export const weaversApi = {
   list(params: WeaverListParams = {}, signal?: AbortSignal): Promise<ListResult<Weaver>> {
-    return listData<Weaver>(
-      `/weavers${toQuery({
-        status: params.status ?? 'active',
-        search: params.search,
-        page: params.page,
-        pageSize: params.pageSize,
-      })}`,
-      { signal },
-    )
+    return listData<Weaver>(weaverListPath(params), { signal })
+  },
+
+  /** Synchronous cache lookup for first paint while `list()` refreshes in the background. */
+  peekList(params: WeaverListParams = {}): ListResult<Weaver> | undefined {
+    return readCachedList<Weaver>(weaverListPath(params))
   },
 
   async listAllActive(signal?: AbortSignal): Promise<Weaver[]> {
@@ -270,6 +314,10 @@ export const weaversApi = {
     return getData<Weaver>(`/weavers/${encodeURIComponent(id)}`, { signal })
   },
 
+  peekGet(id: string): Weaver | undefined {
+    return readCachedData<Weaver>(`/weavers/${encodeURIComponent(id)}`)
+  },
+
   create(input: CreateWeaverInput): Promise<Weaver> {
     return getData<Weaver>('/weavers', { method: 'POST', body: input })
   },
@@ -286,24 +334,33 @@ export const weaversApi = {
   },
 }
 
+function inventoryListPath(params: InventoryListParams = {}): string {
+  return `/inventory${toQuery({
+    status: params.status ?? 'active',
+    search: params.search,
+    page: params.page,
+    pageSize: params.pageSize,
+  })}`
+}
+
 export const inventoryApi = {
   list(
     params: InventoryListParams = {},
     signal?: AbortSignal,
   ): Promise<ListResult<InventoryItem>> {
-    return listData<InventoryItem>(
-      `/inventory${toQuery({
-        status: params.status ?? 'active',
-        search: params.search,
-        page: params.page,
-        pageSize: params.pageSize,
-      })}`,
-      { signal },
-    )
+    return listData<InventoryItem>(inventoryListPath(params), { signal })
+  },
+
+  peekList(params: InventoryListParams = {}): ListResult<InventoryItem> | undefined {
+    return readCachedList<InventoryItem>(inventoryListPath(params))
   },
 
   get(id: string, signal?: AbortSignal): Promise<InventoryItem> {
     return getData<InventoryItem>(`/inventory/${encodeURIComponent(id)}`, { signal })
+  },
+
+  peekGet(id: string): InventoryItem | undefined {
+    return readCachedData<InventoryItem>(`/inventory/${encodeURIComponent(id)}`)
   },
 
   create(input: CreateInventoryInput): Promise<InventoryItem> {
@@ -311,9 +368,16 @@ export const inventoryApi = {
   },
 }
 
+function masterListPath(kind: string): string {
+  return `/masters/${encodeURIComponent(kind)}`
+}
+
 export const mastersApi = {
   list(kind: string, signal?: AbortSignal): Promise<MasterRow[]> {
-    return getData(`/masters/${encodeURIComponent(kind)}`, { signal })
+    return getData(masterListPath(kind), { signal })
+  },
+  peekList(kind: string): MasterRow[] | undefined {
+    return readCachedData<MasterRow[]>(masterListPath(kind))
   },
   save(kind: string, id: string | null, values: Record<string, string>, advances: AdvanceRow[]): Promise<MasterRow> {
     const path = `/masters/${encodeURIComponent(kind)}${id ? `/${encodeURIComponent(id)}` : ''}`
@@ -324,10 +388,14 @@ export const mastersApi = {
   },
 }
 
+export type SareeEntryDetail = SavedEntry & { lines: Array<{ id: string; siCode: string; refCode: string; description: string; qty: string; image: { name: string; data: string } | null }>; inventory: Array<{ sareeCode: string; date: string; weaverName: string; description: string; qty: string; status: 'SOLD' | 'AVAILABLE'; price: string; customerName: string; billedCompany: string; billNo: string }>; activityLog: Array<{ sareeCode: string; event: 'SOLD' | 'RETURNED'; date: string; time: string; company: string; invoiceNo: string; customerName: string; price: string; reason: string; returned: boolean }> }
+
 export const sareeEntriesApi = {
   list(signal?: AbortSignal): Promise<SavedEntry[]> { return getData('/saree-entries', { signal }) },
-  get(id: string): Promise<SavedEntry & { lines: Array<{ id: string; siCode: string; refCode: string; description: string; qty: string; image: { name: string; data: string } | null }>; inventory: Array<{ sareeCode: string; date: string; weaverName: string; description: string; qty: string; status: 'SOLD' | 'AVAILABLE'; price: string; customerName: string; billedCompany: string; billNo: string }>; activityLog: Array<{ sareeCode: string; event: 'SOLD' | 'RETURNED'; date: string; time: string; company: string; invoiceNo: string; customerName: string; price: string; reason: string; returned: boolean }> }> { return getData(`/saree-entries/${encodeURIComponent(id)}`) },
-  nextSiCode(signal?: AbortSignal): Promise<{ siCode: string }> { return getData('/saree-entries/next-si-code', { signal }) },
+  peekList(): SavedEntry[] | undefined { return readCachedData<SavedEntry[]>('/saree-entries') },
+  get(id: string): Promise<SareeEntryDetail> { return getData<SareeEntryDetail>(`/saree-entries/${encodeURIComponent(id)}`) },
+  peekGet(id: string): SareeEntryDetail | undefined { return readCachedData<SareeEntryDetail>(`/saree-entries/${encodeURIComponent(id)}`) },
+  nextSiCode(signal?: AbortSignal): Promise<{ siCode: string }> { return getData('/saree-entries/next-si-code', { signal, cache: false }) },
   create(input: unknown): Promise<SavedEntry[]> { return getData('/saree-entries', { method: 'POST', body: input }) },
   remove(id: string): Promise<void> { return getData(`/saree-entries/${encodeURIComponent(id)}`, { method: 'DELETE' }) },
 }
@@ -339,25 +407,41 @@ export interface SareeAvailability { sareeCode: string; available: boolean; reas
 export interface PosSaleLine { sareeCode: string; price: string; qty: string; discountPercent: string; taxPercent: string }
 export interface ReturnLookupSale { id: string; date: string; company: string; values: Record<string, string> }
 export interface SareeInventoryRow { id: string; sareeCode: string; refCode: string; date: string; weaverName: string; description: string; qty: string; status: 'AVAILABLE' | 'SOLD'; sale: { date: string; company: string; customerName: string; invoiceNo: string; price: string } | null }
+function sareeInventoryPath(params: { search?: string; status?: 'all' | 'available' | 'sold'; company?: 'all' | BusinessCompany; customer?: string; from?: string; to?: string } = {}): string {
+  return `/saree-inventory${toQuery(params)}`
+}
+
 export const sareeInventoryApi = {
   list(params: { search?: string; status?: 'all' | 'available' | 'sold'; company?: 'all' | BusinessCompany; customer?: string; from?: string; to?: string } = {}, signal?: AbortSignal): Promise<SareeInventoryRow[]> {
-    return getData(`/saree-inventory${toQuery(params)}`, { signal })
+    return getData(sareeInventoryPath(params), { signal })
+  },
+  peekList(params: { search?: string; status?: 'all' | 'available' | 'sold'; company?: 'all' | BusinessCompany; customer?: string; from?: string; to?: string } = {}): SareeInventoryRow[] | undefined {
+    return readCachedData<SareeInventoryRow[]>(sareeInventoryPath(params))
   },
 }
+
+function businessRecordsListPath(company: BusinessCompany, kind: BusinessRecordKind, params: { from?: string; to?: string } = {}): string {
+  const query = new URLSearchParams()
+  if (params.from) query.set('from', params.from)
+  if (params.to) query.set('to', params.to)
+  const serialized = query.toString()
+  return `/business-records/${company}/${kind}${serialized ? `?${serialized}` : ''}`
+}
+
 export const businessRecordsApi = {
   createPayment(company: BusinessCompany, input: { invoiceNo: string; date: string; amount: string; mode: string; referenceNo: string; notes: string }): Promise<BusinessRecord> { return getData(`/business-records/${company}/payment-entry`, { method: 'POST', body: input }) },
-  lookupReturn(company: BusinessCompany, query: string): Promise<ReturnLookupSale[]> { return getData(`/business-records/${company}/return-credit-debit-note/lookup?query=${encodeURIComponent(query)}`) },
+  lookupReturn(company: BusinessCompany, query: string): Promise<ReturnLookupSale[]> { return getData(`/business-records/${company}/return-credit-debit-note/lookup?query=${encodeURIComponent(query)}`, { cache: false }) },
   returnSales(company: BusinessCompany, saleRecordIds: string[], reason: string): Promise<BusinessRecord[]> { return getData(`/business-records/${company}/return-credit-debit-note/return`, { method: 'POST', body: { saleRecordIds, reason } }) },
-  lookupPurchaseReturn(company: BusinessCompany, kind: 'raw-material-purchase-return' | 'third-party-purchase-return', invoiceNo: string): Promise<BusinessRecord[]> { return getData(`/business-records/${company}/${kind}/purchase-lookup?invoiceNo=${encodeURIComponent(invoiceNo)}`) },
+  lookupPurchaseReturn(company: BusinessCompany, kind: 'raw-material-purchase-return' | 'third-party-purchase-return', invoiceNo: string): Promise<BusinessRecord[]> { return getData(`/business-records/${company}/${kind}/purchase-lookup?invoiceNo=${encodeURIComponent(invoiceNo)}`, { cache: false }) },
   returnPurchases(company: BusinessCompany, kind: 'raw-material-purchase-return' | 'third-party-purchase-return', purchaseRecordIds: string[], reason: string): Promise<BusinessRecord[]> { return getData(`/business-records/${company}/${kind}/purchase-return`, { method: 'POST', body: { purchaseRecordIds, reason } }) },
-  checkSaree(company: BusinessCompany, sareeCode: string): Promise<SareeAvailability> { return getData(`/business-records/${company}/sales-entry/check/${encodeURIComponent(sareeCode)}`) },
-  nextPosInvoice(company: BusinessCompany): Promise<{ invoiceNo: string }> { return getData(`/business-records/${company}/sales-entry/next-invoice-number`) },
+  checkSaree(company: BusinessCompany, sareeCode: string): Promise<SareeAvailability> { return getData(`/business-records/${company}/sales-entry/check/${encodeURIComponent(sareeCode)}`, { cache: false }) },
+  nextPosInvoice(company: BusinessCompany): Promise<{ invoiceNo: string }> { return getData(`/business-records/${company}/sales-entry/next-invoice-number`, { cache: false }) },
   createPosSale(company: BusinessCompany, input: { date: string; customerName: string; creditDays: string; lines: PosSaleLine[] }): Promise<BusinessRecord[]> { return getData(`/business-records/${company}/sales-entry/pos`, { method: 'POST', body: input }) },
   list(company: BusinessCompany, kind: BusinessRecordKind, params: { from?: string; to?: string } = {}, signal?: AbortSignal): Promise<BusinessRecord[]> {
-    const query = new URLSearchParams()
-    if (params.from) query.set('from', params.from)
-    if (params.to) query.set('to', params.to)
-    return getData(`/business-records/${company}/${kind}${query.size ? `?${query}` : ''}`, { signal })
+    return getData(businessRecordsListPath(company, kind, params), { signal })
+  },
+  peekList(company: BusinessCompany, kind: BusinessRecordKind, params: { from?: string; to?: string } = {}): BusinessRecord[] | undefined {
+    return readCachedData<BusinessRecord[]>(businessRecordsListPath(company, kind, params))
   },
   create(company: BusinessCompany, kind: BusinessRecordKind, input: { date: string; values: Record<string, string> }): Promise<BusinessRecord> {
     return getData(`/business-records/${company}/${kind}`, { method: 'POST', body: input })
@@ -370,20 +454,40 @@ export const businessRecordsApi = {
   },
 }
 export type CompanyInvoiceProfile = Record<string, string>
+function companyInvoiceProfilePath(company: BusinessCompany): string {
+  return `/company-invoice-profiles/${company}`
+}
 export const companyInvoiceProfilesApi = {
-  get(company: BusinessCompany): Promise<CompanyInvoiceProfile> { return getData(`/company-invoice-profiles/${company}`) },
-  save(company: BusinessCompany, values: CompanyInvoiceProfile): Promise<CompanyInvoiceProfile> { return getData(`/company-invoice-profiles/${company}`, { method: 'PATCH', body: { values } }) },
+  get(company: BusinessCompany): Promise<CompanyInvoiceProfile> { return getData(companyInvoiceProfilePath(company)) },
+  peekGet(company: BusinessCompany): CompanyInvoiceProfile | undefined { return readCachedData<CompanyInvoiceProfile>(companyInvoiceProfilePath(company)) },
+  async save(company: BusinessCompany, values: CompanyInvoiceProfile): Promise<CompanyInvoiceProfile> {
+    const path = companyInvoiceProfilePath(company)
+    const saved = await getData<CompanyInvoiceProfile>(path, { method: 'PATCH', body: { values } })
+    writeCachedRequest(path, { data: saved })
+    return saved
+  },
 }
 
 export const billingAccountsApi = {
   list(signal?: AbortSignal): Promise<BillingAccount[]> {
     return getData<BillingAccount[]>('/billing-accounts', { signal })
   },
+  peekList(): BillingAccount[] | undefined {
+    return readCachedData<BillingAccount[]>('/billing-accounts')
+  },
 }
 
 export interface CreateBillResult {
   bill: Bill
   idempotentReplay: boolean
+}
+
+function billHistoryPath(accountKey: BillingAccountCode, params: BillListParams = {}): string {
+  return `/billing-accounts/${encodeURIComponent(accountKey)}/bills${toQuery({
+    page: params.page,
+    pageSize: params.pageSize,
+    search: params.search,
+  })}`
 }
 
 export const billsApi = {
@@ -400,28 +504,39 @@ export const billsApi = {
     params: BillListParams = {},
     signal?: AbortSignal,
   ): Promise<ListResult<BillSummary>> {
-    return listData<BillSummary>(
-      `/billing-accounts/${encodeURIComponent(accountKey)}/bills${toQuery({
-        page: params.page,
-        pageSize: params.pageSize,
-        search: params.search,
-      })}`,
-      { signal },
-    )
+    return listData<BillSummary>(billHistoryPath(accountKey, params), { signal })
+  },
+
+  peekHistory(
+    accountKey: BillingAccountCode,
+    params: BillListParams = {},
+  ): ListResult<BillSummary> | undefined {
+    return readCachedList<BillSummary>(billHistoryPath(accountKey, params))
   },
 
   get(id: string, signal?: AbortSignal): Promise<Bill> {
     return getData<Bill>(`/bills/${encodeURIComponent(id)}`, { signal })
   },
 
+  peekGet(id: string): Bill | undefined {
+    return readCachedData<Bill>(`/bills/${encodeURIComponent(id)}`)
+  },
+
   printData(id: string, signal?: AbortSignal): Promise<Bill> {
     return getData<Bill>(`/bills/${encodeURIComponent(id)}/print-data`, { signal })
+  },
+
+  peekPrintData(id: string): Bill | undefined {
+    return readCachedData<Bill>(`/bills/${encodeURIComponent(id)}/print-data`)
   },
 }
 
 export const businessProfileApi = {
   get(signal?: AbortSignal): Promise<BusinessProfile> {
     return getData<BusinessProfile>('/business-profile', { signal })
+  },
+  peekGet(): BusinessProfile | undefined {
+    return readCachedData<BusinessProfile>('/business-profile')
   },
 }
 

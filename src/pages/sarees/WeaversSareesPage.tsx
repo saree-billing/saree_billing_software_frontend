@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Alert } from '../../components/ui/States'
 import { Eye, Filter, Search, Trash2 } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
@@ -49,17 +49,27 @@ export function WeaversSareesPage() {
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1); const [pageSize, setPageSize] = useState(10); const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc')
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const controller = new AbortController()
-    sareeEntriesApi.list(controller.signal).then(setEntries).catch((error: unknown) => {
-      if (!controller.signal.aborted) setNotice({ tone: 'error', text: error instanceof Error ? error.message : 'Unable to load entries.' })
+    const cached = sareeEntriesApi.peekList()
+    if (cached) setEntries(cached)
+    sareeEntriesApi.list(controller.signal).then((fresh) => {
+      if (!controller.signal.aborted) setEntries(fresh)
+    }).catch((error: unknown) => {
+      if (!controller.signal.aborted && !cached) setNotice({ tone: 'error', text: error instanceof Error ? error.message : 'Unable to load entries.' })
     })
     return () => controller.abort()
   }, [])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const controller = new AbortController()
-    setWeaversLoading(true)
+    const cached = weaversApi.peekList({ status: 'active', pageSize: 100 })
+    if (cached) {
+      setWeavers(cached.items)
+      setWeaversLoading(false)
+    } else {
+      setWeaversLoading(true)
+    }
     setWeaversError(null)
 
     weaversApi
@@ -193,8 +203,10 @@ export function WeaversSareesPage() {
   }
 
   const showEntry = async (id: string) => {
+    const cached = sareeEntriesApi.peekGet(id)
+    if (cached) { setViewEntry(cached); setNotice(null) }
     try { setViewEntry(await sareeEntriesApi.get(id)) }
-    catch (error) { setNotice({ tone: 'error', text: error instanceof Error ? error.message : 'Unable to load entry.' }) }
+    catch (error) { if (!cached) setNotice({ tone: 'error', text: error instanceof Error ? error.message : 'Unable to load entry.' }) }
   }
 
   useEffect(() => { setPage(1) }, [search, lookupRows, pageSize])
