@@ -381,9 +381,9 @@
   border-bottom: 1px solid #edf1f6;
 }
 
-.master-list-title-row { display: flex; align-items: center; gap: 10px; }
-.master-grid-title { color: #1c304b; font-size: 16px; font-weight: 700; }
-.master-count { padding: 2px 9px; border-radius: 999px; background: #eaf3ff; color: #1f66a9; font-size: 12px; font-weight: 700; }
+.master-list-title-row { display: flex; align-items: center; gap: 12px; }
+.master-grid-title { color: #14283f; font-size: 21px; font-weight: 800; letter-spacing: -.02em; }
+.master-count { min-width: 30px; padding: 4px 10px; border-radius: 999px; background: #dcecff; color: #174f86; font-size: 15px; font-weight: 800; line-height: 1.2; text-align: center; }
 .master-list-description { margin: 5px 0 0; color: #8190a2; font-size: 13px; }
 .master-search { display: flex; align-items: center; gap: 9px; width: min(260px, 100%); min-height: 42px; padding: 0 13px; border: 1px solid #dce5ef; border-radius: 9px; color: #8495a9; background: #fbfcfe; }
 .master-search:focus-within { border-color: #5499dd; box-shadow: 0 0 0 3px rgba(52, 135, 212, .12); }
