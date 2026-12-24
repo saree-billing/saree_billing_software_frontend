@@ -270,7 +270,7 @@
 
 .sales-pos-code-check {
   display: grid;
-  grid-template-columns: minmax(220px, 1.8fr) minmax(82px, .45fr) minmax(110px, .65fr) auto;
+  grid-template-columns: minmax(240px, 1.8fr) minmax(120px, .7fr) minmax(100px, .55fr) auto;
   align-items: end;
   justify-content: start;
   gap: 10px 12px;
