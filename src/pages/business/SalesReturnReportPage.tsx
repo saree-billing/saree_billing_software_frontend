@@ -25,6 +25,7 @@ function makeRows(records: BusinessRecord[]): ReturnRow[] {
   return records.map((record) => {
     const values = record.values
     const total = number(values.price) * number(values.qty) * (1 - number(values.discountPercent) / 100)
+    const hasSavedSplit = values.cgstAmount !== undefined || values.sgstAmount !== undefined || values.igstAmount !== undefined
     return {
       id: record.id,
       date: record.date,
@@ -33,7 +34,7 @@ function makeRows(records: BusinessRecord[]): ReturnRow[] {
       sareeCode: values.sareeCode || values.siCode || '—',
       qty: number(values.qty),
       total,
-      gst: total * number(values.taxPercent) / 100,
+      gst: hasSavedSplit ? number(values.cgstAmount) + number(values.sgstAmount) + number(values.igstAmount) : total * number(values.taxPercent) / 100,
       reason: values.returnReason || '—',
     }
   }).sort((a, b) => b.date.localeCompare(a.date) || b.invoiceNo.localeCompare(a.invoiceNo))
