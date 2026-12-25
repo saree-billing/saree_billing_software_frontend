@@ -47,6 +47,7 @@ export function WeaversSareesPage() {
   const [entries, setEntries] = useState<SavedEntry[]>([])
   const [viewEntry, setViewEntry] = useState<Awaited<ReturnType<typeof sareeEntriesApi.get>> | null>(null)
   const [lookupDate, setLookupDate] = useState('')
+  const [statusFilter, setStatusFilter] = useState<'' | 'AVAILABLE' | 'SOLD'>('')
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1); const [pageSize, setPageSize] = useState(10); const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc')
 
@@ -248,9 +249,9 @@ export function WeaversSareesPage() {
     catch (error) { if (!cached) setNotice({ tone: 'error', text: error instanceof Error ? error.message : 'Unable to load entry.' }) }
   }
 
-  useEffect(() => { setPage(1) }, [search, lookupDate, pageSize])
+  useEffect(() => { setPage(1) }, [search, lookupDate, statusFilter, pageSize])
   const activeDate = isValidDdMmYyyy(lookupDate) ? lookupDate : ''
-  const visibleEntries = useMemo(() => entries.filter((entry) => (!activeDate || entry.date === activeDate) && `${entry.siCodes} ${entry.weaverName} ${entry.date} ${entry.billNo ?? ''} ${entry.customerName ?? ''} ${entry.billedCompany ?? ''}`.toLowerCase().includes(search.trim().toLowerCase())), [activeDate, entries, search])
+  const visibleEntries = useMemo(() => entries.filter((entry) => (!activeDate || entry.date === activeDate) && (!statusFilter || (entry.status ?? 'AVAILABLE') === statusFilter) && `${entry.siCodes} ${entry.weaverName} ${entry.date} ${entry.billNo ?? ''} ${entry.customerName ?? ''} ${entry.billedCompany ?? ''}`.toLowerCase().includes(search.trim().toLowerCase())), [activeDate, entries, search, statusFilter])
   const sortedEntries = useMemo(() => [...visibleEntries].sort((a, b) => (Number(a.siCodes.split(',')[0]) - Number(b.siCodes.split(',')[0])) * (sortDirection === 'asc' ? 1 : -1)), [visibleEntries, sortDirection])
   const pageEntries = sortedEntries.slice((page - 1) * pageSize, page * pageSize)
 
@@ -415,7 +416,15 @@ export function WeaversSareesPage() {
           <div className="master-list-title-row"><h2 className="master-grid-title">Saree entries</h2><span className="master-count">{visibleEntries.length}</span></div>
           <label className="search-field"><span className="search-field__icon" aria-hidden="true"><Search size={17} /></span><span className="visually-hidden">Search saree entries by code, weaver, bill, customer or company</span><input className="input" type="search" placeholder="Search code, bill, customer or weaver" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
           <DateField label="Date" value={lookupDate} containerClassName="sarees-field sarees-field--lookup" onChange={setLookupDate} />
-          <Button type="button" variant="secondary" className="sarees-clear-filter" disabled={!lookupDate && !search.trim()} onClick={() => { setLookupDate(''); setSearch('') }}><X size={16} aria-hidden="true" /> Clear filter</Button>
+          <label className="field sarees-field sarees-field--status">
+            <span className="field__label">Status</span>
+            <select className="input" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as '' | 'AVAILABLE' | 'SOLD')}>
+              <option value="">All statuses</option>
+              <option value="AVAILABLE">Available</option>
+              <option value="SOLD">Sold</option>
+            </select>
+          </label>
+          <Button type="button" variant="secondary" className="sarees-clear-filter" disabled={!lookupDate && !search.trim() && !statusFilter} onClick={() => { setLookupDate(''); setSearch(''); setStatusFilter('') }}><X size={16} aria-hidden="true" /> Clear filter</Button>
           <Button className="master-add-button" onClick={() => { void openForm() }}>Add entry</Button>
         </div>
 

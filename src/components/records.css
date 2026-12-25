@@ -15,9 +15,14 @@
 .records-page .sarees-lookup-header { flex-wrap: nowrap; align-items: center; gap: 10px; padding: 16px 20px; }
 .records-page .sarees-lookup-header .master-list-title-row { flex: 0 0 auto; }
 .records-page .sarees-lookup-header .search-field { flex: 1 1 200px; min-width: 160px; max-width: 340px; margin-left: auto; }
-.records-page .sarees-field--lookup { width: auto; max-width: none; flex: 0 0 auto; grid-template-columns: auto minmax(142px, 162px); align-items: center; column-gap: 8px; }
-.records-page .sarees-field--lookup > .field__label { padding-top: 0; color: #1c304b; font-size: 13px; font-weight: 600; white-space: nowrap; }
-.records-page .sarees-field--lookup .input { min-height: 40px; font-size: 13px; }
+.records-page .sarees-field--lookup,
+.records-page .sarees-field--status { width: auto; max-width: none; flex: 0 0 auto; align-items: center; column-gap: 8px; }
+.records-page .sarees-field--lookup { grid-template-columns: auto minmax(142px, 162px); }
+.records-page .sarees-field--status { grid-template-columns: auto minmax(112px, 128px); }
+.records-page .sarees-field--lookup > .field__label,
+.records-page .sarees-field--status > .field__label { padding-top: 0; color: #1c304b; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.records-page .sarees-field--lookup .input,
+.records-page .sarees-field--status .input { min-height: 40px; font-size: 13px; }
 .records-page .sarees-clear-filter { flex: 0 0 auto; min-height: 42px; padding: 8px 12px; white-space: nowrap; }
 .records-page .sarees-lookup-header .master-add-button { min-height: 42px; padding-inline: 16px; }
 .records-page .sarees-lookup .sarees-table-wrap { border: 0; border-radius: 0; }
@@ -49,6 +54,7 @@
   .records-page .sarees-lookup-header { align-items: stretch; padding: 16px 18px; }
   .records-page .sarees-lookup-header .search-field { flex-basis: 100%; width: 100%; }
   .records-page .sarees-field--lookup { width: 100%; grid-template-columns: auto minmax(0, 1fr); }
+  .records-page .sarees-field--status { flex: 1 1 150px; grid-template-columns: auto minmax(0, 1fr); }
   .records-page .sarees-clear-filter, .records-page .sarees-lookup-header .master-add-button { flex: 1 1 140px; }
   .records-page .sarees-lookup .sarees-table-wrap::before { content: 'Swipe sideways to see all columns'; display: block; padding: 8px 12px; background: #f8fafc; color: #718197; font-size: 12px; }
   .records-saree-modal .sarees-head-row { grid-template-columns: 1fr; }
