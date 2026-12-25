@@ -364,7 +364,7 @@ select.input {
   flex-shrink: 0;
 }
 
-.page:has(.table-view-footer) :is(.master-grid-section, .sales-report-card):has(.table-view-footer) > :is(.table-wrap, .sarees-table-wrap, .sales-report-table-wrap) {
+.page:has(.table-view-footer) :is(.master-grid-section, .sales-report-card):has(.table-view-footer) > :is(.table-wrap, .sarees-table-wrap, .sales-report-table-wrap, .return-history-table-wrap) {
   flex: 1 1 auto;
   min-width: 0;
   min-height: 0;
@@ -374,7 +374,7 @@ select.input {
   scrollbar-width: thin;
 }
 
-.page:has(.table-view-footer) :is(.master-grid-section, .sales-report-card):has(.table-view-footer) > :is(.table-wrap, .sarees-table-wrap, .sales-report-table-wrap) > table > thead th {
+.page:has(.table-view-footer) :is(.master-grid-section, .sales-report-card):has(.table-view-footer) > :is(.table-wrap, .sarees-table-wrap, .sales-report-table-wrap, .return-history-table-wrap) > table > thead th {
   position: sticky;
   top: 0;
   z-index: 2;

@@ -24,7 +24,7 @@ export function TableViewFooter({
     const footer = footerRef.current
     const section = footer?.closest('.master-grid-section, .sales-report-card')
     const scroller = section?.querySelector<HTMLElement>(
-      ':scope > .table-wrap, :scope > .sarees-table-wrap, :scope > .sales-report-table-wrap',
+      ':scope > .table-wrap, :scope > .sarees-table-wrap, :scope > .sales-report-table-wrap, :scope > .return-history-table-wrap',
     )
     if (scroller) scroller.scrollTop = 0
   }, [page, pageSize, total])
