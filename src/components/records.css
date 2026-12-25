@@ -32,6 +32,16 @@
 .records-page .sarees-table--result .sarees-table__empty { height: 180px; text-align: center; color: #8492a3; }
 .records-page .sarees-table--result .master-action { margin-left: 4px; }
 .records-saree-modal .sarees-card { gap: 16px; padding: 0; border: 0; }
+.records-saree-modal .sarees-table thead th { border: 0; border-bottom: 1px solid #e7edf4; background: #f8fafc; color: #718197; font-size: 11px; text-transform: uppercase; }
+.records-saree-modal .sarees-table-wrap { overflow: hidden; }
+.records-saree-modal .sarees-table { width: 100%; min-width: 0; table-layout: fixed; }
+.records-saree-modal .sarees-col--sno { width: 42px; }
+.records-saree-modal .sarees-col--ref-code { width: 82px; }
+.records-saree-modal .sarees-col--description { width: auto; min-width: 0; }
+.records-saree-modal .sarees-col--qty { width: 84px; }
+.records-saree-modal .sarees-col--capture { width: 35%; }
+.records-saree-modal .sarees-col--action { width: 68px; padding-right: 8px; padding-left: 6px; text-align: center; }
+.records-saree-modal .sarees-row-actions { justify-content: center; }
 .records-saree-modal .sarees-head-row { gap: 16px; }
 .records-saree-modal .sarees-field { grid-template-columns: 1fr; gap: 6px; }
 .records-saree-modal .sarees-field > .field__label { padding-top: 0; }
@@ -42,6 +52,43 @@
 .records-saree-modal .sarees-btn--clear:hover:not(:disabled) { background: #159cb8; border-color: #159cb8; color: #fff; box-shadow: 0 5px 12px rgba(15, 127, 151, 0.24); }
 .records-saree-modal .sarees-btn--close { border-color: #f1c3c8; color: #b42333; }
 .records-saree-modal .sarees-btn--close:hover:not(:disabled) { background: #d64550; border-color: #d64550; color: #fff; box-shadow: 0 5px 12px rgba(182, 35, 51, 0.22); }
+@media (max-width: 900px) {
+  .records-saree-modal .sarees-head-row { grid-template-columns: 1fr; }
+  .records-saree-modal .sarees-table-wrap { overflow: visible; border: 0; border-radius: 0; }
+  .records-saree-modal .sarees-table { display: block; min-width: 0; table-layout: auto; }
+  .records-saree-modal .sarees-table thead { display: none; }
+  .records-saree-modal .sarees-table tbody { display: grid; gap: 12px; }
+  .records-saree-modal .sarees-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 88px 68px;
+    grid-template-areas:
+      "sno sno action"
+      "code code qty"
+      "desc desc desc"
+      "capture capture capture";
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid #e1e9f2;
+    border-radius: 10px;
+    background: #f8fafc;
+  }
+  .records-saree-modal .sarees-table tbody td { display: block; width: auto; min-width: 0; padding: 0; border: 0; text-align: left; }
+  .records-saree-modal .sarees-table tbody td::before { display: block; margin-bottom: 4px; color: #62748a; font-size: 12px; font-weight: 600; }
+  .records-saree-modal .sarees-table tbody td:nth-child(1) { grid-area: sno; align-self: center; font-weight: 600; }
+  .records-saree-modal .sarees-table tbody td:nth-child(1)::before { display: inline; content: 'Entry '; }
+  .records-saree-modal .sarees-table tbody td:nth-child(2) { grid-area: code; }
+  .records-saree-modal .sarees-table tbody td:nth-child(2)::before { content: 'Saree code'; }
+  .records-saree-modal .sarees-table tbody td:nth-child(3) { grid-area: desc; }
+  .records-saree-modal .sarees-table tbody td:nth-child(3)::before { content: 'Saree description'; }
+  .records-saree-modal .sarees-table tbody td:nth-child(4) { grid-area: qty; }
+  .records-saree-modal .sarees-table tbody td:nth-child(4)::before { content: 'Qty'; }
+  .records-saree-modal .sarees-table tbody td:nth-child(5) { grid-area: capture; }
+  .records-saree-modal .sarees-table tbody td:nth-child(5)::before { content: 'Capture the image'; }
+  .records-saree-modal .sarees-table tbody td:nth-child(6) { grid-area: action; align-self: center; justify-self: end; }
+  .records-saree-modal .sarees-table tbody td:nth-child(6)::before { display: none; }
+  .records-saree-modal .sarees-row-actions { justify-content: flex-end; }
+}
+
 @media (max-width: 1100px) {
   .records-page .sarees-lookup-header { flex-wrap: wrap; }
   .records-page .sarees-lookup-header .search-field { flex: 1 1 220px; max-width: none; margin-left: 0; }
@@ -57,23 +104,5 @@
   .records-page .sarees-field--status { flex: 1 1 150px; grid-template-columns: auto minmax(0, 1fr); }
   .records-page .sarees-clear-filter, .records-page .sarees-lookup-header .master-add-button { flex: 1 1 140px; }
   .records-page .sarees-lookup .sarees-table-wrap::before { content: 'Swipe sideways to see all columns'; display: block; padding: 8px 12px; background: #f8fafc; color: #718197; font-size: 12px; }
-  .records-saree-modal .sarees-head-row { grid-template-columns: 1fr; }
-  .records-saree-modal .sarees-table-wrap { overflow: visible; border: 0; }
-  .records-saree-modal .sarees-card .sarees-table { display: block; min-width: 0; }
-  .records-saree-modal .sarees-card .sarees-table thead { display: none; }
-  .records-saree-modal .sarees-card .sarees-table tbody { display: grid; gap: 12px; }
-  .records-saree-modal .sarees-card .sarees-table tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px; border: 1px solid #e1e9f2; border-radius: 10px; background: #f8fafc; }
-  .records-saree-modal .sarees-card .sarees-table tbody td { display: block; width: auto; min-width: 0; padding: 0; border: 0; text-align: left; }
-  .records-saree-modal .sarees-card .sarees-table tbody td::before { display: block; margin-bottom: 4px; color: #62748a; font-size: 12px; font-weight: 600; }
-  .records-saree-modal .sarees-card .sarees-table tbody td:nth-child(1) { grid-column: 1 / -1; font-weight: 600; }
-  .records-saree-modal .sarees-card .sarees-table tbody td:nth-child(1)::before { display: inline; content: 'Entry '; }
-  .records-saree-modal .sarees-card .sarees-table tbody td:nth-child(2)::before { content: 'SI code'; }
-  .records-saree-modal .sarees-card .sarees-table tbody td:nth-child(3)::before { content: 'Reference code'; }
-  .records-saree-modal .sarees-card .sarees-table tbody td:nth-child(4)::before { content: 'Brand'; }
-  .records-saree-modal .sarees-card .sarees-table tbody td:nth-child(5)::before { content: 'Item'; }
-  .records-saree-modal .sarees-card .sarees-table tbody td:nth-child(6)::before { content: 'Quantity'; }
-  .records-saree-modal .sarees-card .sarees-table tbody td:nth-child(7) { grid-column: 1 / -1; }
-  .records-saree-modal .sarees-card .sarees-table tbody td:nth-child(7)::before { content: 'Image'; }
-  .records-saree-modal .sarees-card .sarees-table tbody td:nth-child(8) { grid-column: 1 / -1; }
   .records-saree-modal .sarees-form-actions .btn { flex: 1 1 auto; }
 }

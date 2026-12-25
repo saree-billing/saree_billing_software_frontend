@@ -322,12 +322,18 @@ export function WeaversSareesPage() {
                 <th scope="col" className="sarees-col--sno">
                   #
                 </th>
-                <th scope="col">Saree Code</th>
-                <th scope="col" className="sarees-col--description">Saree Description</th>
+                <th scope="col" className="sarees-col--ref-code">
+                  Saree Code
+                </th>
+                <th scope="col" className="sarees-col--description">
+                  Saree Description
+                </th>
                 <th scope="col" className="sarees-col--qty">
                   Qty
                 </th>
-                <th scope="col">Capture the image</th>
+                <th scope="col" className="sarees-col--capture">
+                  Capture the image
+                </th>
                 <th scope="col" className="sarees-col--action">
                   Action
                 </th>
