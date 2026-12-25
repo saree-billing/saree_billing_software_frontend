@@ -351,15 +351,14 @@
   table-layout: fixed;
 }
 
-.sales-pos-table th:nth-child(1) { width: 3%; }
-.sales-pos-table th:nth-child(2) { width: 8%; }
-.sales-pos-table th:nth-child(3) { width: 29%; }
-.sales-pos-table th:nth-child(4) { width: 7%; }
-.sales-pos-table th:nth-child(5) { width: 11%; }
-.sales-pos-table th:nth-child(6) { width: 10%; }
-.sales-pos-table th:nth-child(7) { width: 8%; }
-.sales-pos-table th:nth-child(8) { width: 14%; }
-.sales-pos-table th:nth-child(9) { width: 10%; }
+.sales-pos-table th:nth-child(1) { width: 5%; }
+.sales-pos-table th:nth-child(2) { width: 18%; }
+.sales-pos-table th:nth-child(3) { width: 9%; }
+.sales-pos-table th:nth-child(4) { width: 15%; }
+.sales-pos-table th:nth-child(5) { width: 13%; }
+.sales-pos-table th:nth-child(6) { width: 11%; }
+.sales-pos-table th:nth-child(7) { width: 16%; }
+.sales-pos-table th:nth-child(8) { width: 13%; }
 
 .sales-pos-table :is(th, td) {
   padding: 9px 8px;
