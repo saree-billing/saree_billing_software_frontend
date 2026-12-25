@@ -27,7 +27,7 @@
 
 .business-report-filters {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 1fr) auto;
   align-items: end;
   gap: 8px 10px;
   padding: 12px 24px;
@@ -796,7 +796,7 @@
 
 .sales-report-filters--sales {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 1fr)) auto;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr) repeat(3, minmax(0, 1fr)) auto;
 }
 
 .sales-report-filters--sales .field {
