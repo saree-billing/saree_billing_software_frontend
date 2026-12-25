@@ -16,6 +16,14 @@ import { ImageCaptureCell } from './ImageCaptureCell'
 import { ddMmYyyyToIso, emptyLine, formatSiCode, isValidDdMmYyyy, siCodeNumber, todayDdMmYyyy, type SareeLine, type SavedEntry } from './sarees-types'
 import './sarees.css'
 
+type EntrySortKey = 'siCodes' | 'weaverName' | 'date' | 'status' | 'price' | 'customerName' | 'billedCompany' | 'billNo'
+
+function entryDateSortValue(value: string): string {
+  const ddMmYyyy = /^(\d{2})-(\d{2})-(\d{4})$/.exec(value)
+  if (ddMmYyyy) return `${ddMmYyyy[3]}${ddMmYyyy[2]}${ddMmYyyy[1]}`
+  return value.replace(/-/g, '')
+}
+
 async function imageData(url: string): Promise<string> {
   const blob = await (await fetch(url)).blob()
   if (blob.size > 500000 || !['image/png', 'image/jpeg', 'image/webp'].includes(blob.type)) throw new Error('Images must be PNG, JPEG or WebP and under 500 KB.')
@@ -50,7 +58,7 @@ export function WeaversSareesPage() {
   const [lookupDate, setLookupDate] = useState('')
   const [statusFilter, setStatusFilter] = useState<'' | 'AVAILABLE' | 'SOLD'>('')
   const [search, setSearch] = useState('')
-  const [page, setPage] = useState(1); const [pageSize, setPageSize] = useState(10); const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc')
+  const [page, setPage] = useState(1); const [pageSize, setPageSize] = useState(10); const [sortKey, setSortKey] = useState<EntrySortKey>('siCodes'); const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc')
 
   useLayoutEffect(() => {
     const controller = new AbortController()
@@ -250,11 +258,41 @@ export function WeaversSareesPage() {
     catch (error) { if (!cached) setNotice({ tone: 'error', text: error instanceof Error ? error.message : 'Unable to load entry.' }) }
   }
 
-  useEffect(() => { setPage(1) }, [search, lookupDate, statusFilter, pageSize])
+  useEffect(() => { setPage(1) }, [search, lookupDate, statusFilter, pageSize, sortKey, sortDirection])
   const activeDate = isValidDdMmYyyy(lookupDate) ? lookupDate : ''
   const visibleEntries = useMemo(() => entries.filter((entry) => (!activeDate || entry.date === activeDate) && (!statusFilter || (entry.status ?? 'AVAILABLE') === statusFilter) && `${entry.siCodes} ${entry.weaverName} ${entry.date} ${entry.billNo ?? ''} ${entry.customerName ?? ''} ${entry.billedCompany ?? ''}`.toLowerCase().includes(search.trim().toLowerCase())), [activeDate, entries, search, statusFilter])
-  const sortedEntries = useMemo(() => [...visibleEntries].sort((a, b) => (Number(a.siCodes.split(',')[0]) - Number(b.siCodes.split(',')[0])) * (sortDirection === 'asc' ? 1 : -1)), [visibleEntries, sortDirection])
+  const sortedEntries = useMemo(() => {
+    const direction = sortDirection === 'asc' ? 1 : -1
+    const valueFor = (entry: SavedEntry): string | number => {
+      switch (sortKey) {
+        case 'siCodes': { const firstCode = Number(entry.siCodes.split(',')[0]); return Number.isFinite(firstCode) ? firstCode : 0 }
+        case 'weaverName': return entry.weaverName ?? ''
+        case 'date': return entryDateSortValue(entry.date)
+        case 'status': return entry.status ?? 'AVAILABLE'
+        case 'price': { const price = Number(String(entry.price ?? '').replace(/[^\d.-]/g, '')); return Number.isFinite(price) ? price : 0 }
+        case 'customerName': return entry.customerName ?? ''
+        case 'billedCompany': return entry.billedCompany ?? ''
+        case 'billNo': return entry.billNo ?? ''
+      }
+    }
+    return [...visibleEntries].sort((a, b) => {
+      const left = valueFor(a)
+      const right = valueFor(b)
+      if (typeof left === 'number' && typeof right === 'number') return (left - right) * direction
+      return String(left).localeCompare(String(right), undefined, { numeric: true, sensitivity: 'base' }) * direction
+    })
+  }, [visibleEntries, sortKey, sortDirection])
   const pageEntries = sortedEntries.slice((page - 1) * pageSize, page * pageSize)
+  const changeSort = (key: EntrySortKey) => {
+    if (key === sortKey) setSortDirection((value) => (value === 'asc' ? 'desc' : 'asc'))
+    else { setSortKey(key); setSortDirection('asc') }
+  }
+  const ariaSort = (key: EntrySortKey): 'ascending' | 'descending' | 'none' => sortKey === key ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'
+  const sortHeader = (key: EntrySortKey, label: string) => (
+    <button type="button" className="master-sort" onClick={() => changeSort(key)}>
+      {label} <span aria-hidden="true">{sortKey === key ? (sortDirection === 'asc' ? '\u2191' : '\u2193') : '\u2195'}</span>
+    </button>
+  )
 
   return (
     <div className="sarees-page master-page records-page">
@@ -445,14 +483,14 @@ export function WeaversSareesPage() {
           <table className="sarees-table sarees-table--result">
             <thead>
               <tr>
-                <th scope="col"><button type="button" className="master-sort" onClick={() => setSortDirection((value) => value === 'asc' ? 'desc' : 'asc')}>Saree Codes {sortDirection === 'asc' ? '↑' : '↓'}</button></th>
-                <th scope="col">Weaver Name</th>
-                <th scope="col">Date</th>
-                <th scope="col">Status</th>
-                <th scope="col">Amount</th>
-                <th scope="col">Customer</th>
-                <th scope="col">Billed Company</th>
-                <th scope="col">Bill No.</th>
+                <th scope="col" aria-sort={ariaSort('siCodes')}>{sortHeader('siCodes', 'Saree Codes')}</th>
+                <th scope="col" aria-sort={ariaSort('weaverName')}>{sortHeader('weaverName', 'Weaver Name')}</th>
+                <th scope="col" aria-sort={ariaSort('date')}>{sortHeader('date', 'Date')}</th>
+                <th scope="col" aria-sort={ariaSort('status')}>{sortHeader('status', 'Status')}</th>
+                <th scope="col" aria-sort={ariaSort('price')}>{sortHeader('price', 'Amount')}</th>
+                <th scope="col" aria-sort={ariaSort('customerName')}>{sortHeader('customerName', 'Customer')}</th>
+                <th scope="col" aria-sort={ariaSort('billedCompany')}>{sortHeader('billedCompany', 'Billed Company')}</th>
+                <th scope="col" aria-sort={ariaSort('billNo')}>{sortHeader('billNo', 'Bill No.')}</th>
                 <th scope="col" className="sarees-col--action">
                   Action
                 </th>
