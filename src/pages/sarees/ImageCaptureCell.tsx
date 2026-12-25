@@ -62,7 +62,7 @@ export function ImageCaptureCell({ id, label, value, onChange }: ImageCaptureCel
   }
 
   return (
-    <div className="sarees-capture">
+    <div className={value ? 'sarees-capture' : 'sarees-capture sarees-capture--empty'}>
       {value ? (
         <div className="sarees-capture__preview">
           <img src={value.url} alt="" className="sarees-capture__thumb" />

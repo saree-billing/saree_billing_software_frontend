@@ -244,6 +244,39 @@
   gap: var(--space-8);
 }
 
+.sarees-capture--empty {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sarees-capture--empty .sarees-drop {
+  flex: 1 1 90px;
+  min-width: 0;
+  min-height: 32px;
+  padding: 3px 6px;
+  border-radius: var(--radius-sm);
+}
+
+.sarees-capture--empty .sarees-drop__text {
+  font-size: 11px;
+  line-height: 1.15;
+}
+
+.sarees-capture--empty .sarees-capture__actions {
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+
+.sarees-capture--empty .sarees-capture__actions .btn {
+  min-height: 30px;
+  padding: 4px 7px;
+  gap: 4px;
+  border-radius: 7px;
+  font-size: 11px;
+}
+
 .sarees-drop {
   display: flex;
   align-items: center;
