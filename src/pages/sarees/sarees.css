@@ -408,17 +408,6 @@
   gap: var(--space-12);
 }
 
-.sarees-lookup-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: start;
-  gap: var(--space-16);
-}
-
-.sarees-field--lookup {
-  max-width: 320px;
-}
-
 .sarees-lookup-note {
   color: var(--color-ink-meta);
   font-size: var(--font-size-caption);

@@ -12,9 +12,14 @@
 .records-billing .billing-history__accounts { margin-bottom: 0; }
 .records-billing .table-panel { border: 1px solid #e7edf4; border-radius: 10px; }
 .records-page .sarees-lookup { display: block; }
-.records-page .sarees-lookup-row { align-items: center; padding: 16px 24px; gap: 12px; }
-.records-page .sarees-field--lookup { width: min(300px, 100%); }
-.records-page .records-filter-button { min-height: 40px; }
+.records-page .sarees-lookup-header { flex-wrap: nowrap; align-items: center; gap: 10px; padding: 16px 20px; }
+.records-page .sarees-lookup-header .master-list-title-row { flex: 0 0 auto; }
+.records-page .sarees-lookup-header .search-field { flex: 1 1 200px; min-width: 160px; max-width: 340px; margin-left: auto; }
+.records-page .sarees-field--lookup { width: auto; max-width: none; flex: 0 0 auto; grid-template-columns: auto minmax(142px, 162px); align-items: center; column-gap: 8px; }
+.records-page .sarees-field--lookup > .field__label { padding-top: 0; color: #1c304b; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.records-page .sarees-field--lookup .input { min-height: 40px; font-size: 13px; }
+.records-page .sarees-clear-filter { flex: 0 0 auto; min-height: 42px; padding: 8px 12px; white-space: nowrap; }
+.records-page .sarees-lookup-header .master-add-button { min-height: 42px; padding-inline: 16px; }
 .records-page .sarees-lookup .sarees-table-wrap { border: 0; border-radius: 0; }
 .records-page .sarees-table--result { min-width: 600px; }
 .records-page .sarees-table--result thead th { border: 0; border-bottom: 1px solid #e7edf4; background: #f8fafc; color: #718197; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
@@ -32,11 +37,19 @@
 .records-saree-modal .sarees-btn--clear:hover:not(:disabled) { background: #159cb8; border-color: #159cb8; color: #fff; box-shadow: 0 5px 12px rgba(15, 127, 151, 0.24); }
 .records-saree-modal .sarees-btn--close { border-color: #f1c3c8; color: #b42333; }
 .records-saree-modal .sarees-btn--close:hover:not(:disabled) { background: #d64550; border-color: #d64550; color: #fff; box-shadow: 0 5px 12px rgba(182, 35, 51, 0.22); }
+@media (max-width: 1100px) {
+  .records-page .sarees-lookup-header { flex-wrap: wrap; }
+  .records-page .sarees-lookup-header .search-field { flex: 1 1 220px; max-width: none; margin-left: 0; }
+}
+
 @media (max-width: 600px) {
   .records-list__toolbar { width: 100%; }
   .records-list__toolbar .search-field { max-width: none; flex: 1 1 180px; }
   .records-billing > .stack { padding: 16px; }
-  .records-page .sarees-lookup-row { padding: 16px 18px; }
+  .records-page .sarees-lookup-header { align-items: stretch; padding: 16px 18px; }
+  .records-page .sarees-lookup-header .search-field { flex-basis: 100%; width: 100%; }
+  .records-page .sarees-field--lookup { width: 100%; grid-template-columns: auto minmax(0, 1fr); }
+  .records-page .sarees-clear-filter, .records-page .sarees-lookup-header .master-add-button { flex: 1 1 140px; }
   .records-page .sarees-lookup .sarees-table-wrap::before { content: 'Swipe sideways to see all columns'; display: block; padding: 8px 12px; background: #f8fafc; color: #718197; font-size: 12px; }
   .records-saree-modal .sarees-head-row { grid-template-columns: 1fr; }
   .records-saree-modal .sarees-table-wrap { overflow: visible; border: 0; }

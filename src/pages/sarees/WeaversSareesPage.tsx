@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Alert, Toast } from '../../components/ui/States'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
-import { Eye, Filter, Search, Trash2 } from 'lucide-react'
+import { Eye, Search, Trash2, X } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
 import { SelectField } from '../../components/ui/SelectField'
@@ -47,8 +47,6 @@ export function WeaversSareesPage() {
   const [entries, setEntries] = useState<SavedEntry[]>([])
   const [viewEntry, setViewEntry] = useState<Awaited<ReturnType<typeof sareeEntriesApi.get>> | null>(null)
   const [lookupDate, setLookupDate] = useState('')
-  const [lookupError, setLookupError] = useState<string | null>(null)
-  const [lookupRows, setLookupRows] = useState<SavedEntry[] | null>(null)
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1); const [pageSize, setPageSize] = useState(10); const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc')
 
@@ -214,7 +212,6 @@ export function WeaversSareesPage() {
     const payloadLines = await Promise.all(lines.map(async (line) => ({ ...line, image: line.image ? { name: line.image.name, data: await imageData(line.image.url) } : null })))
     const newEntries = await sareeEntriesApi.create({ weaverId, date: ddMmYyyyToIso(date), lines: payloadLines })
     setEntries((current) => [...newEntries, ...current].sort((a, b) => Number(b.siCodes.split(',')[0]) - Number(a.siCodes.split(',')[0])))
-    setLookupRows(null)
     clearForm()
     setFormOpen(false)
     setNotice({
@@ -236,22 +233,12 @@ export function WeaversSareesPage() {
     try {
       await sareeEntriesApi.remove(id)
       setEntries((current) => current.filter((entry) => entry.id !== id))
-      setLookupRows((current) => (current ? current.filter((entry) => entry.id !== id) : current))
       setNotice({ tone: 'success', text: 'Saree entry removed.' })
     } catch (error) {
       setNotice({ tone: 'error', text: error instanceof Error ? error.message : 'Unable to remove entry.' })
     } finally {
       setRemovingId(null)
     }
-  }
-
-  const handleGetAllDate = () => {
-    if (lookupDate && !isValidDdMmYyyy(lookupDate)) {
-      setLookupError('Enter the date as dd-mm-yyyy.')
-      return
-    }
-    setLookupError(null)
-    setLookupRows(lookupDate ? entries.filter((entry) => entry.date === lookupDate) : entries)
   }
 
   const showEntry = async (id: string) => {
@@ -261,8 +248,9 @@ export function WeaversSareesPage() {
     catch (error) { if (!cached) setNotice({ tone: 'error', text: error instanceof Error ? error.message : 'Unable to load entry.' }) }
   }
 
-  useEffect(() => { setPage(1) }, [search, lookupRows, pageSize])
-  const visibleEntries = useMemo(() => (lookupRows ?? entries).filter((entry) => `${entry.siCodes} ${entry.weaverName} ${entry.date} ${entry.billNo ?? ''} ${entry.customerName ?? ''} ${entry.billedCompany ?? ''}`.toLowerCase().includes(search.trim().toLowerCase())), [entries, lookupRows, search])
+  useEffect(() => { setPage(1) }, [search, lookupDate, pageSize])
+  const activeDate = isValidDdMmYyyy(lookupDate) ? lookupDate : ''
+  const visibleEntries = useMemo(() => entries.filter((entry) => (!activeDate || entry.date === activeDate) && `${entry.siCodes} ${entry.weaverName} ${entry.date} ${entry.billNo ?? ''} ${entry.customerName ?? ''} ${entry.billedCompany ?? ''}`.toLowerCase().includes(search.trim().toLowerCase())), [activeDate, entries, search])
   const sortedEntries = useMemo(() => [...visibleEntries].sort((a, b) => (Number(a.siCodes.split(',')[0]) - Number(b.siCodes.split(',')[0])) * (sortDirection === 'asc' ? 1 : -1)), [visibleEntries, sortDirection])
   const pageEntries = sortedEntries.slice((page - 1) * pageSize, page * pageSize)
 
@@ -423,21 +411,12 @@ export function WeaversSareesPage() {
       </Modal> : null}
 
       <section className="sarees-lookup master-grid-section records-list" aria-label="Saved saree entries">
-        <div className="master-list-header"><div><div className="master-list-title-row"><h2 className="master-grid-title">Saree entries</h2><span className="master-count">{visibleEntries.length}</span></div></div><label className="search-field"><span className="search-field__icon" aria-hidden="true"><Search size={17} /></span><span className="visually-hidden">Search saree entries by code, weaver, bill, customer or company</span><input className="input" type="search" placeholder="Search code, bill, customer or weaver" value={search} onChange={(event) => setSearch(event.target.value)} /></label><Button className="master-add-button" onClick={() => { void openForm() }}>Add entry</Button></div>
-        <div className="sarees-lookup-row">
-          <DateField
-            label="Date"
-            value={lookupDate}
-            error={lookupError ?? undefined}
-            containerClassName="sarees-field sarees-field--lookup"
-            onChange={(next) => {
-              setLookupDate(next)
-              if (lookupError) setLookupError(null)
-            }}
-          />
-          <Button type="button" variant="secondary" className="records-filter-button" onClick={handleGetAllDate}>
-            <Filter size={16} aria-hidden="true" /> Filter entries
-          </Button>
+        <div className="master-list-header sarees-lookup-header">
+          <div className="master-list-title-row"><h2 className="master-grid-title">Saree entries</h2><span className="master-count">{visibleEntries.length}</span></div>
+          <label className="search-field"><span className="search-field__icon" aria-hidden="true"><Search size={17} /></span><span className="visually-hidden">Search saree entries by code, weaver, bill, customer or company</span><input className="input" type="search" placeholder="Search code, bill, customer or weaver" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
+          <DateField label="Date" value={lookupDate} containerClassName="sarees-field sarees-field--lookup" onChange={setLookupDate} />
+          <Button type="button" variant="secondary" className="sarees-clear-filter" disabled={!lookupDate && !search.trim()} onClick={() => { setLookupDate(''); setSearch('') }}><X size={16} aria-hidden="true" /> Clear filter</Button>
+          <Button className="master-add-button" onClick={() => { void openForm() }}>Add entry</Button>
         </div>
 
         <div className="sarees-table-wrap">
@@ -461,7 +440,7 @@ export function WeaversSareesPage() {
               {visibleEntries.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="sarees-table__empty">
-                    {lookupRows ? 'No entries match this date.' : 'No entries yet. Choose Add entry to get started.'}
+                    {entries.length === 0 ? 'No entries yet. Choose Add entry to get started.' : 'No entries match the current filters.'}
                   </td>
                 </tr>
               ) : (
