@@ -1126,21 +1126,22 @@
 }
 
 .address-preview-modal {
-  width: min(1000px, 100%);
-  max-width: 1000px;
+  width: min(760px, 100%);
+  max-width: 760px;
 }
 
 .address-preview-modal .modal__body {
   padding: 0;
   overflow: hidden;
+  background: #dbe5e4;
 }
 
 .address-preview-frame {
   display: block;
   width: 100%;
-  height: min(68vh, 720px);
+  height: min(76vh, calc(100vh - 190px), 820px);
   border: 0;
-  background: white;
+  background: #dbe5e4;
 }
 
 /* ─── Responsive ────────────────────────────────────────────────────────── */
