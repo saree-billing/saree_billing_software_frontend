@@ -4,6 +4,7 @@ import { CirclePlus, Search, Undo2 } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { Modal } from '../../components/ui/Modal'
+import { SearchableSelect } from '../../components/ui/SearchableSelect'
 import { EmptyState, LoadingState, Toast } from '../../components/ui/States'
 import { TableViewFooter } from '../../components/TableViewFooter'
 import {
@@ -82,6 +83,31 @@ export function ReturnCreditDebitNotePage({ company }: { company: BusinessCompan
   const [historyPage, setHistoryPage] = useState(1)
   const [historyPageSize, setHistoryPageSize] = useState(10)
 
+  const [salesRecords, setSalesRecords] = useState<BusinessRecord[]>([])
+  const [salesLoading, setSalesLoading] = useState(true)
+
+  useLayoutEffect(() => {
+    const controller = new AbortController()
+    const cachedSales = businessRecordsApi.peekList(company, 'sales-entry')
+    if (cachedSales) {
+      setSalesRecords(cachedSales)
+      setSalesLoading(false)
+    } else {
+      setSalesRecords([])
+      setSalesLoading(true)
+    }
+    businessRecordsApi
+      .list(company, 'sales-entry', {}, controller.signal)
+      .then((fresh) => {
+        if (!controller.signal.aborted) setSalesRecords(fresh)
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (!controller.signal.aborted) setSalesLoading(false)
+      })
+    return () => controller.abort()
+  }, [company])
+
   useLayoutEffect(() => {
     const controller = new AbortController()
     const cached = businessRecordsApi.peekList(company, 'return-credit-debit-note')
@@ -113,6 +139,35 @@ export function ReturnCreditDebitNotePage({ company }: { company: BusinessCompan
   }, [company])
 
   const historyRows = useMemo(() => makeHistoryRows(history), [history])
+  const invoiceOptions = useMemo(() => {
+    const invoices = new Map<string, { invoiceNo: string; customerName: string; date: string }>()
+    for (const record of salesRecords) {
+      const values = record.values
+      if (values.returned === 'true') continue
+      const invoiceNo = (values.invoiceNo ?? '').trim()
+      if (!invoiceNo) continue
+      const existing = invoices.get(invoiceNo)
+      if (!existing) {
+        invoices.set(invoiceNo, {
+          invoiceNo,
+          customerName: values.customerName ?? '',
+          date: record.date,
+        })
+      } else if (!existing.customerName && values.customerName) {
+        existing.customerName = values.customerName
+      }
+    }
+    return [...invoices.values()]
+      .sort(
+        (a, b) =>
+          b.date.localeCompare(a.date) ||
+          b.invoiceNo.localeCompare(a.invoiceNo, undefined, { numeric: true }),
+      )
+      .map((invoice) => ({
+        value: invoice.invoiceNo,
+        label: `${invoice.invoiceNo} — ${invoice.customerName || 'Unknown customer'}`,
+      }))
+  }, [salesRecords])
 
   useEffect(() => {
     setHistoryPage(1)
@@ -139,6 +194,10 @@ export function ReturnCreditDebitNotePage({ company }: { company: BusinessCompan
   const openReturnModal = () => {
     clearAll()
     setReturnOpen(true)
+    void businessRecordsApi
+      .list(company, 'sales-entry')
+      .then(setSalesRecords)
+      .catch(() => undefined)
   }
 
   const closeReturnModal = () => {
@@ -159,15 +218,16 @@ export function ReturnCreditDebitNotePage({ company }: { company: BusinessCompan
     else closeReturnModal()
   }
 
-  const search = async () => {
-    if (!query.trim()) {
-      setNotice({ tone: 'error', text: 'Enter the original Invoice Number.' })
+  const search = async (invoiceQuery?: string) => {
+    const target = (invoiceQuery ?? query).trim()
+    if (!target) {
+      setNotice({ tone: 'error', text: 'Select the original Invoice Number.' })
       return
     }
     setSearching(true)
     setNotice(null)
     try {
-      const found = await businessRecordsApi.lookupReturn(company, query.trim())
+      const found = await businessRecordsApi.lookupReturn(company, target)
       setRows(found)
       setSelected([])
     } catch (error) {
@@ -208,6 +268,10 @@ export function ReturnCreditDebitNotePage({ company }: { company: BusinessCompan
       void businessRecordsApi
         .list(company, 'return-credit-debit-note')
         .then(setHistory)
+        .catch(() => undefined)
+      void businessRecordsApi
+        .list(company, 'sales-entry')
+        .then(setSalesRecords)
         .catch(() => undefined)
       setRows(null)
       setSelected([])
@@ -397,23 +461,34 @@ export function ReturnCreditDebitNotePage({ company }: { company: BusinessCompan
         >
           <div className="return-card return-bill-card">
             <div className="return-search">
-              <label className="field">
+              <div className="field">
                 <span className="field__label">
                   Invoice No <span className="field__required">*</span>
                 </span>
-                <input
-                  className="input"
+                <SearchableSelect
                   value={query}
-                  placeholder="Example: 06"
-                  onChange={(e) => setQuery(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault()
-                      void search()
-                    }
+                  options={invoiceOptions}
+                  onChange={(next) => {
+                    setQuery(next)
+                    setRows(null)
+                    setSelected([])
+                    setReason('')
+                    setNotice(null)
+                    if (next) void search(next)
                   }}
+                  placeholder={
+                    salesLoading
+                      ? 'Loading invoices…'
+                      : invoiceOptions.length
+                        ? 'Select invoice number'
+                        : 'No active invoices found'
+                  }
+                  disabled={searching || salesLoading}
+                  ariaLabel="Invoice number"
+                  searchPlaceholder="Search invoice or customer…"
+                  noResultsText="No active sales invoices found"
                 />
-              </label>
+              </div>
               <Button type="button" loading={searching} onClick={() => void search()}>
                 <Search size={16} /> Check
               </Button>
