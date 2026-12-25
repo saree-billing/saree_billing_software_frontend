@@ -511,7 +511,7 @@ export function ReturnCreditDebitNotePage({ company }: { company: BusinessCompan
             ) : rows?.length ? (
               <>
                 <div className="return-bill-details">
-                  <label className="field">
+                  <label className="field return-bill-customer">
                     <span className="field__label">Customer Name</span>
                     <input
                       className="input input--readonly"
@@ -519,7 +519,7 @@ export function ReturnCreditDebitNotePage({ company }: { company: BusinessCompan
                       readOnly
                     />
                   </label>
-                  <label className="field">
+                  <label className="field return-bill-invoice-no">
                     <span className="field__label">Invoice No</span>
                     <input
                       className="input input--readonly"
@@ -527,7 +527,7 @@ export function ReturnCreditDebitNotePage({ company }: { company: BusinessCompan
                       readOnly
                     />
                   </label>
-                  <label className="field">
+                  <label className="field return-bill-invoice-date">
                     <span className="field__label">Invoice Date</span>
                     <input
                       className="input input--readonly"
@@ -535,7 +535,7 @@ export function ReturnCreditDebitNotePage({ company }: { company: BusinessCompan
                       readOnly
                     />
                   </label>
-                  <label className="field">
+                  <label className="field return-bill-return-no">
                     <span className="field__label">Return No</span>
                     <input
                       className="input input--readonly"
@@ -543,7 +543,7 @@ export function ReturnCreditDebitNotePage({ company }: { company: BusinessCompan
                       readOnly
                     />
                   </label>
-                  <label className="field">
+                  <label className="field return-bill-return-date">
                     <span className="field__label">Return Date</span>
                     <input
                       className="input input--readonly"

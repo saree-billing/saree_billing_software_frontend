@@ -864,16 +864,48 @@
 
 .return-bill-details {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px 16px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(118px, 150px) minmax(0, 1fr) minmax(0, 1fr) minmax(118px, 150px);
+  grid-template-areas:
+    "customer customer customer invoiceNo invoiceDate"
+    "returnNo returnDate reason reason reason";
+  gap: 12px 14px;
   padding: 16px;
   border: 1px solid #e1e9f2;
   border-radius: 10px;
   background: #f8fafc;
 }
 
+.return-bill-details .field {
+  min-width: 0;
+}
+
+.return-bill-details .input {
+  width: 100%;
+  min-width: 0;
+}
+
+.return-bill-customer {
+  grid-area: customer;
+}
+
+.return-bill-invoice-no {
+  grid-area: invoiceNo;
+}
+
+.return-bill-invoice-date {
+  grid-area: invoiceDate;
+}
+
+.return-bill-return-no {
+  grid-area: returnNo;
+}
+
+.return-bill-return-date {
+  grid-area: returnDate;
+}
+
 .return-bill-reason {
-  grid-column: auto;
+  grid-area: reason;
 }
 
 .return-table-wrap {
@@ -1226,10 +1258,24 @@
   .purchase-header-grid,
   .payment-entry-card .purchase-header-grid,
   .return-search,
-  .return-bill-details,
   .address-print-fields,
   .address-print-summary {
     grid-template-columns: 1fr;
+  }
+
+  .return-bill-details {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      "customer invoiceNo invoiceDate"
+      "returnNo returnDate reason";
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .return-bill-details .input {
+    min-height: 36px;
+    padding: 6px 8px;
+    font-size: 12.5px;
   }
 
   .sales-pos-card__head,
@@ -1264,10 +1310,6 @@
   .sales-customer-form__wide,
   .sales-customer-error,
   .sales-customer-form__actions {
-    grid-column: auto;
-  }
-
-  .return-bill-reason {
     grid-column: auto;
   }
 
