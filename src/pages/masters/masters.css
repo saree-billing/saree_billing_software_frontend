@@ -414,6 +414,10 @@
 .master-table-wrap { border: 0; border-radius: 0; overflow-x: auto; }
 .master-table thead th { border-bottom: 1px solid #e7edf4; background: #f8fafc; color: #718197; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
 .master-table tbody tr:hover { background: #f8fbff; }
+.master-table tbody tr.master-row--active { background: #eaf8ef; }
+.master-table tbody tr.master-row--active:hover { background: #e0f4e7; }
+.master-table tbody tr.master-row--active td { color: #14532d; font-weight: 600; }
+.master-table tbody tr.master-row--active td:first-child { box-shadow: inset 3px 0 0 #2f9e44; }
 .master-row-actions { gap: 6px; }
 .master-action {
   display: inline-grid;

@@ -13,9 +13,10 @@ export interface MasterGridProps {
   sortKey?: string
   sortDirection?: 'asc' | 'desc'
   onSort?: (key: string) => void
+  rowClassName?: (row: MasterRow) => string | undefined
 }
 
-export function MasterGrid({ columns, rows, onEdit, onDelete, busy = false, ariaLabel, startIndex = 0, sortKey, sortDirection, onSort }: MasterGridProps) {
+export function MasterGrid({ columns, rows, onEdit, onDelete, busy = false, ariaLabel, startIndex = 0, sortKey, sortDirection, onSort, rowClassName }: MasterGridProps) {
   return (
     <div className="table-wrap master-table-wrap">
       <table className="data-table master-table">
@@ -41,7 +42,7 @@ export function MasterGrid({ columns, rows, onEdit, onDelete, busy = false, aria
         </thead>
         <tbody>
           {rows.map((row, index) => (
-            <tr key={row.id}>
+            <tr key={row.id} className={rowClassName?.(row)}>
               <td className="master-table__sno">{startIndex + index + 1}</td>
               {columns.map((column) => {
                 const muted = column.muted?.(row)

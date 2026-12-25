@@ -297,6 +297,7 @@ export function LocalMasterPage({ config }: LocalMasterPageProps) {
             sortKey={sortKey}
             sortDirection={sortDirection}
             onSort={changeSort}
+            rowClassName={(row) => config.fields.some((field) => field.key === 'isActive') && row.values.isActive === 'true' ? 'master-row--active' : undefined}
           />
           <TableViewFooter page={page} pageSize={pageSize} total={sortedRows.length} onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(1) }} itemLabel={config.noun} />
           </>
