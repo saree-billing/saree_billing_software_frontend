@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { History, Search, Undo2 } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
@@ -42,6 +43,7 @@ export function ReturnCreditDebitNotePage({ company }: { company: BusinessCompan
     <section className="master-grid-section">
       <MasterCardHeader title="Sales Entry Return" badge={companyName(company)}>
         <Button type="button" variant="secondary" onClick={() => setHistoryOpen(true)}><History size={16} aria-hidden="true" /> Sales Return History <span className="return-history-count">{historyRows.length}</span></Button>
+        <Link className="btn btn--secondary" to={`/admin/${company}/sales-return-report`}>Sales Return Report</Link>
         <Button type="button" variant="secondary" onClick={requestClear}>Clear</Button>
       </MasterCardHeader>
       <div className="return-card return-bill-card"><div className="return-search"><label className="field"><span className="field__label">Invoice No <span className="field__required">*</span></span><input className="input" value={query} placeholder="Example: 06" onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void search() } }} /></label><Button type="button" loading={searching} onClick={() => void search()}><Search size={16} /> Check</Button></div>
