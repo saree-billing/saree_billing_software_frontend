@@ -22,6 +22,17 @@
   --color-band-blue: #ebf8ff;
   --color-band-lavender: #f7f4ff;
 
+  /* Sidebar contrast surface (distinct from the white content area) */
+  --color-sidebar-surface: #062c6b;
+  --color-sidebar-surface-deep: #021b4f;
+  --color-sidebar-border: rgba(255, 255, 255, 0.15);
+  --color-sidebar-ink: rgba(255, 255, 255, 0.82);
+  --color-sidebar-ink-strong: #ffffff;
+  --color-sidebar-ink-muted: rgba(255, 255, 255, 0.64);
+  --color-sidebar-icon: #c7ddff;
+  --color-sidebar-hover: rgba(255, 255, 255, 0.1);
+  --color-sidebar-active: rgba(107, 192, 255, 0.24);
+
   /* Text ladder */
   --color-ink: #000000;
   --color-ink-lead: #3c3c3c;
