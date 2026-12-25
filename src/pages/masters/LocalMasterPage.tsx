@@ -42,12 +42,17 @@ export function LocalMasterPage({ config }: LocalMasterPageProps) {
     const controller = new AbortController()
     const companies: BusinessCompany[] = ['sp-arul-baalaji-silks', 'sri-laxmi-traders']
     const recordKind = config.ledger === 'customer' ? 'sales-entry' : config.ledger === 'supplier' ? 'raw-material-purchase' : 'third-party-purchase'
-    const buildRows = (masterRows: MasterRow[], records: BusinessRecord[]): MasterRow[] =>
-      masterRows.map((row) => {
+    const returnKind = config.ledger === 'customer' ? 'return-credit-debit-note' : null
+    const buildRows = (masterRows: MasterRow[], records: BusinessRecord[], returnRecords: BusinessRecord[] = []): MasterRow[] => {
+      const returnedSaleIds = returnKind
+        ? new Set(returnRecords.map((record) => record.values.originalSaleId?.trim()).filter((id): id is string => Boolean(id)))
+        : new Set<string>()
+      return masterRows.map((row) => {
         const opening = Number(row.values.openingBalance || 0); const advances = (row.advances ?? []).reduce((sum, item) => sum + Number(item.amount || 0), 0)
-        const activity = records.filter((record) => { const v = record.values; return v.returned !== 'true' && (config.ledger === 'customer' ? v.customerName : config.ledger === 'supplier' ? v.supplierName : v.partyName) === row.values.name }).reduce((sum, record) => { const v = record.values; const base = Number(v.price || v.rate || 0) * Number(v.qty || 0) * (1 - Number(v.discountPercent || 0) / 100); const hasSavedSplit = v.cgstAmount !== undefined || v.sgstAmount !== undefined || v.igstAmount !== undefined; const tax = hasSavedSplit ? Number(v.cgstAmount || 0) + Number(v.sgstAmount || 0) + Number(v.igstAmount || 0) : base * Number(v.taxPercent || 0) / 100; return sum + base + tax }, 0)
+        const activity = records.filter((record) => { const v = record.values; return v.returned !== 'true' && !returnedSaleIds.has(record.id) && (config.ledger === 'customer' ? v.customerName : config.ledger === 'supplier' ? v.supplierName : v.partyName) === row.values.name }).reduce((sum, record) => { const v = record.values; const base = Number(v.price || v.rate || 0) * Number(v.qty || 0) * (1 - Number(v.discountPercent || 0) / 100); const hasSavedSplit = v.cgstAmount !== undefined || v.sgstAmount !== undefined || v.igstAmount !== undefined; const tax = hasSavedSplit ? Number(v.cgstAmount || 0) + Number(v.sgstAmount || 0) + Number(v.igstAmount || 0) : base * Number(v.taxPercent || 0) / 100; return sum + base + tax }, 0)
         return { ...row, values: { ...row.values, currentBalance: (opening + activity - advances).toFixed(2) } }
       })
+    }
 
     setError(null)
     const cachedMasters = mastersApi.peekList(kind)
@@ -56,8 +61,9 @@ export function LocalMasterPage({ config }: LocalMasterPageProps) {
       setLoading(false)
     } else if (config.ledger) {
       const cachedRecords = companies.map((company) => businessRecordsApi.peekList(company, recordKind))
-      if (cachedMasters && cachedRecords.every((records) => records !== undefined)) {
-        setRows(buildRows(cachedMasters, cachedRecords.flatMap((records) => records ?? [])))
+      const cachedReturns = returnKind ? companies.map((company) => businessRecordsApi.peekList(company, returnKind)) : []
+      if (cachedMasters && cachedRecords.every((records) => records !== undefined) && cachedReturns.every((records) => records !== undefined)) {
+        setRows(buildRows(cachedMasters, cachedRecords.flatMap((records) => records ?? []), cachedReturns.flatMap((records) => records ?? [])))
         setLoading(false)
       } else {
         setLoading(true)
@@ -68,9 +74,12 @@ export function LocalMasterPage({ config }: LocalMasterPageProps) {
 
     mastersApi.list(kind, controller.signal).then(async (masterRows) => {
       if (!config.ledger) { setRows(masterRows); return }
-      const result = await Promise.all(companies.map((company) => businessRecordsApi.list(company, recordKind, {}, controller.signal).catch(() => [] as BusinessRecord[])))
+      const [result, returnResult] = await Promise.all([
+        Promise.all(companies.map((company) => businessRecordsApi.list(company, recordKind, {}, controller.signal).catch(() => [] as BusinessRecord[]))),
+        returnKind ? Promise.all(companies.map((company) => businessRecordsApi.list(company, returnKind, {}, controller.signal).catch(() => [] as BusinessRecord[]))) : Promise.resolve([]),
+      ])
       if (controller.signal.aborted) return
-      setRows(buildRows(masterRows, result.flat()))
+      setRows(buildRows(masterRows, result.flat(), returnResult.flat()))
     }).catch((err: unknown) => {
       if (!controller.signal.aborted) setError(err instanceof Error ? err.message : 'Unable to load records.')
     }).finally(() => { if (!controller.signal.aborted) setLoading(false) })

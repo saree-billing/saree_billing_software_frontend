@@ -139,11 +139,20 @@ export function ReturnCreditDebitNotePage({ company }: { company: BusinessCompan
   }, [company])
 
   const historyRows = useMemo(() => makeHistoryRows(history), [history])
+  const returnedSaleIds = useMemo(
+    () =>
+      new Set(
+        history
+          .map((record) => record.values.originalSaleId?.trim())
+          .filter((id): id is string => Boolean(id)),
+      ),
+    [history],
+  )
   const invoiceOptions = useMemo(() => {
     const invoices = new Map<string, { invoiceNo: string; customerName: string; date: string }>()
     for (const record of salesRecords) {
       const values = record.values
-      if (values.returned === 'true') continue
+      if (values.returned === 'true' || returnedSaleIds.has(record.id)) continue
       const invoiceNo = (values.invoiceNo ?? '').trim()
       if (!invoiceNo) continue
       const existing = invoices.get(invoiceNo)
@@ -167,7 +176,7 @@ export function ReturnCreditDebitNotePage({ company }: { company: BusinessCompan
         value: invoice.invoiceNo,
         label: `${invoice.invoiceNo} — ${invoice.customerName || 'Unknown customer'}`,
       }))
-  }, [salesRecords])
+  }, [salesRecords, returnedSaleIds])
 
   useEffect(() => {
     setHistoryPage(1)
