@@ -1094,43 +1094,70 @@
 
 /* ─── Preview modals ────────────────────────────────────────────────────── */
 
-.invoice-preview-modal {
-  width: min(1180px, 100%);
-  max-width: 1180px;
+.modal.invoice-preview-modal {
+  width: 90vw;
+  max-width: 90vw;
+  height: 90vh;
+  max-height: 90vh;
+}
+
+.invoice-preview-modal .modal__header {
+  padding: 16px 20px;
+}
+
+.invoice-preview-modal .modal__footer {
+  padding: 12px 20px;
 }
 
 .invoice-preview-modal .modal__body {
-  flex: 1;
+  display: flex;
+  flex: 1 1 auto;
   min-height: 0;
   padding: 0;
   overflow: hidden;
+  background: #dbe5e4;
 }
 
 .invoice-preview-stage {
-  display: grid;
-  height: min(70vh, 760px);
-  place-items: start center;
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
   overflow: hidden;
   background: #dbe5e4;
 }
 
 .invoice-preview-frame {
   display: block;
-  width: 794px;
-  height: 1123px;
-  flex: none;
+  width: 100%;
+  height: 100%;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
   border: 0;
-  background: white;
-  transform-origin: top center;
-  box-shadow: 0 4px 18px rgba(18, 40, 36, .22);
+  background: #dbe5e4;
 }
 
-.address-preview-modal {
-  width: min(760px, 100%);
-  max-width: 760px;
+.modal.address-preview-modal {
+  width: 90vw;
+  max-width: 90vw;
+  height: 90vh;
+  max-height: 90vh;
+}
+
+.address-preview-modal .modal__header {
+  padding: 16px 20px;
+}
+
+.address-preview-modal .modal__footer {
+  padding: 12px 20px;
 }
 
 .address-preview-modal .modal__body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
   padding: 0;
   overflow: hidden;
   background: #dbe5e4;
@@ -1139,7 +1166,9 @@
 .address-preview-frame {
   display: block;
   width: 100%;
-  height: min(76vh, calc(100vh - 190px), 820px);
+  height: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
   border: 0;
   background: #dbe5e4;
 }

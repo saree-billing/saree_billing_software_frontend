@@ -4,6 +4,7 @@ import { Eye } from 'lucide-react'
 import { RefreshIcon, SearchIcon } from '../../components/icons'
 import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
+import { SearchableSelect } from '../../components/ui/SearchableSelect'
 import { TableViewFooter } from '../../components/TableViewFooter'
 import { EmptyState, LoadingState, Toast } from '../../components/ui/States'
 import { ApiError, sareeEntriesApi, sareeInventoryApi, type BusinessCompany, type SareeInventoryRow } from '../../lib/api'
@@ -48,8 +49,8 @@ export function InventoryPage() {
       <div className="master-list-header"><div><div className="master-list-title-row"><h2 className="master-grid-title">All sarees</h2><span className="master-count">{rows.length}</span></div></div><Button className="master-add-button" onClick={() => navigate('/admin/weavers-sarees')}>Add saree entry</Button></div>
       <div className="business-report-filters inventory-filters">
         <label className="search-field"><span className="search-field__icon" aria-hidden="true"><SearchIcon size={17} /></span><span className="visually-hidden">Search saree inventory</span><input className="input" type="search" placeholder="Search code, weaver, saree or bill" value={search} onChange={(e) => setSearch(e.target.value)} /></label>
-        <label className="field"><span className="field__label">Status</span><select className="input" value={status} onChange={(e) => setStatus(e.target.value as typeof status)}><option value="all">All status</option><option value="available">Available</option><option value="sold">Sold</option></select></label>
-        <label className="field"><span className="field__label">Billed Company</span><select className="input" value={company} onChange={(e) => setCompany(e.target.value as typeof company)}><option value="all">All companies</option><option value="sp-arul-baalaji-silks">S P Arul Baalaji Silks</option><option value="sri-laxmi-traders">Sri Laxmi Traders</option></select></label>
+        <div className="field"><span className="field__label">Status</span><SearchableSelect value={status} options={[{ value: 'all', label: 'All status' }, { value: 'available', label: 'Available' }, { value: 'sold', label: 'Sold' }]} onChange={(next) => setStatus(next as typeof status)} ariaLabel="Status" searchPlaceholder="Search status…" /></div>
+        <div className="field"><span className="field__label">Billed Company</span><SearchableSelect value={company} options={[{ value: 'all', label: 'All companies' }, { value: 'sp-arul-baalaji-silks', label: 'S P Arul Baalaji Silks' }, { value: 'sri-laxmi-traders', label: 'Sri Laxmi Traders' }]} onChange={(next) => setCompany(next as typeof company)} ariaLabel="Billed company" searchPlaceholder="Search company…" /></div>
         <label className="field"><span className="field__label">Customer</span><input className="input" value={customer} placeholder="Filter customer" onChange={(e) => setCustomer(e.target.value)} /></label>
         <label className="field"><span className="field__label">Entry from</span><input className="input" type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
         <label className="field"><span className="field__label">Entry to</span><input className="input" type="date" value={to} onChange={(e) => setTo(e.target.value)} /></label>

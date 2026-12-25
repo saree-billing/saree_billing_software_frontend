@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Printer } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
+import { SearchableSelect } from '../../components/ui/SearchableSelect'
 import { TableViewFooter } from '../../components/TableViewFooter'
 import { EmptyState, LoadingState, Toast } from '../../components/ui/States'
 import { businessRecordsApi, type BusinessCompany, type BusinessRecord } from '../../lib/api'
@@ -45,7 +46,7 @@ export function RawMaterialReportPage({ company }: { company: BusinessCompany })
         <Button type="button" variant="secondary" onClick={() => window.print()}><Printer size={16} /> Print</Button>
       </MasterCardHeader>
       <div className="sales-report-filters">
-        <label className="field"><span className="field__label">Supplier Name</span><select className="input" value={supplier} onChange={(e) => setSupplier(e.target.value)}><option value="">All suppliers</option>{suppliers.map((name) => <option key={name} value={name}>{name}</option>)}</select></label>
+        <div className="field"><span className="field__label">Supplier Name</span><SearchableSelect value={supplier} options={[{ value: '', label: 'All suppliers' }, ...suppliers.map((name) => ({ value: name, label: name }))]} onChange={setSupplier} ariaLabel="Supplier name" searchPlaceholder="Search supplier…" /></div>
         <Button type="button" onClick={() => setAppliedSupplier(supplier)}>Search</Button>
         <Button type="button" variant="ghost" onClick={() => { setSupplier(''); setAppliedSupplier('') }}>Clear</Button>
       </div>

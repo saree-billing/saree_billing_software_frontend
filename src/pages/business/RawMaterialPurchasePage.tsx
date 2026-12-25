@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useState } from 'react'
 import { MinusCircle, PlusCircle } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
+import { SearchableSelect } from '../../components/ui/SearchableSelect'
 import { Toast } from '../../components/ui/States'
 import { businessRecordsApi, mastersApi, type BusinessCompany } from '../../lib/api'
 import type { MasterRow } from '../masters/master-types'
@@ -55,7 +56,7 @@ export function RawMaterialPurchasePage({ company }: { company: BusinessCompany 
       </MasterCardHeader>
       <form className="purchase-card" onSubmit={(event) => { event.preventDefault(); requestSave() }}>
         <div className="purchase-header-grid">
-        <label className="field"><span className="field__label">Supplier Name <span className="field__required">*</span></span><select className="input" value={supplierId} onChange={(event) => setSupplierId(event.target.value)}><option value="">Select Supplier Name</option>{suppliers.map((row) => <option key={row.id} value={row.id}>{row.values.name}</option>)}</select></label>
+        <div className="field"><span className="field__label">Supplier Name <span className="field__required">*</span></span><SearchableSelect value={supplierId} options={[{ value: '', label: 'Select Supplier Name' }, ...suppliers.map((row) => ({ value: row.id, label: row.values.name }))]} onChange={setSupplierId} ariaLabel="Supplier name" searchPlaceholder="Search supplier…" /></div>
         <label className="field"><span className="field__label">Date <span className="field__required">*</span></span><input className="input" type="date" value={date} onChange={(event) => setDate(event.target.value)} /></label>
         <label className="field"><span className="field__label">Supplier Bill No <span className="field__required">*</span></span><input className="input" value={supplierBillNo} onChange={(event) => setSupplierBillNo(event.target.value)} /></label>
         <label className="field"><span className="field__label">Bill No <span className="field__required">*</span></span><input className="input" value={billNo} onChange={(event) => setBillNo(event.target.value)} /></label>

@@ -3,6 +3,7 @@ import { ChevronDown, X } from 'lucide-react'
 import { businessRecordsApi, fieldErrorFrom, type BusinessCompany, type BusinessRecord } from '../../lib/api'
 import { Button } from '../../components/ui/Button'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
+import { SearchableSelect } from '../../components/ui/SearchableSelect'
 import { EmptyState, LoadingState, Toast } from '../../components/ui/States'
 import { formatCurrency } from '../../lib/format'
 import { MasterCardHeader } from '../masters/MasterPageChrome'
@@ -162,7 +163,7 @@ export function PaymentEntryPage({ company }: { company: BusinessCompany }) {
               </div>
             </div>
             <label className="field"><span className="field__label">Payment Date</span><input className="input" type="date" value={date} onChange={(event) => setDate(event.target.value)} /></label>
-            <label className="field"><span className="field__label">Payment Mode</span><select className="input" value={mode} onChange={(event) => setMode(event.target.value)}><option>Cash</option><option>Bank Transfer</option><option>UPI</option><option>Cheque</option></select></label>
+            <div className="field"><span className="field__label">Payment Mode</span><SearchableSelect value={mode} options={[{ value: 'Cash', label: 'Cash' }, { value: 'Bank Transfer', label: 'Bank Transfer' }, { value: 'UPI', label: 'UPI' }, { value: 'Cheque', label: 'Cheque' }]} onChange={setMode} ariaLabel="Payment mode" searchPlaceholder="Search payment mode…" /></div>
             <label className="field"><span className="field__label">Amount</span><input className="input" inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value.replace(/[^\d.]/g, ''))} /></label>
             <label className="field"><span className="field__label">Reference No.</span><input className="input" value={referenceNo} onChange={(event) => setReferenceNo(event.target.value)} /></label>
             <label className="field"><span className="field__label">Notes</span><input className="input" value={notes} onChange={(event) => setNotes(event.target.value)} /></label>

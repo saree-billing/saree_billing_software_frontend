@@ -4,6 +4,7 @@ import { CirclePlus, ReceiptIndianRupee, RotateCcw, Save, Trash2, X } from 'luci
 import { AlertCircleIcon } from '../../components/icons'
 import { Button } from '../../components/ui/Button'
 import { CountryMobileInput } from '../../components/ui/CountryMobileInput'
+import { SearchableSelect } from '../../components/ui/SearchableSelect'
 import type { AdvanceRow, MasterFieldDef } from './master-types'
 
 export interface MasterFormProps {
@@ -60,14 +61,24 @@ function FieldControl({
       </label>
     )
   } else if (field.kind === 'select') {
+    const selectOptions = [
+      { value: '', label: 'Select state or union territory' },
+      ...(value && !field.options?.includes(value) ? [{ value, label: value }] : []),
+      ...(field.options ?? []).map((option) => ({ value: option, label: option })),
+    ]
     control = (
-      <select id={controlId} className={inputClass} value={value} disabled={disabled}
-        aria-invalid={error ? true : undefined} aria-describedby={errorId}
-        onChange={(event) => onChange(event.target.value)}>
-        <option value="">Select state or union territory</option>
-        {value && !field.options?.includes(value) ? <option value={value}>{value}</option> : null}
-        {field.options?.map((option) => <option key={option} value={option}>{option}</option>)}
-      </select>
+      <SearchableSelect
+        id={controlId}
+        value={value}
+        options={selectOptions}
+        disabled={disabled}
+        onChange={onChange}
+        ariaLabel={field.label}
+        ariaInvalid={Boolean(error)}
+        ariaDescribedBy={errorId}
+        className={inputClass}
+        searchPlaceholder="Search state or union territory…"
+      />
     )
   } else if (field.kind === 'textarea') {
     control = (

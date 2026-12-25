@@ -232,28 +232,29 @@ export function InventoryFormModal({
         <SelectField
           label="Weaver"
           value={weaverId}
-          onChange={(event) => {
-            setWeaverId(event.target.value)
+          options={[
+            {
+              value: '',
+              label: weaversLoading
+                ? 'Loading weavers…'
+                : noWeavers
+                  ? 'No active weavers'
+                  : 'Select a weaver',
+            },
+            ...weavers.map((weaver) => ({
+              value: weaver.id,
+              label: `${weaver.displayId} — ${weaver.name}`,
+            })),
+          ]}
+          onChange={(next) => {
+            setWeaverId(next)
             clearFieldError('weaverId')
           }}
           required
           disabled={saving || weaversLoading || noWeavers}
           hint="Only active weavers appear in this list."
           error={fieldErrors.weaverId}
-        >
-          <option value="">
-            {weaversLoading
-              ? 'Loading weavers…'
-              : noWeavers
-                ? 'No active weavers'
-                : 'Select a weaver'}
-          </option>
-          {weavers.map((weaver) => (
-            <option key={weaver.id} value={weaver.id}>
-              {weaver.displayId} — {weaver.name}
-            </option>
-          ))}
-        </SelectField>
+        />
 
         {formError ? (
           <p className="field__error" role="alert">

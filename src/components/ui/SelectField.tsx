@@ -1,14 +1,21 @@
 import { useId } from 'react'
-import type { ReactNode, SelectHTMLAttributes } from 'react'
 import { AlertCircleIcon } from '../icons'
+import { SearchableSelect, type SelectOption } from './SearchableSelect'
 
-export interface SelectFieldProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'id'> {
+export interface SelectFieldProps {
   label: string
   id?: string
   error?: string
   hint?: string
   containerClassName?: string
-  children: ReactNode
+  className?: string
+  value?: string
+  options: readonly SelectOption[]
+  onChange: (value: string) => void
+  required?: boolean
+  disabled?: boolean
+  placeholder?: string
+  searchPlaceholder?: string
 }
 
 export function SelectField({
@@ -18,9 +25,13 @@ export function SelectField({
   hint,
   containerClassName,
   required,
+  disabled,
   className,
-  children,
-  ...selectProps
+  value,
+  options,
+  onChange,
+  placeholder,
+  searchPlaceholder,
 }: SelectFieldProps) {
   const generatedId = useId()
   const selectId = id ?? generatedId
@@ -38,18 +49,21 @@ export function SelectField({
           </span>
         ) : null}
       </label>
-      <select
+      <SearchableSelect
         id={selectId}
+        value={value ?? ''}
+        options={options}
+        onChange={onChange}
+        required={required}
+        disabled={disabled}
+        placeholder={placeholder ?? `Select ${label.toLowerCase()}`}
+        searchPlaceholder={searchPlaceholder ?? `Search ${label.toLowerCase()}…`}
         className={['input', error ? 'input--invalid' : '', className ?? '']
           .filter(Boolean)
           .join(' ')}
-        required={required}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-        {...selectProps}
-      >
-        {children}
-      </select>
+        ariaInvalid={Boolean(error)}
+        ariaDescribedBy={describedBy}
+      />
       {hint ? (
         <span className="field__hint" id={hintId}>
           {hint}
