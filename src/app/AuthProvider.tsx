@@ -35,7 +35,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     setUnauthorizedHandler(() => {
       if (!active) return
-      clearRequestCache()
       setUser(null)
       setStatus('unauthenticated')
     })
@@ -52,7 +51,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!active) return
         if (error instanceof DOMException && error.name === 'AbortError') return
         if (error instanceof ApiError && error.status === 401) {
-          clearRequestCache()
           setUser(null)
           setStatus('unauthenticated')
           return
@@ -74,7 +72,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const login = useCallback(async (username: string, password: string) => {
-    clearRequestCache()
     const nextUser = await authApi.login(username, password)
     setUser(nextUser)
     setStatus('authenticated')
@@ -87,7 +84,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await authApi.logout()
     } catch {
       // The local session is cleared even if the server is unreachable; the
-      // HttpOnly cookie will expire on its own (8 h). The next /auth/me check
+      // HttpOnly cookie will expire on its own (24 h). The next /auth/me check
       // decides whether a session is still live.
     } finally {
       clearRequestCache()

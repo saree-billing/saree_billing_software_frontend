@@ -1,14 +1,16 @@
 /**
  * Browser-side API response cache (stale-while-revalidate).
  *
- * GET responses are stored in localStorage so revisiting a page can paint the
- * last known data immediately while the API is called again for fresh data.
- * The cache is scoped to the app's API paths and is cleared on sign-out.
+ * GET responses are stored in localStorage for one day so revisiting a page can
+ * paint the last known data immediately while the API is called again for fresh
+ * data. Every successful GET refreshes the entry for another day, and explicit
+ * sign-out clears the cache.
  */
 
 const PREFIX = 'saree-bms:api-cache:v1:'
 const MAX_ENTRIES = 80
 const MAX_ENTRY_CHARS = 600_000
+export const CACHE_TTL_MS = 24 * 60 * 60 * 1000
 
 export interface CachedRequest<T> {
   data: T
@@ -74,9 +76,25 @@ function enforceEntryLimit(store: Storage, keepPath: string): void {
   }
 }
 
+function isExpired(savedAt: number): boolean {
+  return !Number.isFinite(savedAt) || Date.now() - savedAt >= CACHE_TTL_MS
+}
+
 export function readCachedRequest<T>(path: string): CachedRequest<T> | null {
   if (memory.has(path)) {
-    return (memory.get(path) as CachedRequest<T> | null) ?? null
+    const cached = memory.get(path) as CachedRequest<T> | null
+    if (!cached) return null
+    if (!isExpired(cached.savedAt)) return cached
+    memory.delete(path)
+    const store = getStorage()
+    if (store) {
+      try {
+        store.removeItem(storageKey(path))
+      } catch {
+        // Ignore storage access errors.
+      }
+    }
+    return null
   }
   const store = getStorage()
   if (!store) {
@@ -90,7 +108,12 @@ export function readCachedRequest<T>(path: string): CachedRequest<T> | null {
       return null
     }
     const parsed: unknown = JSON.parse(raw)
-    if (!isRecord(parsed) || !('data' in parsed) || typeof parsed.savedAt !== 'number') {
+    if (
+      !isRecord(parsed) ||
+      !('data' in parsed) ||
+      typeof parsed.savedAt !== 'number' ||
+      isExpired(parsed.savedAt)
+    ) {
       store.removeItem(storageKey(path))
       memory.set(path, null)
       return null
