@@ -4,7 +4,6 @@ import type { BusinessCompany, BusinessRecord } from '../lib/api'
 
 const HSN = '50072010'
 const esc = (value: string | undefined) => (value ?? '').replace(/[&<>'"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[char] ?? char))
-const addressHtml = (value: string | undefined) => formatAddressLines(value).map(esc).join('<br/>')
 const money = (value: number) => value.toFixed(2)
 const amount = (value: string | undefined) => Number(value ?? 0) || 0
 const wordsUnderThousand = (value: number): string => { const ones = ['', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE']; const teens = ['TEN', 'ELEVEN', 'TWELVE', 'THIRTEEN', 'FOURTEEN', 'FIFTEEN', 'SIXTEEN', 'SEVENTEEN', 'EIGHTEEN', 'NINETEEN']; const tens = ['', '', 'TWENTY', 'THIRTY', 'FORTY', 'FIFTY', 'SIXTY', 'SEVENTY', 'EIGHTY', 'NINETY']; if (!value) return ''; if (value < 10) return ones[value]; if (value < 20) return teens[value - 10]; if (value < 100) return `${tens[Math.floor(value / 10)]}${value % 10 ? ` ${ones[value % 10]}` : ''}`; return `${ones[Math.floor(value / 100)]} HUNDRED${value % 100 ? ` ${wordsUnderThousand(value % 100)}` : ''}` }
@@ -20,76 +19,67 @@ const paginateScript = `<script>
   if (!root || !measure) return;
   var header = measure.querySelector('.head');
   var info = measure.querySelector('.info');
-  var table = measure.querySelector('table');
-  var thead = table.querySelector('thead');
-  var tbody = table.querySelector('tbody');
+  var infoLeft = measure.querySelector('.info-left');
+  if (infoLeft && infoLeft.scrollHeight > infoLeft.clientHeight + 1) {
+    infoLeft.classList.add('is-dense');
+    if (infoLeft.scrollHeight > infoLeft.clientHeight + 1) {
+      infoLeft.style.fontSize = '9.6px';
+      infoLeft.style.lineHeight = '3.15mm';
+    }
+  }
+  var itemsHead = measure.querySelector('.items-head');
+  var itemsBody = measure.querySelector('.items-body');
+  var itemsGap = measure.querySelector('.items-gap');
+  var itemsTotal = measure.querySelector('.items-total');
   var footer = measure.querySelector('.bottom');
-  var countProbe = measure.querySelector('.page-count');
-  var rowNodes = Array.prototype.slice.call(tbody.rows);
+  var rowNodes = Array.prototype.slice.call(itemsBody.querySelectorAll('.item-row'));
   var rowHeights = rowNodes.map(function (row) { return row.getBoundingClientRect().height; });
-  var headerHeight = header.getBoundingClientRect().height;
-  var infoHeight = info.getBoundingClientRect().height;
-  var tableHeadHeight = thead.getBoundingClientRect().height;
-  var footerHeight = footer.getBoundingClientRect().height;
-  var countHeight = countProbe.getBoundingClientRect().height;
-  var mmProbe = document.createElement('div');
-  mmProbe.style.cssText = 'position:absolute;visibility:hidden;width:1px;height:281mm;';
-  document.body.appendChild(mmProbe);
-  var availableHeight = mmProbe.getBoundingClientRect().height;
-  mmProbe.parentNode.removeChild(mmProbe);
-  var usableHeight = availableHeight - 18;
-  var baseHeight = headerHeight + infoHeight + tableHeadHeight;
-  var normalCapacity = Math.max(60, usableHeight - baseHeight - countHeight);
-  var lastCapacity = Math.max(60, usableHeight - baseHeight - footerHeight);
-  var totalRowsHeight = rowHeights.reduce(function (sum, height) { return sum + height; }, 0);
-  var pageTotal = 1;
-  var maxPages = Math.max(1, rowNodes.length);
-  while (totalRowsHeight > lastCapacity + (pageTotal - 1) * normalCapacity && pageTotal < maxPages) pageTotal += 1;
+  var bodyHeight = itemsBody.getBoundingClientRect().height;
+  var capacity = Math.max(30, bodyHeight - 1);
   var pages = [];
   var rowIndex = 0;
-  for (var pageIndex = 0; pageIndex < pageTotal; pageIndex += 1) {
-    var capacity = pageIndex === pageTotal - 1 ? lastCapacity : normalCapacity;
+  while (rowIndex < rowNodes.length) {
     var nodes = [];
     var used = 0;
-    var reserve = pageTotal - pageIndex - 1;
     while (rowIndex < rowNodes.length) {
       var rowHeight = rowHeights[rowIndex];
       if (nodes.length && used + rowHeight > capacity) break;
-      if (nodes.length && rowNodes.length - rowIndex <= reserve) break;
       nodes.push(rowNodes[rowIndex]);
       used += rowHeight;
       rowIndex += 1;
+      if (used >= capacity) break;
     }
     pages.push(nodes);
   }
-  while (rowIndex < rowNodes.length) {
-    pages[pages.length - 1].push(rowNodes[rowIndex]);
-    rowIndex += 1;
-  }
-  for (var pageCursor = pages.length - 1; pageCursor > 0; pageCursor -= 1) {
-    if (!pages[pageCursor].length && pages[pageCursor - 1].length > 1) {
-      pages[pageCursor].push(pages[pageCursor - 1].pop());
-    }
-  }
+  if (!pages.length) pages.push([]);
   var totalPages = pages.length;
   pages.forEach(function (nodes, index) {
     var section = document.createElement('section');
     section.className = 'page';
     section.appendChild(header.cloneNode(true));
     section.appendChild(info.cloneNode(true));
-    var pageTable = document.createElement('table');
-    pageTable.appendChild(thead.cloneNode(true));
-    var pageBody = document.createElement('tbody');
-    nodes.forEach(function (row) { pageBody.appendChild(row.cloneNode(true)); });
-    pageTable.appendChild(pageBody);
-    section.appendChild(pageTable);
-    if (index === totalPages - 1) {
-      section.appendChild(footer.cloneNode(true));
-    } else {
-      var pageCount = document.createElement('div');
-      pageCount.className = 'page-count';
-      pageCount.textContent = 'Page ' + (index + 1) + ' of ' + totalPages;
-      section.appendChild(pageCount);
+    var items = document.createElement('div');
+    items.className = 'items';
+    items.appendChild(itemsHead.cloneNode(true));
+    var body = document.createElement('div');
+    body.className = 'items-body';
+    nodes.forEach(function (row) { body.appendChild(row.cloneNode(true)); });
+    body.appendChild(itemsGap.cloneNode(true));
+    items.appendChild(body);
+    var totalRow = itemsTotal.cloneNode(true);
+    if (index < totalPages - 1) {
+      totalRow.querySelector('.total-label').textContent = 'Continued...';
+      totalRow.querySelector('.total-qty').textContent = '';
+      totalRow.querySelector('.total-amount').textContent = '';
+    }
+    items.appendChild(totalRow);
+    section.appendChild(items);
+    if (index === totalPages - 1) section.appendChild(footer.cloneNode(true));
+    if (totalPages > 1 && index < totalPages - 1) {
+      var sheetCount = document.createElement('div');
+      sheetCount.className = 'sheet-count';
+      sheetCount.textContent = 'Page ' + (index + 1) + ' of ' + totalPages;
+      section.appendChild(sheetCount);
     }
     root.appendChild(section);
   });
@@ -104,6 +94,11 @@ export function companySalesInvoiceHtml(company: BusinessCompany, invoice: Compa
   const customer = invoice.customer ?? {}
   const groups = [...invoice.lines.reduce((map, record) => { const v = record.values; const key = `${v.price}-${v.discountPercent}-${v.hsnCode ?? HSN}`; const row = map.get(key) ?? { codes: [], qty: 0, price: amount(v.price), base: 0, hsn: v.hsnCode || HSN }; row.codes.push(v.sareeCode || '-'); row.qty += amount(v.qty); row.base += amount(v.price) * amount(v.qty) * (1 - amount(v.discountPercent) / 100); map.set(key, row); return map }, new Map<string, Row>()).values()]
   const base = groups.reduce((sum, row) => sum + row.base, 0)
+  const grossTotal = invoice.lines.reduce((sum, record) => sum + amount(record.values.price) * amount(record.values.qty), 0)
+  const discountTotal = grossTotal - base
+  const discountPercent = grossTotal ? (discountTotal / grossTotal) * 100 : 0
+  const discountLabel = `${Number(discountPercent.toFixed(2))} %`
+  const totalQty = groups.reduce((sum, row) => sum + row.qty, 0)
   const cgst = invoice.lines.reduce((sum, row) => sum + amount(row.values.cgstAmount), 0)
   const sgst = invoice.lines.reduce((sum, row) => sum + amount(row.values.sgstAmount), 0)
   const igst = invoice.lines.reduce((sum, row) => sum + amount(row.values.igstAmount), 0)
@@ -112,12 +107,28 @@ export function companySalesInvoiceHtml(company: BusinessCompany, invoice: Compa
   const finalSgst = sgst || (legacyTax ? legacyTax / 2 : 0)
   const total = base + finalCgst + finalSgst + igst
   const date = invoice.date.split('-').reverse().join('-')
-  const header = `<div class="head"><img src="${invoiceLogo}" /><div class="seller"><h1>${esc(seller.businessName)}</h1><p>${addressHtml(seller.address)}</p><p>Mobile: ${esc(seller.mobile)}${seller.officePhone ? ` &nbsp; Office: ${esc(seller.officePhone)}` : ''}</p><p><b>GSTIN: ${esc(seller.gstin)}</b></p></div><div class="tax">TAX INVOICE</div></div>`
-  const info = `<div class="info"><div><b>Receiver Name and Address:</b><br/>${esc(invoice.customerName)}<br/>${addressHtml(customer.address || customer.shippingAddress || '')}<br/>Mobile: ${esc(customer.mobile)}<br/>GST No: ${esc(customer.gstin)} &nbsp; State Code: ${esc(customer.stateCode)}</div><div><b>INVOICE NO :</b> ${esc(invoice.invoiceNo)}<br/><b>INVOICE DATE :</b> ${esc(date)}<br/><b>INVOICE TYPE :</b> Credit</div></div>`
-  const tableHead = `<tr><th>S.No</th><th>Description Of Saree Number's</th><th>HSN Code</th><th>QTY</th><th>Rate</th><th>Amount</th></tr>`
-  const rows = groups.map((row, index) => `<tr><td>${index + 1}</td><td>${esc(row.codes.join(', '))}</td><td>${esc(row.hsn)}</td><td>${row.qty}</td><td>${money(row.price)}</td><td>${money(row.base)}</td></tr>`).join('')
-  const footer = `<div class="bottom"><div><b>BANK DETAILS : ${esc(seller.bankName)}</b><br/>A/C NAME : ${esc(seller.accountName)}<br/>A/C NO : ${esc(seller.accountNumber)}<br/>IFSC Code : ${esc(seller.ifscCode)}<p>Amount in Words : ${amountInWords(total)}</p></div><div class="totals">Total Amount : ${money(base)}<br/>Add: CGST : 2.5 % <b>${money(finalCgst)}</b><br/>Add: SGST : 2.5 % <b>${money(finalSgst)}</b><br/>Add: IGST : 5 % <b>${money(igst)}</b><hr/>Total Amount After Tax: <b>${money(total)}</b><p>Receiver Signature &nbsp;&nbsp;&nbsp; For ${esc(seller.businessName)}<br/><br/>${esc(seller.signatoryText)}</p></div></div>`
-  const style = `@page{size:A4;margin:8mm}*{box-sizing:border-box}body{font:11px Arial;color:#111;margin:0;background:#dbe5e4;padding:16px}.toolbar{text-align:right;margin-bottom:8px}.toolbar button{padding:7px 14px;background:#075;color:white;border:0}.page{width:210mm;max-width:100%;min-height:297mm;margin:0 auto 16px;padding:8mm;background:#fff;box-shadow:0 4px 18px rgba(18,40,36,.22);page-break-after:always}.page:last-child{margin-bottom:0;page-break-after:auto}.head{display:grid;grid-template-columns:30mm 1fr 35mm;border-bottom:1px solid #075}.head img{width:28mm;height:28mm;object-fit:contain}.seller{text-align:center}.seller h1{color:#075;margin:2mm 0;font:700 22px Georgia}.seller p{margin:1mm}.tax{text-align:right;color:#075;font-weight:800;padding-top:3mm}.info{display:grid;grid-template-columns:1.2fr .8fr;border-bottom:1px solid #075;line-height:1.45}.info>div{padding:2mm}.info>div+div{border-left:1px solid #075}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #075;padding:1.6mm 1mm;vertical-align:top}th{text-align:center}tr{page-break-inside:avoid}th:nth-child(1){width:10mm}th:nth-child(3){width:24mm}th:nth-child(4){width:12mm}th:nth-child(5),th:nth-child(6){width:27mm}td:nth-child(1),td:nth-child(3),td:nth-child(4){text-align:center}td:nth-child(5),td:nth-child(6){text-align:right}.bottom{display:grid;grid-template-columns:1.15fr .85fr;border:1px solid #075;border-top:0;line-height:1.6}.bottom>div{padding:3mm}.totals{border-left:1px solid #075;text-align:right}.totals p{text-align:center;margin-top:7mm}hr{border:0;border-top:1px solid #075}.page-count{text-align:right;font-size:10px;line-height:1.4;padding:1.5mm 0 0;color:#111}.invoice-measure{position:absolute;left:-10000px;top:0;visibility:hidden;pointer-events:none;min-height:0!important;max-width:none!important;width:210mm!important;margin:0!important;box-shadow:none!important}@media screen and (max-width:600px){body{padding:8px}.page{padding:10px;min-height:0}}@media print{html,body{padding:0;background:#fff}.toolbar{display:none}.page{width:auto;max-width:none;min-height:281mm;margin:0;padding:0;background:transparent;box-shadow:none}}`
-  return `<!doctype html><html><head><title>Invoice ${esc(invoice.invoiceNo)}</title><style>${style}</style></head><body>${includeToolbar ? `<div class="toolbar"><button onclick="print()">Print</button></div>` : ''}<div id="invoice-root"></div><div id="invoice-measure" class="page invoice-measure" aria-hidden="true">${header}${info}<table><thead>${tableHead}</thead><tbody>${rows}</tbody></table><div class="page-count">Page 1 of 1</div>${footer}</div>${paginateScript}</body></html>`
+  const sellerAddress = formatAddressLines(seller.address).map((line) => `<div>${esc(line)}</div>`).join('')
+  const customerAddressLines = formatAddressLines(customer.address || customer.shippingAddress || '')
+  const customerAddress = customerAddressLines.map((line) => `<div>${esc(line)}</div>`).join('')
+  const denseInfo = customerAddressLines.length + 4 > 5 ? ' is-dense' : ''
+  const header = `<div class="head"><img src="${invoiceLogo}" alt="" /><div class="head-main"><div class="om">ௐ</div><h1>${esc(seller.businessName)}</h1><div class="addr">${sellerAddress}</div></div><div class="tax">TAX INVOICE</div><div class="contact"><div>Mobile : ${esc(seller.mobile)}</div><div>Office Ph : ${esc(seller.officePhone)}</div></div><div class="gstin">GSTIN : ${esc(seller.gstin)}</div></div>`
+  const info = `<div class="info"><div class="info-left${denseInfo}"><div>Receiver Name and Address:</div><div>${esc(invoice.customerName)}</div>${customerAddress}<div class="info-mobile">Mobile : ${esc(customer.mobile)}</div><div>GST No : ${esc(customer.gstin)} &nbsp;&nbsp;&nbsp;State Code : ${esc(customer.stateCode)}</div></div><div class="info-right"><div class="info-row"><span>INVOICE NO</span><span>:</span><span>${esc(invoice.invoiceNo)}</span></div><div class="info-row"><span>INVOICE DATE</span><span>:</span><span>${esc(date)}</span></div><div class="info-row"><span>INVOICE TYPE</span><span>:</span><span>Credit</span></div></div></div>`
+  const itemsHead = `<div class="sno">S.No</div><div class="desc">Description Of Saree Number's</div><div class="hsn">HSN Code</div><div class="qty">QTY</div><div class="rate">Rate Per</div><div class="amount">Amount</div>`
+  const rows = groups.map((row, index) => `<div class="item-row"><div class="sno">${index + 1}</div><div class="desc">${esc(row.codes.join(','))}</div><div class="hsn">${esc(row.hsn)}</div><div class="qty">${row.qty}</div><div class="rate">${money(row.price)}</div><div class="amount">${money(row.base)}</div></div>`).join('')
+  const itemsGap = `<div class="items-gap"><span></span><span></span><span></span><span></span><span></span><span></span></div>`
+  const itemsTotal = `<div class="total-label">Total</div><div class="total-hsn"></div><div class="total-qty">${totalQty}</div><div class="total-rate"></div><div class="total-amount">${money(base)}</div>`
+  const bankRows = [['BANK DETAILS', seller.bankName], ['A/C NAME', seller.accountName], ['A/C NO', seller.accountNumber], ['IFSC Code', seller.ifscCode]].map(([label, value]) => `<div class="bank-row"><span>${esc(label)}</span><span>:</span><span>${esc(value)}</span></div>`).join('')
+  const totalRows = [
+    [`Total Amount :`, money(grossTotal)],
+    [`Total Discount : ${discountLabel}`, money(discountTotal)],
+    ['Total Amount Before Tax:', money(base)],
+    ['Add: CGST : 2.5 %', money(finalCgst)],
+    ['Add: SGST : 2.5 %', money(finalSgst)],
+    ['Add: IGST : 5 %', money(igst)],
+    ['Total Amount After Tax:', money(total)],
+  ].map(([label, value]) => `<div class="total-line"><span>${esc(label)}</span><span>${esc(value)}</span></div>`).join('')
+  const footer = `<div class="bottom"><div class="bottom-left"><div class="bank">${bankRows}</div><div class="words">Amount In Words : ${esc(amountInWords(total))}</div><div class="signatures-left">Receiver Signature</div></div><div class="bottom-right"><div class="totals">${totalRows}</div><div class="signatures-right"><div>For ${esc(seller.businessName)}</div><div class="signatory">${esc(seller.signatoryText)}</div></div></div></div>`
+  const style = `@page{size:A4;margin:0}:root{--g:#006a4e;--ink:#202529;--line:2px solid #006a4e;--item-cols:6.45% 46.1% 13.7% 6.65% 12.7% 14.4%}*{box-sizing:border-box}html,body{margin:0;padding:0}body{font:700 11px Arial,sans-serif;color:var(--ink);background:#dbe5e4;padding:16px}.toolbar{text-align:right;margin-bottom:8px}.toolbar button{padding:7px 14px;background:#075;color:#fff;border:0}.page{position:relative;width:210mm;height:297mm;margin:0 auto 16px;padding:7.6mm 17.7mm 0;background:#fff;box-shadow:0 4px 18px rgba(18,40,36,.22);page-break-after:always;overflow:hidden}.page:last-child{margin-bottom:0;page-break-after:auto}.head{position:relative;height:42.3mm;border-bottom:var(--line)}.head img{position:absolute;left:1.7mm;top:-0.6mm;width:28.3mm;height:34.2mm;object-fit:contain}.head-main{position:absolute;left:17mm;right:31.7mm;top:0;text-align:center}.om{margin-top:1.3mm;font:400 9px 'Nirmala UI','Latha',Arial,sans-serif;line-height:1;color:#111}.head-main h1{margin:3.2mm 0 0;font:700 27.4px Georgia,'Times New Roman',serif;line-height:1;color:var(--g);letter-spacing:0;white-space:nowrap}.head-main .addr{margin:3.1mm 0 0;font:700 11.5px Arial,sans-serif;line-height:5.1mm;color:#202529}.tax{position:absolute;right:2.7mm;top:0.2mm;font:700 12px Arial,sans-serif;color:var(--g)}.contact{position:absolute;right:2.7mm;top:7.6mm;text-align:right;font:700 12px Arial,sans-serif;line-height:5.4mm}.gstin{position:absolute;left:0;top:35.5mm;font:700 11.5px Arial,sans-serif;line-height:1.2}.info{display:grid;grid-template-columns:52.56% 47.44%;height:26.4mm;border-bottom:var(--line)}.info-left{padding:0.3mm 1.5mm 0 1mm;font:700 11.5px Arial,sans-serif;line-height:4.45mm;overflow:hidden}.info-mobile{margin-top:2.7mm}.info-left.is-dense{font-size:10.8px;line-height:3.55mm}.info-left.is-dense .info-mobile{margin-top:1.1mm}.info-right{border-left:var(--line);padding:0.8mm 1mm 0 3.1mm;overflow:hidden}.info-row{display:grid;grid-template-columns:37.8mm 1.6mm 1fr;font:700 11.5px Arial,sans-serif;line-height:7.2mm;white-space:nowrap}.items{display:flex;flex-direction:column;height:118mm}.items-head{display:grid;grid-template-columns:var(--item-cols);height:6.5mm;border-bottom:var(--line);align-items:center;flex:none;text-align:center;font:700 12px Arial,sans-serif}.items-head>div,.item-row>div,.items-gap>span,.items-total>div{border-right:var(--line)}.items-head>div:last-child,.item-row>div:last-child,.items-gap>span:last-child,.items-total>div:last-child{border-right:0}.items-head>div{height:100%;display:flex;align-items:center;justify-content:center;padding:0 0.7mm;white-space:nowrap;overflow:hidden}.items-head .sno{justify-content:flex-start;padding-left:0.5mm}.items-head .desc{justify-content:flex-start;padding-left:1mm}.items-head .rate,.items-head .amount{justify-content:flex-end}.items-body{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}.item-row{display:grid;grid-template-columns:var(--item-cols);flex:0 0 auto;align-items:start;font:700 13px Arial,sans-serif;line-height:1.25}.item-row>div{padding:0.95mm 0.75mm;min-width:0;overflow-wrap:break-word}.item-row .sno{text-align:left;padding-left:1mm}.item-row .hsn,.item-row .qty{text-align:center}.item-row .desc{text-align:left;padding-left:1mm;overflow-wrap:anywhere}.item-row .rate,.item-row .amount{text-align:right;padding-right:0.8mm;white-space:nowrap}.items-gap{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:var(--item-cols)}.items-gap>span{display:block}.items-total{display:grid;grid-template-columns:52.55% 13.7% 6.65% 12.7% 14.4%;height:7mm;border-top:var(--line);border-bottom:var(--line);align-items:center;flex:none;text-align:center;font:700 13px Arial,sans-serif}.items-total>div{padding:0 0.8mm;white-space:nowrap}.items-total .total-label{text-align:right;padding-right:1.3mm}.items-total .total-amount{text-align:right}.bottom{position:relative;display:grid;grid-template-columns:52.56% 47.44%;height:65.8mm;border-bottom:var(--line)}.bottom-left{display:flex;flex-direction:column;min-width:0}.bank{height:28.5mm;border-bottom:var(--line);padding:0.3mm 1.5mm 0 1mm;font:700 11.5px Arial,sans-serif;line-height:4.4mm;overflow:hidden}.bank-row{display:grid;grid-template-columns:31.4mm 1.4mm 1fr;white-space:nowrap}.words{height:14.1mm;border-bottom:var(--line);padding:0.4mm 2.3mm 0;text-align:center;font:700 10px Arial,sans-serif;line-height:3.6mm;overflow:hidden}.signatures-left{flex:1;padding:0.6mm 0 0 1mm;font:700 11.5px Arial,sans-serif;line-height:1.3}.bottom-right{border-left:var(--line);display:flex;flex-direction:column;min-width:0}.totals{height:42.75mm;border-bottom:var(--line);padding:0.2mm 1.2mm 0 0;display:flex;flex-direction:column;overflow:hidden}.total-line{display:grid;grid-template-columns:1fr 30.4mm;font:700 12px Arial,sans-serif;line-height:5.8mm;text-align:right;white-space:nowrap}.signatures-right{flex:1;display:flex;flex-direction:column;padding:2.1mm 0.9mm 1.75mm 0;text-align:right;font:700 11.5px Arial,sans-serif;line-height:1.3}.signatory{margin-top:auto}.sheet-count{position:absolute;right:17.7mm;bottom:6mm;font:700 9px Arial,sans-serif;color:#555}.invoice-measure{position:absolute;left:-10000px;top:0;visibility:hidden;pointer-events:none}.invoice-measure .items-body{overflow:visible}@media print{html,body{padding:0;background:#fff}.toolbar{display:none}.page{margin:0;box-shadow:none}}`
+  return `<!doctype html><html><head><title>Invoice ${esc(invoice.invoiceNo)}</title><style>${style}</style></head><body>${includeToolbar ? `<div class="toolbar"><button onclick="print()">Print</button></div>` : ''}<div id="invoice-root"></div><div id="invoice-measure" class="page invoice-measure" aria-hidden="true">${header}${info}<div class="items"><div class="items-head">${itemsHead}</div><div class="items-body">${rows}${itemsGap}</div><div class="items-total">${itemsTotal}</div></div>${footer}</div>${paginateScript}</body></html>`
 }
 export function openCompanySalesInvoice(company: BusinessCompany, invoice: CompanySalesInvoice, print = false, targetWindow?: Window | null) { const win = targetWindow ?? window.open('', '_blank'); if (!win) return; win.document.open(); win.document.write(companySalesInvoiceHtml(company, invoice, print)); win.document.close() }
