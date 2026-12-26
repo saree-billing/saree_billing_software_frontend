@@ -457,6 +457,10 @@
 }
 
 @media (min-width: 900px) {
+  .app-frame.is-sidebar-collapsed .page {
+    max-width: none;
+  }
+
   .sidebar.is-collapsed {
     width: 72px;
     padding-right: var(--space-12);

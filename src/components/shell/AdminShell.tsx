@@ -113,7 +113,7 @@ export function AdminShell() {
   const groups = Array.from(new Set(NAV_ITEMS.map((item) => item.group)))
 
   return (
-    <div className="app-frame">
+    <div className={`app-frame${navCollapsed ? ' is-sidebar-collapsed' : ''}`}>
       <a className="skip-link" href="#main-content">
         Skip to main content
       </a>
