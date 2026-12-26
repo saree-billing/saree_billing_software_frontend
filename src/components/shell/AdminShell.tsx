@@ -185,7 +185,6 @@ export function AdminShell() {
                   aria-label={group}
                   aria-expanded={flyout?.group === group}
                   aria-controls={`sidebar-flyout-${group.toLowerCase()}`}
-                  title={group}
                   onMouseEnter={(event) => showFlyout(group, event.currentTarget)}
                   onMouseLeave={scheduleFlyoutClose}
                   onFocus={(event) => showFlyout(group, event.currentTarget)}
