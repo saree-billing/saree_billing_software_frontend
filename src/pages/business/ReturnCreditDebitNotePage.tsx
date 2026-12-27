@@ -384,10 +384,6 @@ export function ReturnCreditDebitNotePage({ company }: { company: BusinessCompan
       <section className="master-grid-section">
         <div className="return-page__header">
           <div className="return-page__heading">
-            <div className="master-list-title-row">
-              <h2 className="master-grid-title">Sales Entry Return</h2>
-              <span className="master-count">{companyName(company)}</span>
-            </div>
             <div className="return-history-title-row">
               <h3 className="return-history-title">Sales Return Report</h3>
               <span className="master-count">{reportRows.length}</span>
