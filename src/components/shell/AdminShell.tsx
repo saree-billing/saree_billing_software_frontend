@@ -205,7 +205,7 @@ export function AdminShell() {
                 >
                   <span className="sidebar__group-name">
                     <span className="sidebar__group-icon"><GroupIcon size={18} strokeWidth={1.8} aria-hidden="true" /></span>
-                    <span title={group}>{group}</span>
+                    <span title={navCollapsed ? group : undefined}>{group}</span>
                   </span>
                   <ChevronDown size={15} className="sidebar__group-chevron" aria-hidden="true" />
                 </button>
@@ -223,19 +223,19 @@ export function AdminShell() {
                     </button>
                     {isOpen ? <div className="sidebar__business-section-links">{sectionItems.map((item) => {
                       const Icon = item.icon
-                      return <NavLink key={item.to} to={item.to} aria-label={item.label} title={item.label} className={({ isActive }) => `sidebar__link${isActive ? ' is-active' : ''}`}>
+                      return <NavLink key={item.to} to={item.to} aria-label={item.label} title={navCollapsed ? item.label : undefined} className={({ isActive }) => `sidebar__link${isActive ? ' is-active' : ''}`}>
                         <span className="sidebar__icon"><Icon size={18} strokeWidth={1.8} aria-hidden="true" /></span><span className="sidebar__label">{item.label}</span>
                       </NavLink>
                     })}</div> : null}
                   </div>
-                })}<div className="sidebar__business-other">{groupItems.filter((item) => !('section' in item)).map((item) => { const Icon = item.icon; return <NavLink key={item.to} to={item.to} aria-label={item.label} title={item.label} className={({ isActive }) => `sidebar__link${isActive ? ' is-active' : ''}`}><span className="sidebar__icon"><Icon size={18} strokeWidth={1.8} aria-hidden="true" /></span><span className="sidebar__label">{item.label}</span></NavLink> })}</div></div> : groupItems.map((item) => {
+                })}<div className="sidebar__business-other">{groupItems.filter((item) => !('section' in item)).map((item) => { const Icon = item.icon; return <NavLink key={item.to} to={item.to} aria-label={item.label} title={navCollapsed ? item.label : undefined} className={({ isActive }) => `sidebar__link${isActive ? ' is-active' : ''}`}><span className="sidebar__icon"><Icon size={18} strokeWidth={1.8} aria-hidden="true" /></span><span className="sidebar__label">{item.label}</span></NavLink> })}</div></div> : groupItems.map((item) => {
                   const Icon = item.icon
                   return (
                     <NavLink
                       key={item.to}
                       to={item.to}
                       aria-label={item.label}
-                      title={item.label}
+                      title={navCollapsed ? item.label : undefined}
                       className={({ isActive }) =>
                         `sidebar__link${isActive ? ' is-active' : ''}`
                       }
