@@ -457,6 +457,11 @@
 }
 
 @media (min-width: 900px) {
+  .sidebar {
+    top: 0;
+    height: 100vh;
+  }
+
   .app-frame.is-sidebar-collapsed .page {
     max-width: none;
   }
