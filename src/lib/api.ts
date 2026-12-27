@@ -22,6 +22,7 @@ import type {
 import type { AdvanceRow, MasterRow } from '../pages/masters/master-types'
 import type { SavedEntry } from '../pages/sarees/sarees-types'
 import { readCachedRequest, writeCachedRequest } from './api-cache'
+import { beginApiLoading } from './api-loading'
 
 // Production API served through the HexTorq reverse proxy.
 const API_BASE_URL = 'https://api.hextorq.tech/arulbalaaji-sales/api/v1'
@@ -122,6 +123,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<A
   if (body !== undefined) headers['Content-Type'] = 'application/json'
 
   let response: Response
+  const finishLoading = beginApiLoading()
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       method,
@@ -131,6 +133,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<A
       signal,
     })
   } catch (error) {
+    finishLoading()
     if (isAbortError(error)) throw error
     throw new ApiError({
       status: 0,
@@ -139,6 +142,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<A
         'Unable to reach the server. Check your connection and that the backend is running, then try again.',
     })
   }
+  finishLoading()
 
   if (response.status === 204) {
     return { data: undefined as T }

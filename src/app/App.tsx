@@ -23,6 +23,7 @@ import { PurchaseReturnPage } from '../pages/business/PurchaseReturnPage'
 import { PaymentEntryPage } from '../pages/business/PaymentEntryPage'
 import { AuthProvider } from './AuthProvider'
 import { PublicOnly, RequireAuth } from './RequireAuth'
+import { GlobalApiLoader } from '../components/ui/GlobalApiLoader'
 
 function BusinessModuleRoute({ company }: { company: 'sp-arul-baalaji-silks' | 'sri-laxmi-traders' }) {
   const { module = '' } = useParams()
@@ -47,6 +48,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <GlobalApiLoader />
       <AuthProvider>
         <Routes>
           <Route path="/" element={<Navigate to="/admin" replace />} />
