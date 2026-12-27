@@ -13,7 +13,6 @@ import {
   type ReturnLookupSale,
 } from '../../lib/api'
 import { formatCurrency } from '../../lib/format'
-import { MasterCardHeader } from '../masters/MasterPageChrome'
 import './business-modules.css'
 
 const companyName = (company: BusinessCompany) =>
@@ -383,33 +382,34 @@ export function ReturnCreditDebitNotePage({ company }: { company: BusinessCompan
       ) : null}
 
       <section className="master-grid-section">
-        <MasterCardHeader title="Sales Entry Return" badge={companyName(company)}>
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => {
-              setPrinting(true)
-              window.setTimeout(() => {
-                window.print()
-                window.setTimeout(() => setPrinting(false), 300)
-              }, 0)
-            }}
-          >
-            <Printer size={16} aria-hidden="true" /> Print report
-          </Button>
-          <Button
-            type="button"
-            className="master-add-button"
-            onClick={openReturnModal}
-          >
-            <CirclePlus size={16} aria-hidden="true" /> New Sales Return
-          </Button>
-        </MasterCardHeader>
-
-        <div className="return-history-head">
-          <div className="return-history-title-row">
-            <h3 className="return-history-title">Sales Return Report</h3>
-            <span className="master-count">{reportRows.length}</span>
+        <div className="return-page__header">
+          <div className="return-page__heading">
+            <div className="master-list-title-row">
+              <h2 className="master-grid-title">Sales Entry Return</h2>
+              <span className="master-count">{companyName(company)}</span>
+            </div>
+            <div className="return-history-title-row">
+              <h3 className="return-history-title">Sales Return Report</h3>
+              <span className="master-count">{reportRows.length}</span>
+            </div>
+          </div>
+          <div className="return-page__actions business-header-actions">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                setPrinting(true)
+                window.setTimeout(() => {
+                  window.print()
+                  window.setTimeout(() => setPrinting(false), 300)
+                }, 0)
+              }}
+            >
+              <Printer size={16} aria-hidden="true" /> Print report
+            </Button>
+            <Button type="button" className="master-add-button" onClick={openReturnModal}>
+              <CirclePlus size={16} aria-hidden="true" /> New Sales Return
+            </Button>
           </div>
         </div>
 

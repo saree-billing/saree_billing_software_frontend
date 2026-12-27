@@ -1104,6 +1104,31 @@
   border-bottom: 1px solid #edf1f6;
 }
 
+.return-page__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 24px;
+  border-bottom: 1px solid #edf1f6;
+}
+
+.return-page__heading,
+.return-page__actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.return-page__heading {
+  flex-wrap: wrap;
+}
+
+.return-page__actions {
+  flex: 0 0 auto;
+}
+
 .return-history-title-row {
   display: flex;
   align-items: center;
@@ -1378,6 +1403,21 @@
 }
 
 @media (max-width: 699px) {
+  .return-page__header,
+  .return-page__heading,
+  .return-page__actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .return-page__header {
+    padding: 16px;
+  }
+
+  .return-page__actions .btn {
+    width: 100%;
+  }
+
   .business-report-filters,
   .inventory-filters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1523,6 +1563,7 @@
   .app-header,
   .master-list-header,
   .master-page-header,
+  .return-page__header,
   .return-history-head,
   .return-report-filters,
   .sales-report-tabs,
