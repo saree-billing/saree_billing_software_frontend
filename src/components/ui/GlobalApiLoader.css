@@ -6,9 +6,9 @@
   height: 100vh;
   display: grid;
   place-items: center;
-  background: rgba(228, 238, 250, 0.62);
-  backdrop-filter: blur(9px);
-  -webkit-backdrop-filter: blur(9px);
+  background: rgba(228, 238, 250, 0.1);
+  backdrop-filter: blur(1px);
+  -webkit-backdrop-filter: blur(1px);
   cursor: wait;
 }
 
