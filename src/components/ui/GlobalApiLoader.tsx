@@ -24,17 +24,18 @@ function LoaderAnimation() {
 }
 
 /** Covers the app while one or more API requests are in flight. */
-export function GlobalApiLoader() {
-  const loading = useSyncExternalStore(subscribeToApiLoading, isApiLoading, () => false)
-
-  if (!loading) return null
-
+export function FullScreenLoader({ label = 'Loading…' }: { label?: string }) {
   return (
     <div className="global-api-loader" role="status" aria-live="polite" aria-label="Loading">
       <div className="global-api-loader__content">
         <LoaderAnimation />
-        <span>Loading…</span>
+        <span>{label}</span>
       </div>
     </div>
   )
+}
+
+export function GlobalApiLoader() {
+  const loading = useSyncExternalStore(subscribeToApiLoading, isApiLoading, () => false)
+  return loading ? <FullScreenLoader /> : null
 }
