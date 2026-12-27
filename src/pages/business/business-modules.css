@@ -167,9 +167,42 @@
 }
 
 .sales-report-net {
-  color: #14283f;
+  color: #0b5cad;
   font-weight: 800;
   white-space: nowrap;
+}
+
+/* Shared financial color language: total = blue, received = green,
+   still due = amber. Reused by reports, master balances and entry tables. */
+.money-amount,
+.sales-pos-total,
+.purchase-table__net,
+.sales-pos-totals strong {
+  color: #0b5cad !important;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.money-paid {
+  color: #147449 !important;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.money-tax {
+  color: #62758a !important;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.money-pending {
+  color: #aa5a08 !important;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.money-pending.is-settled {
+  color: #147449 !important;
 }
 
 .sales-report-codes {

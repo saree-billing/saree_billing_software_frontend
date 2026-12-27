@@ -46,10 +46,14 @@ export function MasterGrid({ columns, rows, onEdit, onDelete, busy = false, aria
               <td className="master-table__sno">{startIndex + index + 1}</td>
               {columns.map((column) => {
                 const muted = column.muted?.(row)
+                const isMoneyColumn = /(?:amount|balance)/i.test(column.key)
                 return (
                   <td
                     key={column.key}
-                    className={column.align === 'right' ? 'data-table__num' : undefined}
+                    className={[
+                      column.align === 'right' ? 'data-table__num' : '',
+                      isMoneyColumn ? 'money-amount' : '',
+                    ].filter(Boolean).join(' ') || undefined}
                   >
                     {column.value(row) || <span className="data-table__muted">—</span>}
                     {muted ? (
