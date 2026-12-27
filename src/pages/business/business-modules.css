@@ -115,8 +115,8 @@
   font-weight: 700;
 }
 
-.inventory-status--available { background: #e6f6eb; color: #18763a; }
-.inventory-status--sold { background: #fce9eb; color: #a3293a; }
+.inventory-status--available { border: 1px solid #d7e9de; background: #f3faf5; color: #4d7d5d; }
+.inventory-status--sold { border: 1px solid #f3d4d8; background: #fff6f7; color: #a35a64; }
 
 /* ─── Shared business tables ────────────────────────────────────────────── */
 
