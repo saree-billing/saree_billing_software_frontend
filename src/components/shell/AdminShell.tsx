@@ -169,7 +169,8 @@ export function AdminShell() {
           aria-label="Admin navigation"
           inert={isMobile && !navOpen}
         >
-          {groups.map((group) => {
+          <div className="sidebar__content">
+            {groups.map((group) => {
             const groupItems = NAV_ITEMS.filter((item) => item.group === group)
             const isExpandable = groupItems.length > 1
             const isClosed = closedGroups.includes(group)
@@ -247,9 +248,8 @@ export function AdminShell() {
                 })}
               </nav>
             </div>
-          )})}
-
-          <div className="sidebar__spacer" />
+            )})}
+          </div>
 
           <div className="sidebar__footer">
             <div className="sidebar__user">
