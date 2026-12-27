@@ -458,8 +458,20 @@
 
 @media (min-width: 900px) {
   .sidebar {
+    position: fixed;
     top: 0;
-    height: 100vh;
+    bottom: 0;
+    left: 0;
+    z-index: 20;
+    height: 100dvh;
+  }
+
+  .app-main {
+    margin-left: var(--sidebar-width);
+  }
+
+  .app-frame.is-sidebar-collapsed .app-main {
+    margin-left: 72px;
   }
 
   .app-frame.is-sidebar-collapsed .page {
@@ -542,6 +554,12 @@
 @media (max-width: 1279px) {
   .sidebar {
     width: var(--sidebar-width-compact);
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1279px) {
+  .app-main {
+    margin-left: var(--sidebar-width-compact);
   }
 }
 
