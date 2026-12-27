@@ -2,12 +2,15 @@
 
 .app-frame {
   min-height: 100vh;
+  padding-top: var(--topbar-height);
   background: var(--color-canvas);
 }
 
 .topbar {
-  position: sticky;
+  position: fixed;
   top: 0;
+  right: 0;
+  left: 0;
   z-index: 30;
   display: flex;
   align-items: center;
@@ -472,11 +475,11 @@
 @media (min-width: 900px) {
   .sidebar {
     position: fixed;
-    top: 0;
+    top: var(--topbar-height);
     bottom: 0;
     left: 0;
     z-index: 20;
-    height: 100dvh;
+    height: auto;
   }
 
   .app-main {
