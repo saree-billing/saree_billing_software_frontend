@@ -528,7 +528,7 @@ export function WeaversSareesPage() {
         </div>
         <TableViewFooter page={page} pageSize={pageSize} total={sortedEntries.length} onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(1) }} itemLabel="saree entries" />
       </section>
-      {viewEntry ? <Modal title="Saree entry" size="lg" onClose={() => setViewEntry(null)}>
+      {viewEntry ? <Modal title="Saree entry" size="lg" className="sarees-detail-modal" onClose={() => setViewEntry(null)}>
         <p>{viewEntry.weaverName} · {viewEntry.date}</p>
         <div className="sarees-table-wrap sarees-table-wrap--detail"><table className="sarees-table sarees-table--detail sarees-table--lines"><thead><tr><th>Saree Code</th><th>Ref. Code</th><th className="sarees-col--description">Saree Description</th><th>Qty</th><th>Image</th></tr></thead>
           <tbody>{viewEntry.lines.map((line) => <tr key={line.id}><td>{line.siCode}</td><td>{line.refCode}</td><td>{line.description}</td><td>{line.qty}</td><td>{line.image ? <a href={line.image.data} download={line.image.name}><img src={line.image.data} alt={line.image.name} style={{ maxWidth: 80, maxHeight: 80 }} /></a> : 'No image'}</td></tr>)}</tbody>

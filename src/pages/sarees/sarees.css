@@ -202,6 +202,13 @@
 .sarees-detail-empty { margin: 0; padding: var(--space-16); border: 1px dashed var(--color-hairline); border-radius: var(--radius-md); color: var(--color-ink-meta); }
 .sarees-status { display: inline-flex; border-radius: 999px; padding: 4px 8px; font-size: 12px; font-weight: 700; }.sarees-status--sold { background: #fde9eb; color: #a8232f; }.sarees-status--available { background: #e5f6eb; color: #18763a; }.sarees-status--returned { background: #fff4dd; color: #92630e; }
 
+/* Details have many useful columns: use the screen rather than making values
+   unnecessarily narrow inside the standard large modal. */
+.modal.sarees-detail-modal {
+  width: min(90vw, 1680px);
+  max-width: 90vw;
+}
+
 .sarees-col--sno {
   width: 1%;
   white-space: nowrap;
