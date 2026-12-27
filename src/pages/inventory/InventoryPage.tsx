@@ -45,7 +45,7 @@ export function InventoryPage() {
   }
   return <div className="master-page records-page">
     {error ? <Toast tone="error" onDismiss={() => setError(null)}>{error}</Toast> : null}
-    <section className="master-grid-section records-list" aria-label="Shared saree inventory">
+    <section className="master-grid-section records-list inventory-list" aria-label="Shared saree inventory">
       <div className="master-list-header"><div><div className="master-list-title-row"><h2 className="master-grid-title">All sarees</h2><span className="master-count">{rows.length}</span></div></div><Button className="master-add-button" onClick={() => navigate('/admin/weavers-sarees')}>Add saree entry</Button></div>
       <div className="business-report-filters inventory-filters">
         <label className="search-field"><span className="search-field__icon" aria-hidden="true"><SearchIcon size={17} /></span><span className="visually-hidden">Search saree inventory</span><input className="input" type="search" placeholder="Search code, weaver, saree or bill" value={search} onChange={(e) => setSearch(e.target.value)} /></label>

@@ -172,6 +172,30 @@
   white-space: nowrap;
 }
 
+/* The inventory list has seven compact filters. On desktop they fit on one
+   line, avoiding an unnecessarily tall filter area above the results table. */
+@media (min-width: 1150px) {
+  .inventory-list .master-list-header {
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+
+  .inventory-list .master-add-button {
+    min-height: 40px;
+  }
+
+  .inventory-list .inventory-filters {
+    grid-template-columns: minmax(220px, 1.45fr) minmax(125px, .78fr) minmax(165px, 1fr) minmax(165px, 1fr) minmax(130px, .78fr) minmax(130px, .78fr) minmax(155px, .9fr);
+    gap: 10px;
+    padding-top: 8px;
+    padding-bottom: 10px;
+  }
+
+  .inventory-list .inventory-filters .search-field {
+    grid-column: auto;
+  }
+}
+
 /* Shared financial color language: total = blue, received = green,
    still due = amber. Reused by reports, master balances and entry tables. */
 .money-amount,
