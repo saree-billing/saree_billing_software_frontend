@@ -18,7 +18,10 @@
   height: var(--topbar-height);
   padding: 0 var(--space-24) 0 var(--space-16);
   border-bottom: 1px solid var(--color-band);
-  background: var(--color-chrome);
+  background: color-mix(in srgb, var(--color-chrome) 94%, transparent);
+  box-shadow: 0 5px 18px rgba(20, 43, 73, 0.06);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 .topbar__menu {
