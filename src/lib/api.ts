@@ -96,6 +96,31 @@ function isAbortError(error: unknown): boolean {
   return error instanceof DOMException && error.name === 'AbortError'
 }
 
+function getRequestLoadingLabel(path: string, method: NonNullable<RequestOptions['method']>): string {
+  const endpoint = path.split('?')[0]
+  if (endpoint === '/auth/me') return 'Checking your session…'
+  if (endpoint === '/auth/login') return 'Signing you in…'
+  if (endpoint === '/auth/logout') return 'Signing you out…'
+  if (endpoint.includes('/weavers/')) return method === 'GET' ? 'Loading weaver details…' : method === 'DELETE' ? 'Removing weaver…' : 'Updating weaver…'
+  if (endpoint === '/weavers') return method === 'POST' ? 'Saving weaver…' : 'Loading weavers…'
+  if (endpoint.includes('/saree-entries/next-si-code')) return 'Preparing saree code…'
+  if (endpoint.includes('/saree-entries/')) return method === 'DELETE' ? 'Removing saree entry…' : 'Loading saree entry details…'
+  if (endpoint === '/saree-entries') return method === 'POST' ? 'Saving saree entry…' : 'Loading saree entries…'
+  if (endpoint.startsWith('/inventory')) return endpoint === '/inventory' && method === 'POST' ? 'Saving inventory…' : 'Loading inventory…'
+  if (endpoint.includes('/sales-entry/check/')) return 'Checking saree availability…'
+  if (endpoint.includes('/next-invoice-number')) return 'Preparing invoice number…'
+  if (endpoint.includes('/lookup') || endpoint.includes('/purchase-lookup')) return 'Looking up invoice details…'
+  if (endpoint.includes('/print-data')) return 'Preparing invoice for print…'
+  if (endpoint.includes('/return')) return method === 'GET' ? 'Loading return details…' : 'Saving return details…'
+  if (endpoint.includes('/payment-entry')) return method === 'POST' ? 'Saving payment entry…' : 'Loading payment entries…'
+  if (endpoint.includes('/business-records/')) return method === 'POST' ? 'Saving record…' : method === 'PATCH' ? 'Updating record…' : method === 'DELETE' ? 'Removing record…' : 'Loading records…'
+  if (endpoint.includes('/masters/')) return method === 'POST' ? 'Saving master details…' : method === 'PATCH' ? 'Updating master details…' : method === 'DELETE' ? 'Removing master details…' : 'Loading master details…'
+  if (endpoint.includes('/bills/')) return 'Loading bill details…'
+  if (endpoint.includes('/billing-accounts')) return 'Loading billing accounts…'
+  if (endpoint.includes('/business-profile')) return 'Loading business profile…'
+  return method === 'GET' ? 'Loading data…' : method === 'DELETE' ? 'Removing details…' : 'Saving details…'
+}
+
 function parseDetails(value: unknown): ApiFieldError[] | undefined {
   if (!Array.isArray(value)) return undefined
   const details: ApiFieldError[] = []
@@ -123,7 +148,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<A
   if (body !== undefined) headers['Content-Type'] = 'application/json'
 
   let response: Response
-  const finishLoading = beginApiLoading()
+  const finishLoading = beginApiLoading(getRequestLoadingLabel(path, method))
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       method,

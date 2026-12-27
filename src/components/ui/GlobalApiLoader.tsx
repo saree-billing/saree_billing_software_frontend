@@ -1,7 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 import lottie from 'lottie-web'
 import clothesAnimation from '../../assets/clothes.json'
-import { isApiLoading, subscribeToApiLoading } from '../../lib/api-loading'
+import { getApiLoadingCount, getApiLoadingLabel, subscribeToApiLoading } from '../../lib/api-loading'
 import './GlobalApiLoader.css'
 
 function LoaderAnimation() {
@@ -29,12 +29,13 @@ export function FullScreenLoader({ label = 'Loading…' }: { label?: string }) {
     <div className="global-api-loader" role="status" aria-live="polite" aria-label={label}>
       <div className="global-api-loader__content">
         <LoaderAnimation />
+        <span className="global-api-loader__label">{label}</span>
       </div>
     </div>
   )
 }
 
 export function GlobalApiLoader() {
-  const loading = useSyncExternalStore(subscribeToApiLoading, isApiLoading, () => false)
-  return loading ? <FullScreenLoader /> : null
+  const requestCount = useSyncExternalStore(subscribeToApiLoading, getApiLoadingCount, () => 0)
+  return requestCount > 0 ? <FullScreenLoader label={getApiLoadingLabel()} /> : null
 }

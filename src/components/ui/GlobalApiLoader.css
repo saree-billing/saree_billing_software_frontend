@@ -22,6 +22,10 @@
   text-shadow: 0 1px 2px rgba(255, 255, 255, 0.72);
 }
 
+.global-api-loader__label {
+  min-height: 20px;
+}
+
 .global-api-loader__animation {
   width: 221px;
   height: 221px;
