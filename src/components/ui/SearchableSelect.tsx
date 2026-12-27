@@ -1,5 +1,6 @@
-import type { KeyboardEvent } from 'react'
+import type { CSSProperties, KeyboardEvent } from 'react'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Check, ChevronDown, Search, X } from 'lucide-react'
 import './SearchableSelect.css'
 
@@ -51,8 +52,7 @@ export function SearchableSelect({
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
-  const [openUp, setOpenUp] = useState(false)
-  const [alignRight, setAlignRight] = useState(false)
+  const [menuPosition, setMenuPosition] = useState<CSSProperties | null>(null)
 
   const selectedOption = useMemo(
     () => options.find((option) => option.value === value),
@@ -109,7 +109,8 @@ export function SearchableSelect({
   useEffect(() => {
     if (!open) return
     const handlePointerDown = (event: MouseEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false)
+      const target = event.target as Node
+      if (!rootRef.current?.contains(target) && !menuRef.current?.contains(target)) setOpen(false)
     }
     document.addEventListener('mousedown', handlePointerDown)
     return () => document.removeEventListener('mousedown', handlePointerDown)
@@ -141,10 +142,15 @@ export function SearchableSelect({
     const menuHeight = Math.min(menu.scrollHeight, 280)
     const spaceBelow = window.innerHeight - rect.bottom - 12
     const spaceAbove = rect.top - 12
-    setOpenUp(spaceBelow < menuHeight && spaceAbove > spaceBelow)
-    const menuWidth = Math.min(Math.max(rect.width, 240), 360)
-    setAlignRight(rect.left + menuWidth > window.innerWidth - 12)
-  }, [open, filteredOptions.length])
+    const openUp = spaceBelow < menuHeight && spaceAbove > spaceBelow
+    const maxWidth = Math.max(1, Math.min(360, window.innerWidth - 24))
+    const menuWidth = Math.min(Math.max(rect.width, 240), maxWidth)
+    const left = Math.max(12, Math.min(rect.left, window.innerWidth - menuWidth - 12))
+    const top = openUp
+      ? Math.max(12, rect.top - menuHeight - 4)
+      : Math.min(window.innerHeight - menuHeight - 12, rect.bottom + 4)
+    setMenuPosition({ position: 'fixed', top, left, width: menuWidth, zIndex: 100 })
+  }, [open, filteredOptions.length, query])
 
   const handleSearchKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'ArrowDown') {
@@ -211,16 +217,11 @@ export function SearchableSelect({
         <ChevronDown className="searchable-select__chevron" size={16} aria-hidden="true" />
       </button>
 
-      {open ? (
+      {open ? createPortal(
         <div
           ref={menuRef}
-          className={[
-            'searchable-select__menu',
-            openUp ? 'searchable-select__menu--up' : '',
-            alignRight ? 'searchable-select__menu--right' : '',
-          ]
-            .filter(Boolean)
-            .join(' ')}
+          className="searchable-select__menu"
+          style={menuPosition ?? { position: 'fixed', visibility: 'hidden' }}
         >
           <div className="searchable-select__search">
             <Search size={15} aria-hidden="true" />
@@ -301,7 +302,8 @@ export function SearchableSelect({
               <div className="searchable-select__empty">{noResultsText}</div>
             )}
           </div>
-        </div>
+        </div>,
+        document.body,
       ) : null}
     </div>
   )
