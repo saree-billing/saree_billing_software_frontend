@@ -26,10 +26,9 @@ function LoaderAnimation() {
 /** Covers the app while one or more API requests are in flight. */
 export function FullScreenLoader({ label = 'Loading…' }: { label?: string }) {
   return (
-    <div className="global-api-loader" role="status" aria-live="polite" aria-label="Loading">
+    <div className="global-api-loader" role="status" aria-live="polite" aria-label={label}>
       <div className="global-api-loader__content">
         <LoaderAnimation />
-        <span>{label}</span>
       </div>
     </div>
   )
