@@ -622,6 +622,64 @@
   font-weight: 700;
 }
 
+.payment-summary {
+  gap: 10px;
+  padding: 10px;
+  background: #f8fafc;
+}
+
+.payment-summary > span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 7px 11px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.payment-summary > span b {
+  margin-right: 5px;
+}
+
+.payment-summary__customer {
+  border-color: #dbe4ee !important;
+  background: #fff;
+  color: #40566f;
+}
+
+.payment-summary__total {
+  border-color: #cfe1fb !important;
+  background: #edf5ff;
+  color: #0b5cad;
+}
+
+.payment-summary__total b { color: #124b83 !important; }
+
+.payment-summary__paid {
+  border-color: #bde8d2 !important;
+  background: #edfbf3;
+  color: #147449;
+}
+
+.payment-summary__paid b { color: #12633e !important; }
+
+.payment-summary__outstanding {
+  border-color: #f5d5a9 !important;
+  background: #fff7e9;
+  color: #aa5a08;
+}
+
+.payment-summary__outstanding b { color: #8b4804 !important; }
+
+.payment-summary__outstanding.is-settled {
+  border-color: #bde8d2 !important;
+  background: #edfbf3;
+  color: #147449;
+}
+
+.payment-summary__outstanding.is-settled b { color: #12633e !important; }
+
 .purchase-table-wrap {
   overflow-x: auto;
   border: 1px solid #e1e9f2;
