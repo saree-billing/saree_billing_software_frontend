@@ -479,6 +479,17 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+/* The invoice picker opens below the form. Let the page scroll instead of
+   clipping the list at the card boundary. */
+.master-grid-section.payment-entry-card {
+  position: relative;
+  overflow: visible;
+}
+
+.payment-entry-card .invoice-picker {
+  z-index: 4;
+}
+
 .invoice-picker {
   position: relative;
 }
