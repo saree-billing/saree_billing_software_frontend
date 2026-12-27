@@ -459,6 +459,9 @@ export function WeaversSareesPage() {
       <section className="sarees-lookup master-grid-section records-list" aria-label="Saved saree entries">
         <div className="master-list-header sarees-lookup-header">
           <div className="master-list-title-row"><h2 className="master-grid-title">Saree entries</h2><span className="master-count">{visibleEntries.length}</span></div>
+          <Button className="master-add-button" onClick={() => { void openForm() }}>Add entry</Button>
+        </div>
+        <div className="sarees-lookup-filters">
           <label className="search-field"><span className="search-field__icon" aria-hidden="true"><Search size={17} /></span><span className="visually-hidden">Search saree entries by code, weaver, bill, customer or company</span><input className="input" type="search" placeholder="Search code, bill, customer or weaver" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
           <DateField label="Date" value={lookupDate} containerClassName="sarees-field sarees-field--lookup" onChange={setLookupDate} />
           <div className="field sarees-field sarees-field--status">
@@ -476,7 +479,6 @@ export function WeaversSareesPage() {
             />
           </div>
           <Button type="button" variant="secondary" className="sarees-clear-filter" disabled={!lookupDate && !search.trim() && !statusFilter} onClick={() => { setLookupDate(''); setSearch(''); setStatusFilter('') }}><X size={16} aria-hidden="true" /> Clear filter</Button>
-          <Button className="master-add-button" onClick={() => { void openForm() }}>Add entry</Button>
         </div>
 
         <div className="sarees-table-wrap">

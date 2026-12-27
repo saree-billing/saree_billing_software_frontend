@@ -510,6 +510,29 @@
   gap: var(--space-12);
 }
 
+.sarees-lookup-filters {
+  display: grid;
+  grid-template-columns: minmax(280px, 1.35fr) minmax(220px, .8fr) minmax(210px, .75fr) auto;
+  align-items: end;
+  gap: 12px;
+  padding: 0 24px 16px;
+  border-bottom: 1px solid #edf1f6;
+}
+
+.sarees-lookup-filters .search-field {
+  width: 100%;
+  max-width: none;
+}
+
+.sarees-lookup-filters .sarees-field {
+  min-width: 0;
+}
+
+.sarees-lookup-filters .sarees-clear-filter {
+  min-height: 40px;
+  white-space: nowrap;
+}
+
 .sarees-lookup-note {
   color: var(--color-ink-meta);
   font-size: var(--font-size-caption);
@@ -554,5 +577,15 @@
 
   .sarees-field > .field__label {
     padding-top: 0;
+  }
+
+  .sarees-lookup-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0 18px 16px;
+  }
+
+  .sarees-lookup-filters .search-field,
+  .sarees-lookup-filters .sarees-clear-filter {
+    grid-column: 1 / -1;
   }
 }
