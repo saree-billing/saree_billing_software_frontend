@@ -34,8 +34,8 @@ body {
 /* Keep desktop scrolling subtle instead of exposing the heavy native gutter. */
 html::-webkit-scrollbar,
 body::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 7px;
+  height: 7px;
 }
 
 html::-webkit-scrollbar-track,
@@ -45,17 +45,15 @@ body::-webkit-scrollbar-track {
 
 html::-webkit-scrollbar-thumb,
 body::-webkit-scrollbar-thumb {
-  min-height: 48px;
-  border: 3px solid transparent;
-  border-radius: 999px;
-  background: #b9c7d6;
-  background-clip: padding-box;
+  min-height: 40px;
+  border: 0;
+  border-radius: 0;
+  background: #aebdca;
 }
 
 html::-webkit-scrollbar-thumb:hover,
 body::-webkit-scrollbar-thumb:hover {
-  background: #8ea4ba;
-  background-clip: padding-box;
+  background: #8096ab;
 }
 
 h1,
