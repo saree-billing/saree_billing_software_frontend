@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-dom'
 import { AdminShell } from '../components/shell/AdminShell'
 import { HomePage } from '../pages/home/HomePage'
@@ -31,6 +32,19 @@ function BusinessModuleRoute({ company }: { company: 'sp-arul-baalaji-silks' | '
 }
 
 export default function App() {
+  useEffect(() => {
+    const preventNumberWheelChange = (event: WheelEvent) => {
+      const input = event.target instanceof Element
+        ? event.target.closest<HTMLInputElement>('input[type="number"]')
+        : null
+      if (!input || document.activeElement !== input || input.disabled || input.readOnly) return
+      event.preventDefault()
+      input.blur()
+    }
+    document.addEventListener('wheel', preventNumberWheelChange, { capture: true, passive: false })
+    return () => document.removeEventListener('wheel', preventNumberWheelChange, true)
+  }, [])
+
   return (
     <BrowserRouter>
       <AuthProvider>
