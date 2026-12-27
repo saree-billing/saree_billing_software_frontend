@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { CirclePlus, Search, Undo2 } from 'lucide-react'
+import { CirclePlus, Printer, Search, Undo2 } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { Modal } from '../../components/ui/Modal'
@@ -28,6 +27,8 @@ type ReturnHistoryRow = {
   customerName: string
   sareeCode: string
   qty: number
+  total: number
+  gst: number
   net: number
   reason: string
 }
@@ -56,6 +57,8 @@ const makeHistoryRows = (records: BusinessRecord[]): ReturnHistoryRow[] =>
         customerName: values.customerName || '—',
         sareeCode: values.sareeCode || values.siCode || '—',
         qty: Number(values.qty || 0),
+        total,
+        gst,
         net: total + gst,
         reason: values.returnReason || '—',
       }
@@ -82,6 +85,10 @@ export function ReturnCreditDebitNotePage({ company }: { company: BusinessCompan
   const [historyLoading, setHistoryLoading] = useState(true)
   const [historyPage, setHistoryPage] = useState(1)
   const [historyPageSize, setHistoryPageSize] = useState(10)
+  const [month, setMonth] = useState('')
+  const [fromDate, setFromDate] = useState('')
+  const [toDate, setToDate] = useState('')
+  const [printing, setPrinting] = useState(false)
 
   const [salesRecords, setSalesRecords] = useState<BusinessRecord[]>([])
   const [salesLoading, setSalesLoading] = useState(true)
@@ -139,6 +146,29 @@ export function ReturnCreditDebitNotePage({ company }: { company: BusinessCompan
   }, [company])
 
   const historyRows = useMemo(() => makeHistoryRows(history), [history])
+  const reportRows = useMemo(
+    () =>
+      historyRows.filter(
+        (row) =>
+          (!month || row.date.startsWith(month)) &&
+          (!fromDate || row.date >= fromDate) &&
+          (!toDate || row.date <= toDate),
+      ),
+    [historyRows, month, fromDate, toDate],
+  )
+  const reportTotals = useMemo(
+    () =>
+      reportRows.reduce(
+        (sum, row) => ({
+          qty: sum.qty + row.qty,
+          total: sum.total + row.total,
+          gst: sum.gst + row.gst,
+          net: sum.net + row.net,
+        }),
+        { qty: 0, total: 0, gst: 0, net: 0 },
+      ),
+    [reportRows],
+  )
   const returnedSaleIds = useMemo(
     () =>
       new Set(
@@ -180,14 +210,15 @@ export function ReturnCreditDebitNotePage({ company }: { company: BusinessCompan
 
   useEffect(() => {
     setHistoryPage(1)
-  }, [historyRows.length, historyPageSize, company])
+  }, [reportRows.length, historyPageSize, company, month, fromDate, toDate])
 
-  const historyPageCount = Math.max(1, Math.ceil(historyRows.length / historyPageSize))
+  const historyPageCount = Math.max(1, Math.ceil(reportRows.length / historyPageSize))
   const safeHistoryPage = Math.min(historyPage, historyPageCount)
-  const historyPageRows = historyRows.slice(
+  const historyPageRows = reportRows.slice(
     (safeHistoryPage - 1) * historyPageSize,
     safeHistoryPage * historyPageSize,
   )
+  const visibleReportRows = printing ? reportRows : historyPageRows
 
   const clearAll = () => {
     setQuery('')
@@ -353,12 +384,19 @@ export function ReturnCreditDebitNotePage({ company }: { company: BusinessCompan
 
       <section className="master-grid-section">
         <MasterCardHeader title="Sales Entry Return" badge={companyName(company)}>
-          <Link
-            className="btn btn--secondary"
-            to={`/admin/${company}/sales-return-report`}
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => {
+              setPrinting(true)
+              window.setTimeout(() => {
+                window.print()
+                window.setTimeout(() => setPrinting(false), 300)
+              }, 0)
+            }}
           >
-            Sales Return Report
-          </Link>
+            <Printer size={16} aria-hidden="true" /> Print report
+          </Button>
           <Button
             type="button"
             className="master-add-button"
@@ -370,14 +408,32 @@ export function ReturnCreditDebitNotePage({ company }: { company: BusinessCompan
 
         <div className="return-history-head">
           <div className="return-history-title-row">
-            <h3 className="return-history-title">Sales Return History</h3>
-            <span className="master-count">{historyRows.length}</span>
+            <h3 className="return-history-title">Sales Return Report</h3>
+            <span className="master-count">{reportRows.length}</span>
           </div>
+        </div>
+
+        <div className="sales-report-filters return-report-filters">
+          <label className="field">
+            <span className="field__label">Month</span>
+            <input className="input" type="month" value={month} onChange={(event) => setMonth(event.target.value)} />
+          </label>
+          <label className="field">
+            <span className="field__label">From date</span>
+            <input className="input" type="date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} />
+          </label>
+          <label className="field">
+            <span className="field__label">To date</span>
+            <input className="input" type="date" value={toDate} onChange={(event) => setToDate(event.target.value)} />
+          </label>
+          <Button type="button" variant="ghost" onClick={() => { setMonth(''); setFromDate(''); setToDate('') }}>
+            Clear
+          </Button>
         </div>
 
         {historyLoading ? (
           <LoadingState label="Loading sales return history…" />
-        ) : historyRows.length === 0 ? (
+        ) : reportRows.length === 0 ? (
           <EmptyState
             title="No sales returns found"
             description="Saved sales returns for this company will appear here."
@@ -394,32 +450,50 @@ export function ReturnCreditDebitNotePage({ company }: { company: BusinessCompan
                     <th>Customer Name</th>
                     <th>SI Code</th>
                     <th>Qty</th>
+                    <th>Total</th>
+                    <th>GST</th>
                     <th>Net Total</th>
                     <th>Return Reason</th>
+                    <th>Company</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {historyPageRows.map((row, index) => (
+                  {visibleReportRows.map((row, index) => (
                     <tr key={row.id}>
-                      <td>{(safeHistoryPage - 1) * historyPageSize + index + 1}</td>
+                      <td>{(printing ? 0 : (safeHistoryPage - 1) * historyPageSize) + index + 1}</td>
                       <td>{row.date.split('-').reverse().join('-')}</td>
                       <td className="data-table__id">{row.invoiceNo}</td>
                       <td>{row.customerName}</td>
                       <td className="data-table__id">{row.sareeCode}</td>
                       <td>{row.qty}</td>
                       <td className="sales-report-net">
+                        {formatCurrency(String(row.total))}
+                      </td>
+                      <td>{formatCurrency(String(row.gst))}</td>
+                      <td className="sales-report-net">
                         {formatCurrency(String(row.net))}
                       </td>
                       <td>{row.reason}</td>
+                      <td>{companyName(company)}</td>
                     </tr>
                   ))}
                 </tbody>
+                <tfoot>
+                  <tr>
+                    <td colSpan={5}>Total</td>
+                    <td>{reportTotals.qty}</td>
+                    <td>{formatCurrency(String(reportTotals.total))}</td>
+                    <td>{formatCurrency(String(reportTotals.gst))}</td>
+                    <td>{formatCurrency(String(reportTotals.net))}</td>
+                    <td colSpan={2} />
+                  </tr>
+                </tfoot>
               </table>
             </div>
             <TableViewFooter
               page={safeHistoryPage}
               pageSize={historyPageSize}
-              total={historyRows.length}
+              total={reportRows.length}
               onPageChange={setHistoryPage}
               onPageSizeChange={(size) => {
                 setHistoryPageSize(size)
