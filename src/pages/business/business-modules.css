@@ -1072,30 +1072,42 @@
 
 .address-print-fields {
   display: grid;
-  grid-template-columns: minmax(180px, .8fr) minmax(300px, 1.55fr) minmax(115px, .45fr) auto;
+  grid-template-columns: minmax(180px, .9fr) minmax(280px, 1.45fr) minmax(160px, .7fr) auto;
   align-items: end;
   gap: 10px 12px;
 }
 
+.address-print-fields.address-print-fields--fixed {
+  grid-template-columns: minmax(280px, 1.55fr) minmax(160px, .75fr) auto;
+}
+
 .address-print-fields .field {
   display: grid;
+  min-width: 0;
   gap: 5px;
+  grid-template-rows: 18px 40px;
 }
 
 .address-print-fields .field__label {
+  line-height: 18px;
+  white-space: nowrap;
   color: #1c304b;
   font-size: 13px;
   font-weight: 600;
 }
 
 .address-print-fields .input,
+.address-print-fields .searchable-select__trigger,
 .address-print-fields .btn {
+  height: 40px;
   min-height: 40px;
+  box-sizing: border-box;
   padding: 8px 10px;
   font-size: 14px;
 }
 
 .address-print-fields .btn {
+  align-self: end;
   padding: 8px 14px;
   white-space: nowrap;
 }
