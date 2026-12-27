@@ -26,6 +26,12 @@
   min-height: 20px;
 }
 
+.global-api-loader__dots {
+  display: inline-block;
+  width: 18px;
+  text-align: left;
+}
+
 .global-api-loader__animation {
   width: 221px;
   height: 221px;
