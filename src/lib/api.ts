@@ -432,6 +432,18 @@ export const sareeEntriesApi = {
 export type BusinessCompany = 'sp-arul-baalaji-silks' | 'sri-laxmi-traders'
 export type BusinessRecordKind = 'raw-material-purchase' | 'raw-material-purchase-return' | 'third-party-purchase' | 'third-party-purchase-return' | 'weaver-sarees' | 'sales-entry' | 'return-credit-debit-note' | 'payment-entry' | 'third-party-payment'
 export interface BusinessRecord { id: string; date: string; values: Record<string, string>; createdAt: string }
+export interface ThirdPartyLedgerStatement {
+  company: { name: string; address: string; mobile: string }
+  party: { id: string; name: string; gstin: string; address: string }
+  mode: 'GST' | 'NON_GST'
+  from: string
+  to: string
+  openingBalance: string
+  rows: Array<{ id: string; date: string; particulars: string; credit: string; debit: string; closingBalance: string }>
+  totalCredit: string
+  totalDebit: string
+  closingBalance: string
+}
 export interface SareeAvailability { sareeCode: string; available: boolean; reason?: string; description?: string; qty?: string; weaverName?: string }
 export interface PosSaleLine { sareeCode: string; price: string; qty: string; discountPercent: string; taxPercent: string }
 export interface ReturnLookupSale { id: string; date: string; company: string; values: Record<string, string> }
@@ -458,6 +470,10 @@ function businessRecordsListPath(company: BusinessCompany, kind: BusinessRecordK
 }
 
 export const businessRecordsApi = {
+  thirdPartyLedger(company: BusinessCompany, input: { partyId: string; mode: 'GST' | 'NON_GST'; from: string; to: string }, signal?: AbortSignal): Promise<ThirdPartyLedgerStatement> {
+    const query = new URLSearchParams(input)
+    return getData(`/business-records/${company}/third-party-ledger?${query.toString()}`, { signal, cache: false })
+  },
   createPayment(company: BusinessCompany, input: { invoiceNo: string; date: string; amount: string; mode: string; notes: string }): Promise<BusinessRecord> { return getData(`/business-records/${company}/payment-entry`, { method: 'POST', body: input }) },
   createThirdPartyPayment(company: BusinessCompany, input: { purchaseId: string; date: string; amount: string; mode: string; notes: string }): Promise<BusinessRecord> { return getData(`/business-records/${company}/third-party-payment`, { method: 'POST', body: input }) },
   createCustomerPayment(company: BusinessCompany, input: { customerName: string; date: string; amount: string; mode: string; notes: string }): Promise<{ records: BusinessRecord[]; allocations: Array<{ invoiceNo: string; amount: number; outstanding: number }>; unappliedAmount: string }> { return getData(`/business-records/${company}/customer-payment-entry`, { method: 'POST', body: input }) },

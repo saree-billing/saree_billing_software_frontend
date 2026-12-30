@@ -1041,6 +1041,117 @@
   background: #fff;
 }
 
+.third-party-ledger-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 16px 24px 0;
+  border-bottom: 1px solid var(--line, #dbe3e8);
+}
+
+.third-party-ledger-tabs button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-muted, #62716f);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+  padding: 10px 12px;
+}
+
+.third-party-ledger-tabs button.is-active {
+  border-bottom-color: var(--accent, #147d70);
+  color: var(--accent, #147d70);
+}
+
+.third-party-ledger-filters {
+  grid-template-columns: minmax(220px, 1.5fr) repeat(2, minmax(150px, 1fr)) auto;
+}
+
+.third-party-ledger-actions {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+}
+
+.third-party-ledger-statement {
+  margin: 18px 24px 24px;
+  padding: 22px;
+  border: 1px solid var(--line, #dbe3e8);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.third-party-ledger-company {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line, #dbe3e8);
+  text-align: center;
+}
+
+.third-party-ledger-company h2,
+.third-party-ledger-statement h3 {
+  margin: 0 0 6px;
+}
+
+.third-party-ledger-company p {
+  margin: 3px 0;
+  color: var(--text-muted, #62716f);
+}
+
+.third-party-ledger-statement h3 {
+  margin-top: 18px;
+}
+
+.third-party-ledger-party {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 20px;
+  margin: 14px 0;
+}
+
+.third-party-ledger-party__address {
+  grid-column: 1 / -1;
+}
+
+.third-party-ledger-period {
+  margin: 16px 0 10px;
+  text-align: center;
+  font-weight: 650;
+}
+
+.third-party-ledger-table th,
+.third-party-ledger-table td {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.third-party-ledger-table tfoot td {
+  font-weight: 750;
+}
+
+@media (max-width: 720px) {
+  .third-party-ledger-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .third-party-ledger-actions {
+    align-items: stretch;
+  }
+
+  .third-party-ledger-statement {
+    margin: 14px 12px;
+    padding: 14px;
+  }
+
+  .third-party-ledger-party {
+    grid-template-columns: 1fr;
+  }
+
+  .third-party-ledger-party__address {
+    grid-column: auto;
+  }
+}
+
 .customer-payment-invoices {
   margin-top: 14px;
   border: 1px solid #dfe8f1;
