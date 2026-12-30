@@ -1041,6 +1041,34 @@
   background: #fff;
 }
 
+.customer-payment-invoices {
+  margin-top: 14px;
+  border: 1px solid #dfe8f1;
+  border-radius: 10px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.customer-payment-invoices__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #e5edf4;
+  color: #334c68;
+  font-size: 13px;
+}
+
+.customer-payment-invoices__head b {
+  color: #d17b12;
+}
+
+.customer-payment-invoices .sales-report-table-wrap {
+  max-height: 230px;
+  overflow: auto;
+}
+
 .return-inline-entry .return-table-wrap {
   max-height: min(42vh, 460px);
   overflow: auto;

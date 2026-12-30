@@ -62,6 +62,21 @@ export function PaymentEntryPage({ company }: { company: BusinessCompany }) {
     setActiveInvoiceIndex(0)
   }
   const invoiceSales = useMemo(() => sales.filter((sale) => sale.values.invoiceNo === invoiceNo), [sales, invoiceNo]); const invoicePayments = useMemo(() => payments.filter((payment) => payment.values.invoiceNo === invoiceNo).sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt)), [payments, invoiceNo]); const invoiceTotal = useMemo(() => totalFor(invoiceSales), [invoiceSales]); const paid = useMemo(() => invoicePayments.reduce((total, payment) => total + number(payment.values.amount), 0), [invoicePayments]); const outstanding = Math.max(0, invoiceTotal - paid); const customerName = invoiceSales[0]?.values.customerName ?? ''
+  const customerOutstandingInvoices = useMemo(() => {
+    if (!customerPaymentName) return []
+    const groups = new Map<string, BusinessRecord[]>()
+    sales.filter((sale) => sale.values.customerName?.trim().toLowerCase() === customerPaymentName.trim().toLowerCase()).forEach((sale) => {
+      const invoice = sale.values.invoiceNo?.trim()
+      if (!invoice) return
+      groups.set(invoice, [...(groups.get(invoice) ?? []), sale])
+    })
+    return [...groups.entries()].map(([invoice, records]) => {
+      const total = totalFor(records)
+      const received = payments.filter((payment) => payment.values.invoiceNo === invoice).reduce((sum, payment) => sum + number(payment.values.amount), 0)
+      return { invoice, date: records[0]?.date ?? '', total, received, outstanding: Math.max(0, total - received) }
+    }).filter((invoice) => invoice.outstanding > 0.009).sort((a, b) => a.date.localeCompare(b.date) || Number(a.invoice) - Number(b.invoice))
+  }, [customerPaymentName, payments, sales])
+  const customerOutstandingTotal = customerOutstandingInvoices.reduce((sum, invoice) => sum + invoice.outstanding, 0)
   const save = async () => { try { setSaving(true); setNotice(null); if (paymentType === 'customer') { const result = await businessRecordsApi.createCustomerPayment(company, { customerName: customerPaymentName, date, amount, mode, notes }); setNotice({ tone: 'success', text: `Payment saved and allocated across ${result.allocations.length} oldest invoice${result.allocations.length === 1 ? '' : 's'}.` }) } else { await businessRecordsApi.createPayment(company, { invoiceNo, date, amount, mode, notes }); setNotice({ tone: 'success', text: 'Payment saved successfully.' }) }; setAmount(''); setNotes(''); await load(false) } catch (error) { const detail = fieldErrorFrom(error, 'amount') ?? fieldErrorFrom(error, paymentType === 'customer' ? 'customerName' : 'invoiceNo'); setNotice({ tone: 'error', text: detail ?? (error instanceof Error ? error.message : 'Unable to save payment.') }) } finally { setSaving(false) } }
   return <div className="master-page records-page">
     {notice ? <Toast tone={notice.tone} onDismiss={() => setNotice(null)}>{notice.text}</Toast> : null}
@@ -172,7 +187,13 @@ export function PaymentEntryPage({ company }: { company: BusinessCompany }) {
           </div>
            {paymentType === 'invoice' && invoiceNo && !invoiceSales.length ? <EmptyState title="Invoice not found" description="Select an invoice belonging to this company." /> : null}
            {paymentType === 'invoice' && invoiceSales.length ? <div className="sales-pos-summary payment-summary"><span className="payment-summary__customer"><b>Customer:</b> {customerName}</span><span className="payment-summary__total"><b>Invoice Total:</b> {formatCurrency(String(invoiceTotal))}</span><span className="payment-summary__paid"><b>Paid:</b> {formatCurrency(String(paid))}</span><span className={`payment-summary__outstanding${outstanding <= 0 ? ' is-settled' : ''}`}><b>Outstanding:</b> {formatCurrency(String(outstanding))}</span></div> : null}
-           {paymentType === 'customer' && customerPaymentName ? <p className="payment-entry-hint">The payment will be applied automatically to this customer’s oldest outstanding invoices first.</p> : null}
+           {paymentType === 'customer' && customerPaymentName ? <>
+             <p className="payment-entry-hint">The payment will be applied automatically to this customer’s oldest outstanding invoices first.</p>
+             {customerOutstandingInvoices.length ? <div className="customer-payment-invoices">
+               <div className="customer-payment-invoices__head"><strong>Pending invoices</strong><span>Total outstanding: <b>{formatCurrency(String(customerOutstandingTotal))}</b></span></div>
+               <div className="sales-report-table-wrap"><table className="sales-report-table"><thead><tr><th>Invoice No.</th><th>Invoice Date</th><th>Invoice Total</th><th>Paid</th><th>Pending</th></tr></thead><tbody>{customerOutstandingInvoices.map((invoice) => <tr key={invoice.invoice}><td className="data-table__id">{invoice.invoice}</td><td>{invoice.date.split('-').reverse().join('-')}</td><td>{formatCurrency(String(invoice.total))}</td><td className="money-paid">{formatCurrency(String(invoice.received))}</td><td className="money-pending">{formatCurrency(String(invoice.outstanding))}</td></tr>)}</tbody></table></div>
+             </div> : <EmptyState title="No pending invoices" description="This customer has no outstanding invoice balance." />}
+           </> : null}
            <div className="purchase-actions"><Button loading={saving} disabled={!(paymentType === 'customer' ? customerPaymentName : invoiceSales.length && outstanding > 0) || !amount} onClick={() => setConfirmSave(true)}>Save Payment</Button></div>
         </div>
       </>}
