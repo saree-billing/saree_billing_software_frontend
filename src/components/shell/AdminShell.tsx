@@ -111,7 +111,9 @@ export function AdminShell() {
   }
 
   const initials = (user?.username ?? 'A').slice(0, 2).toUpperCase()
-  const groups = Array.from(new Set(NAV_ITEMS.map((item) => item.group)))
+  const groups = ['Dashboard', 'Records', 'S P Arul Baalaji Silks', 'Sri Laxmi Traders', 'Masters'].filter((group) =>
+    NAV_ITEMS.some((item) => item.group === group),
+  )
 
   return (
     <div className={`app-frame${navCollapsed ? ' is-sidebar-collapsed' : ''}`}>
