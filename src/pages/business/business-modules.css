@@ -1129,6 +1129,49 @@
   flex: 0 0 auto;
 }
 
+.return-inline-entry {
+  padding: 24px;
+  border-bottom: 1px solid #e4ebf3;
+  background: #fbfdff;
+}
+
+.return-inline-entry__header {
+  margin-bottom: 18px;
+}
+
+.return-inline-entry__header h2 {
+  margin: 0;
+  color: #142b49;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.return-inline-entry__header p {
+  margin: 6px 0 0;
+  color: #718198;
+  font-size: 13px;
+}
+
+.return-inline-entry__body {
+  padding: 0;
+}
+
+.return-inline-entry .return-card {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.return-inline-entry__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e4ebf3;
+}
+
 .return-history-title-row {
   display: flex;
   align-items: center;
