@@ -1041,6 +1041,17 @@
   background: #fff;
 }
 
+.return-inline-entry .return-table-wrap {
+  max-height: min(42vh, 460px);
+  overflow: auto;
+}
+
+.return-inline-entry .return-bill-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
 .return-table {
   min-width: 720px;
 }
