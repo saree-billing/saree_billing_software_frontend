@@ -796,11 +796,21 @@
 }
 
 .login__panel {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: var(--space-48) clamp(var(--space-24), 6vw, var(--space-72));
-  background: var(--color-chrome);
+  background: url('/assets/login-textile-background.jpeg') center / cover no-repeat;
+}
+
+.login__panel::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.34);
+  content: '';
 }
 
 .login__form {
