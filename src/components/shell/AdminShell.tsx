@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../app/AuthProvider'
 import { useActiveYear } from '../../lib/use-active-year'
-import { Boxes, CalendarRange, ChevronDown, FileBarChart, FolderKanban, Handshake, LayoutDashboard, LibraryBig, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Printer, ReceiptText, RotateCcw, Shirt, ShoppingCart, Truck, UsersRound, UserRoundCog, X } from 'lucide-react'
+import { Boxes, CalendarRange, ChevronDown, FileBarChart, FolderKanban, Handshake, LayoutDashboard, LibraryBig, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Printer, ReceiptText, RotateCcw, Shirt, ShoppingCart, Truck, UsersRound, UserRoundCog, X, Tags } from 'lucide-react'
 import { Button } from '../ui/Button'
 
 const NAV_ITEMS = [
@@ -13,6 +13,7 @@ const NAV_ITEMS = [
   { to: '/admin/suppliers', label: 'Supplier Master', icon: Truck, group: 'Masters' },
   { to: '/admin/weavers', label: 'Weaver Master', icon: UserRoundCog, group: 'Masters' },
   { to: '/admin/third-parties', label: 'Third-Party Master', icon: Handshake, group: 'Masters' },
+  { to: '/admin/purchase-catalogs', label: 'Purchase Brand & Item Catalog', icon: Tags, group: 'Masters' },
   { to: '/admin/financial-years', label: 'Financial Year', icon: CalendarRange, group: 'Masters' },
   { to: '/admin/weavers-sarees', label: 'Sarees Entry', icon: Shirt, group: 'Records' },
   { to: '/admin/inventory', label: 'Inventory', icon: Boxes, group: 'Records' },

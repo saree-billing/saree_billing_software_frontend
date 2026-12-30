@@ -10,7 +10,7 @@ import { MasterCardHeader, MasterListHeader, MasterEmpty } from '../masters/Mast
 import '../masters/masters.css'
 import './business-modules.css'
 
-type Module = BusinessRecordKind | 'raw-material-report' | 'third-party-report' | 'sales-report'
+type Module = Exclude<BusinessRecordKind, 'third-party-payment'> | 'raw-material-report' | 'third-party-report' | 'sales-report'
 type Field = readonly [key: string, label: string, type: string]
 type Config = { title: string; noun: string; kind?: BusinessRecordKind; fields: readonly Field[] }
 const CONFIG: Record<Module, Config> = {

@@ -430,7 +430,7 @@ export const sareeEntriesApi = {
 }
 
 export type BusinessCompany = 'sp-arul-baalaji-silks' | 'sri-laxmi-traders'
-export type BusinessRecordKind = 'raw-material-purchase' | 'raw-material-purchase-return' | 'third-party-purchase' | 'third-party-purchase-return' | 'weaver-sarees' | 'sales-entry' | 'return-credit-debit-note' | 'payment-entry'
+export type BusinessRecordKind = 'raw-material-purchase' | 'raw-material-purchase-return' | 'third-party-purchase' | 'third-party-purchase-return' | 'weaver-sarees' | 'sales-entry' | 'return-credit-debit-note' | 'payment-entry' | 'third-party-payment'
 export interface BusinessRecord { id: string; date: string; values: Record<string, string>; createdAt: string }
 export interface SareeAvailability { sareeCode: string; available: boolean; reason?: string; description?: string; qty?: string; weaverName?: string }
 export interface PosSaleLine { sareeCode: string; price: string; qty: string; discountPercent: string; taxPercent: string }
@@ -459,11 +459,13 @@ function businessRecordsListPath(company: BusinessCompany, kind: BusinessRecordK
 
 export const businessRecordsApi = {
   createPayment(company: BusinessCompany, input: { invoiceNo: string; date: string; amount: string; mode: string; notes: string }): Promise<BusinessRecord> { return getData(`/business-records/${company}/payment-entry`, { method: 'POST', body: input }) },
+  createThirdPartyPayment(company: BusinessCompany, input: { purchaseId: string; date: string; amount: string; mode: string; notes: string }): Promise<BusinessRecord> { return getData(`/business-records/${company}/third-party-payment`, { method: 'POST', body: input }) },
   createCustomerPayment(company: BusinessCompany, input: { customerName: string; date: string; amount: string; mode: string; notes: string }): Promise<{ records: BusinessRecord[]; allocations: Array<{ invoiceNo: string; amount: number; outstanding: number }>; unappliedAmount: string }> { return getData(`/business-records/${company}/customer-payment-entry`, { method: 'POST', body: input }) },
   lookupReturn(company: BusinessCompany, query: string): Promise<ReturnLookupSale[]> { return getData(`/business-records/${company}/return-credit-debit-note/lookup?query=${encodeURIComponent(query)}`, { cache: false }) },
   returnSales(company: BusinessCompany, saleRecordIds: string[], reason: string): Promise<BusinessRecord[]> { return getData(`/business-records/${company}/return-credit-debit-note/return`, { method: 'POST', body: { saleRecordIds, reason } }) },
   lookupPurchaseReturn(company: BusinessCompany, kind: 'raw-material-purchase-return' | 'third-party-purchase-return', invoiceNo: string): Promise<BusinessRecord[]> { return getData(`/business-records/${company}/${kind}/purchase-lookup?invoiceNo=${encodeURIComponent(invoiceNo)}`, { cache: false }) },
   returnPurchases(company: BusinessCompany, kind: 'raw-material-purchase-return' | 'third-party-purchase-return', purchaseRecordIds: string[], reason: string): Promise<BusinessRecord[]> { return getData(`/business-records/${company}/${kind}/purchase-return`, { method: 'POST', body: { purchaseRecordIds, reason } }) },
+  returnThirdPartyPurchaseLines(company: BusinessCompany, purchaseId: string, lineIndexes: number[], reason: string): Promise<BusinessRecord> { return getData(`/business-records/${company}/third-party-purchase-return/lines`, { method: 'POST', body: { purchaseId, lineIndexes, reason } }) },
   checkSaree(company: BusinessCompany, sareeCode: string): Promise<SareeAvailability> { return getData(`/business-records/${company}/sales-entry/check/${encodeURIComponent(sareeCode)}`, { cache: false }) },
   nextPosInvoice(company: BusinessCompany): Promise<{ invoiceNo: string }> { return getData(`/business-records/${company}/sales-entry/next-invoice-number`, { cache: false }) },
   createPosSale(company: BusinessCompany, input: { date: string; customerName: string; creditDays: string; lines: PosSaleLine[] }): Promise<BusinessRecord[]> { return getData(`/business-records/${company}/sales-entry/pos`, { method: 'POST', body: input }) },
