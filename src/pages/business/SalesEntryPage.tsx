@@ -1,4 +1,5 @@
 import { type KeyboardEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { CheckCircle2, CircleX, Pencil, Plus, Printer, Search, Trash2 } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
@@ -27,6 +28,7 @@ const companyName = (company: BusinessCompany) => company === 'sp-arul-baalaji-s
 const stateCodeFromGstin = (gstin: string | undefined) => /^\d{2}$/.test((gstin ?? '').trim().slice(0, 2)) ? (gstin ?? '').trim().slice(0, 2) : ''
 
 export function SalesEntryPage({ company }: { company: BusinessCompany }) {
+  const navigate = useNavigate()
   const [date, setDate] = useState(today()); const [customerName, setCustomerName] = useState(''); const [invoiceNo, setInvoiceNo] = useState(''); const [creditDays, setCreditDays] = useState('0')
   const [customers, setCustomers] = useState<string[]>([]); const [customerDetails, setCustomerDetails] = useState<Record<string, Record<string, string>>>({}); const [companyProfile, setCompanyProfile] = useState<Record<string, string>>({}); const [codesInput, setCodesInput] = useState(''); const [availability, setAvailability] = useState<SareeAvailability[]>([]); const [checking, setChecking] = useState(false); const [lines, setLines] = useState<SaleLine[]>([]); const [saving, setSaving] = useState(false); const [notice, setNotice] = useState<{ tone: 'success' | 'error'; text: string } | null>(null); const [confirm, setConfirm] = useState<'save' | 'clear' | 'new-customer' | 'customer-close' | { type: 'remove-line'; id: string; codes: string } | null>(null)
   const [preview, setPreview] = useState<{ invoiceNo: string; html: string } | null>(null); const previewFrame = useRef<HTMLIFrameElement>(null)
@@ -162,9 +164,11 @@ export function SalesEntryPage({ company }: { company: BusinessCompany }) {
   }
   return <div className="master-page records-page sales-pos-page">
     {notice ? <Toast tone={notice.tone} onDismiss={() => setNotice(null)}>{notice.text}</Toast> : null}
-    <section className="master-grid-section sales-pos-shell">
+      <section className="master-grid-section sales-pos-shell">
       <MasterCardHeader title="Sales Entry With GST" badge={companyName(company)}>
-        <Button type="button" variant="secondary" onClick={() => { window.location.assign('/admin/inventory') }}>View Inventory</Button>
+        <Button type="button" variant="secondary" onClick={() => navigate(`/admin/${company}/payment-entry`)}>Payment Entry</Button>
+        <Button type="button" variant="secondary" onClick={() => navigate(`/admin/${company}/sales-reports`)}>Sales Report</Button>
+        <Button type="button" variant="secondary" onClick={() => navigate('/admin/inventory')}>View Inventory</Button>
       </MasterCardHeader>
       <form className="sales-pos-card" onSubmit={(event) => { event.preventDefault(); requestSave() }}>
       <section><div className="sales-pos-bill-grid">
