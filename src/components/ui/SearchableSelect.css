@@ -173,6 +173,19 @@
   overflow-wrap: anywhere;
 }
 
+.searchable-select__option-right {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: #52657d;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.searchable-select__option.is-active .searchable-select__option-right,
+.searchable-select__option[aria-selected='true'] .searchable-select__option-right {
+  color: inherit;
+}
+
 .searchable-select__option-check {
   flex: 0 0 auto;
   color: var(--color-primary, #0b6bcb);

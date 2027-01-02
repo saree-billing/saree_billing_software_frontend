@@ -347,7 +347,8 @@ export function WeaversSareesPage() {
               { value: '', label: weaversLoading ? 'Loading weavers…' : 'Please select' },
               ...weavers.map((weaver) => ({
                 value: weaver.id,
-                label: `${weaver.name} (${weaver.displayId}) · Base Price: ${formatCurrency(Number(weaver.details?.basePrice ?? 0).toFixed(2))}`,
+                label: `${weaver.name} (${weaver.displayId})`,
+                rightLabel: `Base Price: ${formatCurrency(Number(weaver.details?.basePrice ?? 0).toFixed(2))}`,
               })),
             ]}
               onChange={selectWeaver}

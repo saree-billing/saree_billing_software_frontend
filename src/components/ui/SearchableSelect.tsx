@@ -7,6 +7,7 @@ import './SearchableSelect.css'
 export interface SelectOption {
   value: string
   label: string
+  rightLabel?: string
   disabled?: boolean
 }
 
@@ -293,6 +294,7 @@ export function SearchableSelect({
                   onClick={() => selectOption(option)}
                 >
                   <span className="searchable-select__option-label">{option.label}</span>
+                  {option.rightLabel ? <span className="searchable-select__option-right">{option.rightLabel}</span> : null}
                   {option.value === value ? (
                     <Check className="searchable-select__option-check" size={15} aria-hidden="true" />
                   ) : null}
