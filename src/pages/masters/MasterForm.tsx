@@ -24,6 +24,10 @@ export interface MasterFormProps {
   onClose: () => void
   saveLabel?: string
   disabled?: boolean
+  combineStateCode?: boolean
+  combineNameStateCode?: boolean
+  combineOpeningSalary?: boolean
+  singleSideAddress?: boolean
 }
 
 function FieldControl({
@@ -33,6 +37,7 @@ function FieldControl({
   disabled,
   onChange,
   halfWidthAddress = false,
+  singleSideAddress = false,
 }: {
   field: MasterFieldDef
   value: string
@@ -40,6 +45,7 @@ function FieldControl({
   disabled?: boolean
   onChange: (value: string) => void
   halfWidthAddress?: boolean
+  singleSideAddress?: boolean
 }) {
   const controlId = useId()
   const errorId = error ? `${controlId}-error` : undefined
@@ -118,7 +124,7 @@ function FieldControl({
   }
 
   return (
-    <div className={`master-field${field.kind === 'textarea' && !halfWidthAddress ? ' master-field--wide' : ''}`}>
+    <div className={`master-field${field.kind === 'textarea' && !halfWidthAddress ? ' master-field--wide' : ''}${singleSideAddress ? ' master-field--single-side' : ''}`}>
       <label className={labelClass} htmlFor={controlId}>
         {field.label}
         {field.required ? (
@@ -140,6 +146,77 @@ function FieldControl({
   )
 }
 
+function StateCodePair({
+  className = '',
+  stateField,
+  stateCodeField,
+  stateValue,
+  stateCodeValue,
+  stateError,
+  stateCodeError,
+  disabled,
+  onStateChange,
+}: {
+  className?: string
+  stateField: MasterFieldDef
+  stateCodeField: MasterFieldDef
+  stateValue: string
+  stateCodeValue: string
+  stateError?: string
+  stateCodeError?: string
+  disabled: boolean
+  onStateChange: (value: string) => void
+}) {
+  const stateId = useId()
+  const stateCodeId = useId()
+  const stateOptions = [
+    { value: '', label: 'Select state or union territory' },
+    ...(stateValue && !stateField.options?.includes(stateValue) ? [{ value: stateValue, label: stateValue }] : []),
+    ...(stateField.options ?? []).map((option) => ({ value: option, label: option })),
+  ]
+  return <div className={`master-field master-field--state-pair ${className}`.trim()}>
+    <div className="master-field__state-part">
+      <label className={stateField.redLabel ? 'field__label field__label--red' : 'field__label'} htmlFor={stateId}>
+        {stateField.label}{stateField.required ? <span className="field__required" aria-hidden="true">*</span> : null}
+      </label>
+      <div className="master-field__control">
+        <SearchableSelect
+          id={stateId}
+          value={stateValue}
+          options={stateOptions}
+          disabled={disabled}
+          onChange={onStateChange}
+          ariaLabel={stateField.label}
+          ariaInvalid={Boolean(stateError)}
+          className={`input${stateError ? ' input--invalid' : ''}`}
+          searchPlaceholder="Search state or union territory…"
+        />
+        {stateError ? <span className="field__error" role="alert"><AlertCircleIcon size={14} />{stateError}</span> : null}
+      </div>
+    </div>
+    <div className="master-field__state-code-part">
+      <label className={stateCodeField.redLabel ? 'field__label field__label--red' : 'field__label'} htmlFor={stateCodeId}>
+        {stateCodeField.label}{stateCodeField.required ? <span className="field__required" aria-hidden="true">*</span> : null}
+      </label>
+      <div className="master-field__control">
+        <input
+          id={stateCodeId}
+          className={`input${stateCodeError ? ' input--invalid' : ''}`}
+          type="text"
+          inputMode="numeric"
+          maxLength={2}
+          value={stateCodeValue}
+          readOnly={stateCodeField.readOnly}
+          disabled={disabled}
+          aria-invalid={Boolean(stateCodeError)}
+          aria-describedby={stateCodeError ? `${stateCodeId}-error` : undefined}
+        />
+        {stateCodeError ? <span className="field__error" id={`${stateCodeId}-error`} role="alert"><AlertCircleIcon size={14} />{stateCodeError}</span> : null}
+      </div>
+    </div>
+  </div>
+}
+
 export function MasterForm({
   fields,
   values,
@@ -157,11 +234,25 @@ export function MasterForm({
   onClose,
   saveLabel,
   disabled = false,
+  combineStateCode = false,
+  combineNameStateCode = false,
+  combineOpeningSalary = false,
+  singleSideAddress = false,
 }: MasterFormProps) {
   const leftFields = fields.filter((field) => field.col === 1 && field.kind !== 'textarea')
   const rightFields = fields.filter((field) => field.col === 2 && field.kind !== 'textarea')
   const orderedFields = Array.from({ length: Math.max(leftFields.length, rightFields.length) }, (_, index) => [leftFields[index], rightFields[index]]).flat().filter((field): field is MasterFieldDef => !!field)
   orderedFields.push(...fields.filter((field) => field.kind === 'textarea'))
+  const stateField = combineStateCode ? fields.find((field) => field.key === 'state') : undefined
+  const stateCodeField = combineStateCode ? fields.find((field) => field.key === 'stateCode') : undefined
+  const nameField = combineNameStateCode ? fields.find((field) => field.key === 'name') : undefined
+  const openingBalanceField = combineOpeningSalary ? fields.find((field) => field.key === 'openingBalance') : undefined
+  const salaryField = combineOpeningSalary ? fields.find((field) => field.key === 'salary') : undefined
+  const mobileField = combineOpeningSalary ? fields.find((field) => field.key === 'mobile') : undefined
+  const basePriceField = combineOpeningSalary ? fields.find((field) => field.key === 'basePrice') : undefined
+  const combinedFields = combineNameStateCode
+    ? orderedFields.filter((field) => !['name', 'state', 'stateCode', 'mobile', 'openingBalance', 'salary', 'basePrice'].includes(field.key))
+    : orderedFields
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -171,17 +262,89 @@ export function MasterForm({
   return (
     <form className="master-form" onSubmit={handleSubmit} noValidate>
       <div className="master-form__grid">
-          {orderedFields.map((field) => (
+          {combineNameStateCode && nameField && stateField && stateCodeField ? <>
             <FieldControl
+              key="name-combined-row"
+              field={nameField}
+              value={values[nameField.key] ?? ''}
+              error={errors[nameField.key]}
+              disabled={disabled || saving}
+              onChange={(value) => onValueChange(nameField.key, value)}
+            />
+            <StateCodePair
+              key="state-code-combined-row"
+              className="master-field--state-half"
+              stateField={stateField}
+              stateCodeField={stateCodeField}
+              stateValue={values.state ?? ''}
+              stateCodeValue={values.stateCode ?? ''}
+              stateError={errors.state}
+              stateCodeError={errors.stateCode}
+              disabled={disabled || saving}
+              onStateChange={(value) => onValueChange('state', value)}
+            />
+          </> : null}
+          {combineOpeningSalary && mobileField && openingBalanceField && salaryField && basePriceField ? <>
+            <FieldControl
+              key="mobile-opening-row-mobile"
+              field={mobileField}
+              value={values[mobileField.key] ?? ''}
+              error={errors[mobileField.key]}
+              disabled={disabled || saving}
+              onChange={(value) => onValueChange(mobileField.key, value)}
+            />
+            <FieldControl
+              key="opening-balance-combined-row"
+              field={openingBalanceField}
+              value={values[openingBalanceField.key] ?? ''}
+              error={errors[openingBalanceField.key]}
+              disabled={disabled || saving}
+              onChange={(value) => onValueChange(openingBalanceField.key, value)}
+            />
+            <FieldControl
+              key="salary-combined-row"
+              field={salaryField}
+              value={values[salaryField.key] ?? ''}
+              error={errors[salaryField.key]}
+              disabled={disabled || saving}
+              onChange={(value) => onValueChange(salaryField.key, value)}
+            />
+            <FieldControl
+              key="base-price-combined-row"
+              field={basePriceField}
+              value={values[basePriceField.key] ?? ''}
+              error={errors[basePriceField.key]}
+              disabled={disabled || saving}
+              onChange={(value) => onValueChange(basePriceField.key, value)}
+            />
+          </> : null}
+          {combinedFields.map((field) => {
+            if (combineNameStateCode && ['name', 'state', 'stateCode', 'mobile', 'openingBalance', 'salary', 'basePrice'].includes(field.key)) return null
+            if (combineStateCode && field.key === 'stateCode') return null
+            if (combineStateCode && field.key === 'state' && stateField && stateCodeField) {
+              return <StateCodePair
+                key="state-state-code"
+                stateField={stateField}
+                stateCodeField={stateCodeField}
+                stateValue={values.state ?? ''}
+                stateCodeValue={values.stateCode ?? ''}
+                stateError={errors.state}
+                stateCodeError={errors.stateCode}
+                disabled={disabled || saving}
+                onStateChange={(value) => onValueChange('state', value)}
+              />
+            }
+            return <FieldControl
               key={field.key}
               field={field}
               value={values[field.key] ?? ''}
               error={errors[field.key]}
               disabled={disabled || saving}
-              halfWidthAddress={field.kind === 'textarea' && fields.filter((item) => item.kind === 'textarea').length > 1}
+              halfWidthAddress={singleSideAddress || (field.kind === 'textarea' && fields.filter((item) => item.kind === 'textarea').length > 1)}
+              singleSideAddress={singleSideAddress && field.kind === 'textarea'}
               onChange={(value) => onValueChange(field.key, value)}
             />
-          ))}
+          })}
       </div>
 
       {hasAdvances ? (

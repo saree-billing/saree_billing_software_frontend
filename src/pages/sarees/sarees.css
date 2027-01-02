@@ -230,6 +230,14 @@
   width: 96px;
 }
 
+.sarees-col--price {
+  width: 120px;
+}
+
+.sarees-col--margin {
+  width: 110px;
+}
+
 .sarees-col--description {
   min-width: 240px;
 }

@@ -295,6 +295,9 @@ export function WeaverMasterPage() {
         onClear={requestClear}
         onClose={requestClose}
         saveLabel={editingId ? 'Update' : 'Save'}
+        combineStateCode
+        combineNameStateCode
+        combineOpeningSalary
       />
       </Modal> : null}
 

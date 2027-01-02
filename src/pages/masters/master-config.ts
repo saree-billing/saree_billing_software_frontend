@@ -89,6 +89,15 @@ const WEAVER_FIELDS: MasterFieldDef[] = [
     defaultValue: '0.00',
     col: 2,
   },
+  {
+    key: 'basePrice',
+    label: 'Base Saree Price',
+    required: true,
+    redLabel: true,
+    kind: 'number',
+    defaultValue: '0.00',
+    col: 2,
+  },
 ]
 
 /* Third-Party Master: no screenshot was supplied. Fields derived from the other
