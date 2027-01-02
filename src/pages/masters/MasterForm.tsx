@@ -286,14 +286,6 @@ export function MasterForm({
           </> : null}
           {combineOpeningSalary && mobileField && openingBalanceField && salaryField && basePriceField ? <>
             <FieldControl
-              key="mobile-opening-row-mobile"
-              field={mobileField}
-              value={values[mobileField.key] ?? ''}
-              error={errors[mobileField.key]}
-              disabled={disabled || saving}
-              onChange={(value) => onValueChange(mobileField.key, value)}
-            />
-            <FieldControl
               key="opening-balance-combined-row"
               field={openingBalanceField}
               value={values[openingBalanceField.key] ?? ''}
@@ -302,20 +294,28 @@ export function MasterForm({
               onChange={(value) => onValueChange(openingBalanceField.key, value)}
             />
             <FieldControl
-              key="salary-combined-row"
-              field={salaryField}
-              value={values[salaryField.key] ?? ''}
-              error={errors[salaryField.key]}
-              disabled={disabled || saving}
-              onChange={(value) => onValueChange(salaryField.key, value)}
-            />
-            <FieldControl
               key="base-price-combined-row"
               field={basePriceField}
               value={values[basePriceField.key] ?? ''}
               error={errors[basePriceField.key]}
               disabled={disabled || saving}
               onChange={(value) => onValueChange(basePriceField.key, value)}
+            />
+            <FieldControl
+              key="mobile-opening-row-mobile"
+              field={mobileField}
+              value={values[mobileField.key] ?? ''}
+              error={errors[mobileField.key]}
+              disabled={disabled || saving}
+              onChange={(value) => onValueChange(mobileField.key, value)}
+            />
+            <FieldControl
+              key="salary-combined-row"
+              field={salaryField}
+              value={values[salaryField.key] ?? ''}
+              error={errors[salaryField.key]}
+              disabled={disabled || saving}
+              onChange={(value) => onValueChange(salaryField.key, value)}
             />
           </> : null}
           {combinedFields.map((field) => {
