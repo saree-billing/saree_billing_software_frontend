@@ -192,6 +192,12 @@ export const WEAVER_CONFIG: MasterPageConfig = {
       align: 'right',
       value: (row) => row.values.openingBalance || '0.00',
     },
+    {
+      key: 'basePrice',
+      header: 'Base Saree Price',
+      align: 'right',
+      value: (row) => row.values.basePrice || '0.00',
+    },
   ],
 }
 
