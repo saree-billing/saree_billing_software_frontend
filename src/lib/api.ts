@@ -444,10 +444,10 @@ export interface ThirdPartyLedgerStatement {
   totalDebit: string
   closingBalance: string
 }
-export interface SareeAvailability { sareeCode: string; available: boolean; reason?: string; description?: string; qty?: string; weaverName?: string }
-export interface PosSaleLine { sareeCode: string; price: string; qty: string; discountPercent: string; taxPercent: string }
+export interface SareeAvailability { sareeCode: string; available: boolean; reason?: string; description?: string; qty?: string; weaverName?: string; basePrice?: string }
+export interface PosSaleLine { sareeCode: string; price: string; qty: string; discountPercent: string; taxPercent: string; marginPercent?: string }
 export interface ReturnLookupSale { id: string; date: string; company: string; values: Record<string, string> }
-export interface SareeInventoryRow { id: string; sareeCode: string; refCode: string; date: string; weaverName: string; description: string; qty: string; status: 'AVAILABLE' | 'SOLD'; sale: { date: string; company: string; customerName: string; invoiceNo: string; price: string } | null }
+export interface SareeInventoryRow { id: string; sareeCode: string; refCode: string; date: string; weaverName: string; basePrice?: string; description: string; qty: string; status: 'AVAILABLE' | 'SOLD'; sale: { date: string; company: string; customerName: string; invoiceNo: string; price: string } | null }
 function sareeInventoryPath(params: { search?: string; status?: 'all' | 'available' | 'sold'; company?: 'all' | BusinessCompany; customer?: string; from?: string; to?: string } = {}): string {
   return `/saree-inventory${toQuery(params)}`
 }

@@ -109,8 +109,6 @@ export function WeaversSareesPage() {
 
   const selectedWeaver = weavers.find((weaver) => weaver.id === weaverId)
   const basePrice = Number(selectedWeaver?.details?.basePrice ?? 0) || 0
-  const moneyInput = (value: string) => value.replace(/[^\d.]/g, '').replace(/(\..*?)\..*/g, '$1')
-  const percentInput = (value: string) => value.replace(/[^\d.-]/g, '').replace(/(?!^)-/g, '').replace(/(\..*?)\..*/g, '$1')
 
   const updateLine = (id: string, patch: Partial<SareeLine>) => {
     setLines((current) => current.map((line) => (line.id === id ? { ...line, ...patch } : line)))
@@ -135,20 +133,6 @@ export function WeaversSareesPage() {
   const selectWeaver = (nextId: string) => {
     setWeaverId(nextId)
     if (errors.weaverId) setErrors((current) => ({ ...current, weaverId: undefined }))
-  }
-
-  const updatePrice = (id: string, rawValue: string) => {
-    const price = moneyInput(rawValue)
-    const numericPrice = Number(price)
-    const margin = basePrice > 0 && Number.isFinite(numericPrice) && price !== '' ? ((numericPrice - basePrice) / basePrice) * 100 : 0
-    updateLine(id, { price, marginPercent: price === '' || basePrice <= 0 ? '' : margin.toFixed(2) })
-  }
-
-  const updateMargin = (id: string, rawValue: string) => {
-    const marginPercent = percentInput(rawValue)
-    const numericMargin = Number(marginPercent)
-    const price = basePrice > 0 && marginPercent !== '' && Number.isFinite(numericMargin) ? (basePrice * (1 + numericMargin / 100)).toFixed(2) : ''
-    updateLine(id, { marginPercent, price })
   }
 
   const removeLine = (id: string) => {
@@ -393,12 +377,6 @@ export function WeaversSareesPage() {
                 <th scope="col" className="sarees-col--qty">
                   Qty
                 </th>
-                <th scope="col" className="sarees-col--price">
-                  Price
-                </th>
-                <th scope="col" className="sarees-col--margin">
-                  Margin %
-                </th>
                 <th scope="col" className="sarees-col--capture">
                   Capture the image
                 </th>
@@ -437,28 +415,6 @@ export function WeaversSareesPage() {
                       aria-label={`Qty row ${index + 1}`}
                       value={line.qty}
                       onChange={(event) => updateLine(line.id, { qty: event.target.value })}
-                    />
-                  </td>
-                  <td className="sarees-col--price">
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      className="input"
-                      aria-label={`Price row ${index + 1}`}
-                      value={line.price}
-                      placeholder={basePrice > 0 ? basePrice.toFixed(2) : 'Price'}
-                      onChange={(event) => updatePrice(line.id, event.target.value)}
-                    />
-                  </td>
-                  <td className="sarees-col--margin">
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      className="input"
-                      aria-label={`Margin percentage row ${index + 1}`}
-                      value={line.marginPercent}
-                      placeholder="0"
-                      onChange={(event) => updateMargin(line.id, event.target.value)}
                     />
                   </td>
                   <td className="sarees-col--capture">

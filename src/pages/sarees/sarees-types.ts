@@ -19,8 +19,6 @@ export interface SareeLine {
   refCode: string
   description: string
   qty: string
-  price: string
-  marginPercent: string
   image: ImageValue | null
 }
 
@@ -55,8 +53,6 @@ export function emptyLine(): SareeLine {
     refCode: '1',
     description: '',
     qty: '1',
-    price: '',
-    marginPercent: '',
     image: null,
   }
 }
