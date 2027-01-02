@@ -127,10 +127,6 @@ export function WeaversSareesPage() {
     setLines((current) => {
       const next = [...current]
       const nextLine = emptyLine()
-      if (basePrice > 0) {
-        nextLine.price = basePrice.toFixed(2)
-        nextLine.marginPercent = '0.00'
-      }
       next.splice(index + 1, 0, nextLine)
       return withSiCodes(next, siCodeStart)
     })
@@ -138,12 +134,6 @@ export function WeaversSareesPage() {
 
   const selectWeaver = (nextId: string) => {
     setWeaverId(nextId)
-    const nextBasePrice = Number(weavers.find((weaver) => weaver.id === nextId)?.details?.basePrice ?? 0) || 0
-    setLines((current) => current.map((line) => ({
-      ...line,
-      price: nextBasePrice > 0 ? nextBasePrice.toFixed(2) : '',
-      marginPercent: nextBasePrice > 0 ? '0.00' : '',
-    })))
     if (errors.weaverId) setErrors((current) => ({ ...current, weaverId: undefined }))
   }
 
@@ -351,13 +341,13 @@ export function WeaversSareesPage() {
             required
             value={weaverId}
             error={errors.weaverId}
-            hint={weaversLoading ? 'Loading weavers…' : `${weavers.length} active weaver(s)`}
+            hint={selectedWeaver ? `Base Price: ${formatCurrency(basePrice.toFixed(2))}` : weaversLoading ? 'Loading weavers…' : `${weavers.length} active weaver(s)`}
             containerClassName="sarees-field"
             options={[
               { value: '', label: weaversLoading ? 'Loading weavers…' : 'Please select' },
               ...weavers.map((weaver) => ({
                 value: weaver.id,
-                label: `${weaver.name} (${weaver.displayId})`,
+                label: `${weaver.name} (${weaver.displayId}) · Base Price: ${formatCurrency(Number(weaver.details?.basePrice ?? 0).toFixed(2))}`,
               })),
             ]}
               onChange={selectWeaver}

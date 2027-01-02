@@ -238,6 +238,11 @@
   width: 110px;
 }
 
+.sarees-field .field__hint {
+  color: #0f766e;
+  font-weight: 700;
+}
+
 .sarees-col--description {
   min-width: 240px;
 }
